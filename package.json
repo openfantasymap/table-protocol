@@ -1,0 +1,11 @@
+{
+  "name": "tabula-table-protocol",
+  "version": "0.1.0",
+  "description": "Tabula: a shared table protocol for tabletop RPG groups (reference library, schemas, system models)",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "exports": { ".": "./reference/index.js" },
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" },
+  "engines": { "node": ">=22" }
+}
