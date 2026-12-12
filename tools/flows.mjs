@@ -156,6 +156,7 @@ export async function runDowntime(modelId, { fixed = false } = {}) {
   const rtM = relay.client('mira');
   await rtM.join('', { game: 'tabula', meta: { party: pid } });
   master.attachRoom(rtM);
+  await rtM.claim('scribe', { user: 'mira' }); // the device that uploads provisional entries
   for (const [s, c] of Object.entries(players)) {
     const rt = relay.client(c.user);
     await rt.join(rtM.room);

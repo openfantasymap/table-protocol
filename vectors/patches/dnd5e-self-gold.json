@@ -1,0 +1,17 @@
+{
+  "model": "srd52",
+  "sample": "models/srd52/samples/foundry-dnd5e.json",
+  "format": "foundry:dnd5e",
+  "self": true,
+  "ops": [
+    {
+      "op": "replace",
+      "path": "/system/currency/gp",
+      "value": 9999
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not-writable"
+  }
+}

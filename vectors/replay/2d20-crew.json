@@ -1,0 +1,13 @@
+{
+  "about": "Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint.",
+  "example": "examples/2d20-crew-downtime.json",
+  "expect": {
+    "rev": 30,
+    "head": "bea45bf781e1786342d3241e6ea219aeb96b6436c3f396e8c97b03fd247d1aec",
+    "fingerprint": "126787905e309c673252f37279681a2b8c8de37ae8d9f235e7a23f353cb7b3c8",
+    "holdings": {
+      "h-vessel": "934bbac542644bb5"
+    },
+    "errors": []
+  }
+}

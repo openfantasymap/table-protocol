@@ -1,0 +1,23 @@
+{
+  "model": "fitd",
+  "sample": "models/fitd/samples/roll20-blades.json",
+  "format": "roll20:Blades in the Dark",
+  "self": false,
+  "ops": [
+    {
+      "op": "add",
+      "path": "/attribs/-",
+      "value": {
+        "name": "repeating_item_-Nzzzzzzzzzzzzzzzzz_name",
+        "current": "Spirit bottle",
+        "max": ""
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "projection": {
+      "inventory.length": 3
+    }
+  }
+}

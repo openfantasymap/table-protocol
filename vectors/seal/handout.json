@@ -1,0 +1,97 @@
+{
+  "about": "A handout sealed by mira-k1 in entry e-mira-042 for the master and seat s1. ana-k1 (seat s1) must open it to `content`; bo-k1 must not; the reveal (salt, content) must match the commitment. Private keys are here only because these are test vectors.",
+  "entry": "e-mira-042",
+  "sender": {
+    "kid": "mira-k1",
+    "ecdh": "BO4Czj7xvemB2Nr3cRgqgZJD0lDzUqwFBhNyrTLtcIdOL/C8nn7a+p5rWTPi0fNUKsKOc/DSy1WPDvD1JFoRDVo=",
+    "ecdsa": "BIJ0Sl5DrHwOklreDk3+bNjvAaCmbDUFqxUXwA1HviPGuIQpkeW2SkMsd1We3Jvo5LTX38jj5NOWVitb90imNQA="
+  },
+  "sealed": {
+    "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+    "from": "mira-k1",
+    "iv": "SF3ShqH/XsYNz8/o",
+    "ct": "jWYqVCYu3Jyl0IcEPxCyI37F/evM5qFpdJrQ0LODekSskxBZZ2GMvWdcboCyA2I1bHe8x+YYjC+AcZwThMz6nMr5WyiaF6jO/IFxGnqK9zZPr1m3ESk9bVHezUn+QQGGWfcwXklwHhe0e64wvxDrGFclGxKNW/2M7Qdw1GnURHSyMcrYLaAhcITdyswmbxE=",
+    "keys": [
+      {
+        "to": "master",
+        "kid": "mira-k1",
+        "iv": "70JtA1pwiDwAl0RR",
+        "wrap": "kOSf4m67DT5CqJp5J4mOp4rk9oNlbbIyPz6JjPdZUGPth5E0qKXH1Sj/vqCENcbx"
+      },
+      {
+        "to": "seat:s1",
+        "kid": "ana-k1",
+        "iv": "vX924UgP+igBJkw/",
+        "wrap": "7oNA9Aagkaf+vbySpGab70o/CWIgu1U28Ndf+orSnEAv2DHQIEUcOGjgi4IDnF0Z"
+      }
+    ],
+    "commit": "ce841e795554b14c72a05b53d1b58f5c9dbbe64cbb2e2c24ec043bd23f3afa41"
+  },
+  "recipient": {
+    "jwk": {
+      "kid": "ana-k1",
+      "device": "",
+      "ecdh": {
+        "key_ops": [
+          "deriveBits"
+        ],
+        "ext": true,
+        "kty": "EC",
+        "x": "Ki93jDC_EmKn-IFvrRCy9hLqTczTNSkib5XM9icZUaw",
+        "y": "quMsnvX5ms5pS2B4T1zhHtrFqcazH0smOTVKRbLfq1s",
+        "crv": "P-256",
+        "d": "dKl9uHUm-h-uO6Olh0mnA-UIMUsCQPmdT4PPNnnEq0s"
+      },
+      "ecdsa": {
+        "key_ops": [
+          "sign"
+        ],
+        "ext": true,
+        "kty": "EC",
+        "x": "24Jgh3adjxP60DPzjhAO167QWPMvfL9BQ9IlOgscgx0",
+        "y": "-rkZN9OSUcosZjuOS0tFIGvhOPGOdmkYzR5SI0aBFbo",
+        "crv": "P-256",
+        "d": "EbGFC2e6fDyFEouU4aqmq_D2UHwZXh2eb65UAb5eP28"
+      }
+    }
+  },
+  "outsider": {
+    "jwk": {
+      "kid": "bo-k1",
+      "device": "",
+      "ecdh": {
+        "key_ops": [
+          "deriveBits"
+        ],
+        "ext": true,
+        "kty": "EC",
+        "x": "0LPtortde8VeH905Fvj3N7VNO-G0vS7ghU1VApHI4g0",
+        "y": "2ynKSm5PX4hx8npaRJDD_DDOQaxZ1P398i7f3W2JJ5s",
+        "crv": "P-256",
+        "d": "V50ICTCGeyYQ242xaKtkN4KkLOWTc4eR5VKTdkigRz4"
+      },
+      "ecdsa": {
+        "key_ops": [
+          "sign"
+        ],
+        "ext": true,
+        "kty": "EC",
+        "x": "Eb_6QH5Voj1WGgnU4Kb0_JdofGR_ajVAn53ti1Fpf28",
+        "y": "LTvLO38dANmo5RKjJsxSPwbNIhIBhirKl0M34cu6EZA",
+        "crv": "P-256",
+        "d": "FWKuhrbHfJZMMNKR-u3u2rP3IfmtYccXye2twMZKJLA"
+      }
+    }
+  },
+  "expect": {
+    "content": {
+      "text": "The ferryman has not been seen for a week, but his boat still crosses."
+    },
+    "reveal": {
+      "salt": "434uZSDbr7dB+DV7zHPLpg==",
+      "content": {
+        "text": "The ferryman has not been seen for a week, but his boat still crosses."
+      }
+    }
+  }
+}

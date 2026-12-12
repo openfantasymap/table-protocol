@@ -1,0 +1,23 @@
+{
+  "model": "d100-horror",
+  "sample": "models/d100-horror/samples/aotm-mothership.json",
+  "format": "aotm:mothership1e",
+  "self": false,
+  "ops": [
+    {
+      "op": "add",
+      "path": "/equipment/-",
+      "value": {
+        "id": "e9",
+        "name": "Oxygen tank",
+        "quantity": 2
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "projection": {
+      "inventory.length": 5
+    }
+  }
+}

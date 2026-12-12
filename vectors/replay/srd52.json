@@ -1,0 +1,13 @@
+{
+  "about": "Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint.",
+  "example": "examples/srd52-downtime.json",
+  "expect": {
+    "rev": 30,
+    "head": "99d1fb7a4d31cadca8b8b3bf99bada14d286021592346e96dad336d8585a4a16",
+    "fingerprint": "f33eaf81037a31d2cf541629ddabd2251255f05a0d027e0baa871d867e6d653c",
+    "holdings": {
+      "h-stronghold": "f5c3a8aebe9d3918"
+    },
+    "errors": []
+  }
+}

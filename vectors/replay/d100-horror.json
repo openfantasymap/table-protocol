@@ -1,0 +1,13 @@
+{
+  "about": "Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint.",
+  "example": "examples/d100-horror-downtime.json",
+  "expect": {
+    "rev": 31,
+    "head": "7a7a5c4a774bbe465c86ed8f87f23ba0d017b2f1d7d3733b2ceb23d942a0e89a",
+    "fingerprint": "ca0b4194d4ba662fae699ca0e5c34dc2f6331309bb5f9d7edb85ec4ae76de802",
+    "holdings": {
+      "h-hauler": "d7074fe53921f5cf"
+    },
+    "errors": []
+  }
+}

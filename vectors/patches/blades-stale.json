@@ -1,0 +1,22 @@
+{
+  "model": "fitd",
+  "sample": "models/fitd/samples/foundry-blades.json",
+  "format": "foundry:blades-in-the-dark",
+  "self": false,
+  "ops": [
+    {
+      "op": "test",
+      "path": "/system/coins",
+      "value": "9"
+    },
+    {
+      "op": "replace",
+      "path": "/system/coins",
+      "value": "0"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "conflict"
+  }
+}

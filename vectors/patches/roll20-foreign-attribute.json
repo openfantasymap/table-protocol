@@ -1,0 +1,21 @@
+{
+  "model": "fitd",
+  "sample": "models/fitd/samples/roll20-blades.json",
+  "format": "roll20:Blades in the Dark",
+  "self": false,
+  "ops": [
+    {
+      "op": "add",
+      "path": "/attribs/-",
+      "value": {
+        "name": "crew_tier",
+        "current": "4",
+        "max": ""
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not-writable"
+  }
+}

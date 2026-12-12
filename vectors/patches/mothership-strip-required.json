@@ -1,0 +1,16 @@
+{
+  "model": "d100-horror",
+  "sample": "models/d100-horror/samples/aotm-mothership.json",
+  "format": "aotm:mothership1e",
+  "self": false,
+  "ops": [
+    {
+      "op": "remove",
+      "path": "/credits"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "format"
+  }
+}

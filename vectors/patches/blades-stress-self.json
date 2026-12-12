@@ -1,0 +1,19 @@
+{
+  "model": "fitd",
+  "sample": "models/fitd/samples/foundry-blades.json",
+  "format": "foundry:blades-in-the-dark",
+  "self": true,
+  "ops": [
+    {
+      "op": "replace",
+      "path": "/system/stress/value",
+      "value": "7"
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "projection": {
+      "tracks.stress.value": 7
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "about": "Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint.",
+  "example": "examples/fitd-space-downtime.json",
+  "expect": {
+    "rev": 30,
+    "head": "2ff00756c1e317689c0a859a90d46d72323151394cfaadfdc5b57f2a9c616646",
+    "fingerprint": "89175cdda8650a9a309a2d189658e99b730fb077d37f821a43345adbd855464b",
+    "holdings": {
+      "h-ship": "84d23e5edf436085"
+    },
+    "errors": []
+  }
+}

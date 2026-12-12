@@ -1,0 +1,17 @@
+{
+  "model": "fitd",
+  "sample": "models/fitd/samples/roll20-blades.json",
+  "format": "roll20:Blades in the Dark",
+  "self": false,
+  "ops": [
+    {
+      "op": "replace",
+      "path": "/attribs/0/name",
+      "value": "coin"
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not-writable"
+  }
+}

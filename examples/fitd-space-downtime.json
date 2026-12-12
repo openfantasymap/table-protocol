@@ -1,0 +1,1703 @@
+{
+  "about": "A downtime between two sessions with the fitd-space model: the master (mira) lets time pass, the holding works and reports, ana declares an activity, bo's comes from a TTT transcript suggestion, the master resolves both, an item goes from the holding to a sheet, and a handout is sealed for one seat. Users and characters are invented.",
+  "model": "fitd-space",
+  "party": "p3",
+  "users": {
+    "master": "mira",
+    "seats": {
+      "s1": {
+        "user": "ana",
+        "character": "c1"
+      },
+      "s2": {
+        "user": "bo",
+        "character": "c2"
+      }
+    }
+  },
+  "speakers": [
+    {
+      "label": "GM",
+      "role": "master"
+    },
+    {
+      "label": "Tamsin Rook",
+      "role": "player",
+      "seat": "s1",
+      "character": "c1"
+    },
+    {
+      "label": "Dex Halloran",
+      "role": "player",
+      "seat": "s2",
+      "character": "c2"
+    }
+  ],
+  "sheets": {
+    "c1": {
+      "format": "foundry:scum-and-villainy",
+      "rev": 0,
+      "data": {
+        "name": "Tamsin Rook",
+        "type": "character",
+        "game": "snv",
+        "system": {
+          "character_class": "Pilot",
+          "stress": {
+            "value": 4,
+            "max": 9
+          },
+          "trauma": {
+            "value": 0,
+            "max": 4,
+            "list": {
+              "cold": false,
+              "haunted": false,
+              "obsessed": false,
+              "paranoid": false,
+              "reckless": false,
+              "soft": false,
+              "unstable": false,
+              "vicious": false
+            }
+          },
+          "harm": {
+            "light": {
+              "one": "Singed",
+              "two": ""
+            },
+            "medium": {
+              "one": "",
+              "two": ""
+            },
+            "heavy": {
+              "one": ""
+            },
+            "deadly": {
+              "one": ""
+            }
+          },
+          "coins": 1,
+          "coins_stashed": 3,
+          "experience": 2,
+          "experienceMax": 8,
+          "attributes": {
+            "insight": {
+              "exp": 1
+            },
+            "prowess": {
+              "exp": 3
+            },
+            "resolve": {
+              "exp": 0
+            }
+          },
+          "loadout": {
+            "current": 2
+          }
+        },
+        "items": [
+          {
+            "_id": "Sv1aaaaaaaaaaaaa",
+            "name": "Pilot",
+            "type": "class",
+            "system": {}
+          },
+          {
+            "_id": "Sv2bbbbbbbbbbbbb",
+            "name": "Flight suit",
+            "type": "item",
+            "system": {
+              "load": 1
+            }
+          },
+          {
+            "_id": "Sv3ccccccccccccc",
+            "name": "Ollo Venn",
+            "type": "friend",
+            "system": {
+              "status": {
+                "value": 1
+              },
+              "class": "Pilot"
+            }
+          },
+          {
+            "_id": "Sv4ddddddddddddd",
+            "name": "Captain Marr",
+            "type": "friend",
+            "system": {
+              "status": {
+                "value": -1
+              },
+              "class": "Pilot"
+            }
+          }
+        ],
+        "_stats": {
+          "systemId": "scum-and-villainy",
+          "systemVersion": "4.0.0",
+          "coreVersion": "13.345"
+        },
+        "aotm": "c1"
+      }
+    },
+    "c2": {
+      "format": "roll20:Scum and Villainy",
+      "rev": 0,
+      "data": {
+        "schema_version": 2,
+        "name": "Dex Halloran",
+        "game": "snv",
+        "attribs": [
+          {
+            "name": "sheet_type",
+            "current": "character",
+            "max": ""
+          },
+          {
+            "name": "name",
+            "current": "Dex Halloran",
+            "max": ""
+          },
+          {
+            "name": "playbook",
+            "current": "Mechanic",
+            "max": ""
+          },
+          {
+            "name": "stress",
+            "current": "6",
+            "max": "9"
+          },
+          {
+            "name": "trauma",
+            "current": "1",
+            "max": "4"
+          },
+          {
+            "name": "harm1_1",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "harm1_2",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "harm2_1",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "harm2_2",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "harm3",
+            "current": "Burned hands",
+            "max": ""
+          },
+          {
+            "name": "coin",
+            "current": "2",
+            "max": ""
+          },
+          {
+            "name": "stash",
+            "current": "5",
+            "max": ""
+          },
+          {
+            "name": "playbook_xp",
+            "current": "4",
+            "max": ""
+          },
+          {
+            "name": "insight_xp",
+            "current": "2",
+            "max": ""
+          },
+          {
+            "name": "prowess_xp",
+            "current": "0",
+            "max": ""
+          },
+          {
+            "name": "resolve_xp",
+            "current": "1",
+            "max": ""
+          },
+          {
+            "name": "repeating_item_-Sx1aaaaaaaaaaaaaaa_name",
+            "current": "Tool kit",
+            "max": ""
+          },
+          {
+            "name": "repeating_friend_-Sf1aaaaaaaaaaaaaaa_name",
+            "current": "Juno Pell",
+            "max": ""
+          },
+          {
+            "name": "repeating_friend_-Sf1aaaaaaaaaaaaaaa_status",
+            "current": "up",
+            "max": ""
+          }
+        ],
+        "abilities": [],
+        "aotm": "c2"
+      }
+    }
+  },
+  "entries": [
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxkjzmoz07zlr730",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:01:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Forged in the Dark in space (structure): a test table",
+          "ruleset": "snv",
+          "model": "fitd-space"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": []
+      },
+      "seq": 1,
+      "prev": null,
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:02:00.000Z"
+      },
+      "hash": "9f9f5940fe1152cec628044a1df6677f1f1c0d55b85fd0bc5d295b4838cef0f3"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxkjzmp108vd35z7",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:03:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Forged in the Dark in space (structure): a test table",
+          "ruleset": "snv",
+          "model": "fitd-space"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:scum-and-villainy",
+              "rev": 0,
+              "name": "Tamsin Rook"
+            }
+          }
+        ]
+      },
+      "seq": 2,
+      "prev": "9f9f5940fe1152cec628044a1df6677f1f1c0d55b85fd0bc5d295b4838cef0f3",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:04:00.000Z"
+      },
+      "hash": "01b0a6dc0ada0408d68fc7ff3a4ddf789685c0699748ac8f1329bcc758fb5f74"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxkjzmp209603yhq",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:05:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Forged in the Dark in space (structure): a test table",
+          "ruleset": "snv",
+          "model": "fitd-space"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:scum-and-villainy",
+              "rev": 0,
+              "name": "Tamsin Rook"
+            }
+          },
+          {
+            "seat": "s2",
+            "user": "bo",
+            "character": {
+              "id": "c2",
+              "format": "roll20:Scum and Villainy",
+              "rev": 0,
+              "name": "Dex Halloran"
+            }
+          }
+        ]
+      },
+      "seq": 3,
+      "prev": "01b0a6dc0ada0408d68fc7ff3a4ddf789685c0699748ac8f1329bcc758fb5f74",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:06:00.000Z"
+      },
+      "hash": "8701830a0c6091da8fc56c19b6df2cbabc31702ba53181706d39a7055e4b61d0"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:07:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "mira-k1",
+            "ecdh": "BHyZbtu9M+lj5PHKRxwEjP7nZboCKN4rQ8rMgHrYRBh0RztV72WwIFJiCuwKIBtY2VgfZE6fnKgqtqEarSJFzjs=",
+            "ecdsa": "BBS0vbxg5YmTzcAFEOS0Ov4dQO4H9z1LRRPTQSvlM80IXrnU+Lcks5niROzXDi5KLbrx/ir01uwMaDcwd5GA+Tw=",
+            "device": "mira's phone"
+          }
+        ]
+      },
+      "seq": 4,
+      "prev": "8701830a0c6091da8fc56c19b6df2cbabc31702ba53181706d39a7055e4b61d0",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:08:00.000Z"
+      },
+      "hash": "f6632bb9779b0a95ed22ebfc106957ad6a9182150ce9437d018da5f06498a6dc"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:09:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "ana-k1",
+            "ecdh": "BLoYTXsxQ+uIsa5OQWjD2SSX8SMNjK9lcYRGkcj/RaaDxGje3mVoaYuwyxv78V8rRLWepqQJnoIYy4ZH9o2srOY=",
+            "ecdsa": "BKDxJc4WLDgDP50gek1XSS2DTOvZ8Gp7AlEjD29AR2kIiCE+Eg8XihKJCLXRHx6dSkhMOk89GWCX/kOEXp1YQq8=",
+            "device": "ana's phone"
+          }
+        ]
+      },
+      "seq": 5,
+      "prev": "f6632bb9779b0a95ed22ebfc106957ad6a9182150ce9437d018da5f06498a6dc",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:10:00.000Z"
+      },
+      "hash": "e00992953aecba7e4b3f15a7889c6094c380a1c8a8d270ce53a9bab5f5fe1f1e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:11:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "bo-k1",
+            "ecdh": "BJVIO5gpKJ5LoX1H7N6LN/1c/hp6d8EzcApSwcRep6YgX9wlS3Am2IbAJnt+qWY/x/z7lyGQPS0cRo2ama1Zcas=",
+            "ecdsa": "BJ0ByIzzpO5HDmRQsBaq2bR9Yqb/osvrWmwgU2WiFDcIChiDCe03mgwKpfQTkbZpcyPjj1HK+ZPxnVXmOvGQThg=",
+            "device": "bo's phone"
+          }
+        ]
+      },
+      "seq": 6,
+      "prev": "e00992953aecba7e4b3f15a7889c6094c380a1c8a8d270ce53a9bab5f5fe1f1e",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:12:00.000Z"
+      },
+      "hash": "1e31ea481aa3b6d4f99fc372fa62b511bdf2426c48a759fa6b6d1096f3f25c9f"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-002-session-start",
+      "party": "p3",
+      "type": "session.start",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:13:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "number": 1,
+        "room": {
+          "url": "wss://lilienstern.fantasymaps.org/rt",
+          "game": "tabula",
+          "code": "T0001"
+        }
+      },
+      "seq": 7,
+      "prev": "1e31ea481aa3b6d4f99fc372fa62b511bdf2426c48a759fa6b6d1096f3f25c9f",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:14:00.000Z"
+      },
+      "hash": "ab0759a77e4c4566eca764574cea6a9ea32f424edaa36e1c9290247388b0292e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-003-holding-attach",
+      "party": "p3",
+      "type": "holding.attach",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:15:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": {
+          "id": "h-ship",
+          "type": "ship",
+          "name": "The Patient Gull",
+          "engine": "tabula-glassbox/1",
+          "package": {
+            "id": "tabula-freighter",
+            "version": "0.1.0"
+          },
+          "owners": [
+            "party"
+          ],
+          "init": {
+            "seed": "gull",
+            "stores": {
+              "Coin": 5,
+              "Cargo": 6,
+              "Parts": 2
+            }
+          }
+        }
+      },
+      "seq": 8,
+      "prev": "ab0759a77e4c4566eca764574cea6a9ea32f424edaa36e1c9290247388b0292e",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:16:00.000Z"
+      },
+      "hash": "1f48aaf9e5d61357327e2688e43a535ef90da0a40e745762c94aff73c7340517"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-004-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:17:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": "h-ship",
+        "order": {
+          "op": "build",
+          "part": "cargo-hold"
+        }
+      },
+      "seq": 9,
+      "prev": "1f48aaf9e5d61357327e2688e43a535ef90da0a40e745762c94aff73c7340517",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:18:00.000Z"
+      },
+      "hash": "549a4ee15332cce0154b0caf86c7cbe982e6f8395dfebdffc2ac4605916f86b8"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-005-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:19:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": "h-ship",
+        "order": {
+          "op": "order",
+          "slot": "p1",
+          "order": "run-cargo"
+        }
+      },
+      "seq": 10,
+      "prev": "549a4ee15332cce0154b0caf86c7cbe982e6f8395dfebdffc2ac4605916f86b8",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:20:00.000Z"
+      },
+      "hash": "6e852aa9fa2aa94c8ff6c69406463e93870b076877179e9c7380eda738a27ee4"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-006-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:21:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": "h-ship",
+        "order": {
+          "op": "build",
+          "part": "galley"
+        }
+      },
+      "seq": 11,
+      "prev": "6e852aa9fa2aa94c8ff6c69406463e93870b076877179e9c7380eda738a27ee4",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:22:00.000Z"
+      },
+      "hash": "79cf6c0ca0428cd36a0271e94ac72b179a8907c34ebbf8249d49084a994355f5"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-002-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:23:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": "h-ship",
+        "order": {
+          "op": "order",
+          "slot": "p2",
+          "order": "stock-kits"
+        }
+      },
+      "seq": 12,
+      "prev": "79cf6c0ca0428cd36a0271e94ac72b179a8907c34ebbf8249d49084a994355f5",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:24:00.000Z"
+      },
+      "hash": "939eb18d6978a4381dbf08a8eefd354be502c0cfa5173af16bb7e04154dea179"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-007-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:25:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "ref": "ana-002-holding-order"
+      },
+      "causes": [
+        "ana-002-holding-order"
+      ],
+      "seq": 13,
+      "prev": "939eb18d6978a4381dbf08a8eefd354be502c0cfa5173af16bb7e04154dea179",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:26:00.000Z"
+      },
+      "hash": "546f6939e51e3a0de9acce6b436c8fbce489d1380b4e510b2c963345297118c0"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-008-session-end",
+      "party": "p3",
+      "type": "session.end",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:27:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "number": 1,
+        "summary": "Session over; downtime begins."
+      },
+      "seq": 14,
+      "prev": "546f6939e51e3a0de9acce6b436c8fbce489d1380b4e510b2c963345297118c0",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:28:00.000Z"
+      },
+      "hash": "6a314e98dab0ffc0dd6b145e0f34c778023a0b88fbd15175c7e3de6b49f558fe"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-009-time-advance",
+      "party": "p3",
+      "type": "time.advance",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:29:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "by": [
+          {
+            "unit": "job",
+            "n": 1
+          }
+        ],
+        "reason": "The job at the orbital yard is done."
+      },
+      "seq": 15,
+      "prev": "6a314e98dab0ffc0dd6b145e0f34c778023a0b88fbd15175c7e3de6b49f558fe",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:30:00.000Z"
+      },
+      "hash": "7755c3b918fa4d6ea930291b5f6821b39389d605ed0fd335604258a38b6f65f8"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-010-event-raise",
+      "party": "p3",
+      "type": "event.raise",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:31:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "event": "heat",
+        "tracks": {
+          "heat": 2
+        },
+        "text": "Contained: 2 heat."
+      },
+      "seq": 16,
+      "prev": "7755c3b918fa4d6ea930291b5f6821b39389d605ed0fd335604258a38b6f65f8",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:32:00.000Z"
+      },
+      "hash": "3cfc3f0fbc87793930b8fe03d8db872a4e0173c844498931dcfa851cd669c907"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-003-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:33:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "seat": "s1",
+        "character": "c1",
+        "activity": "train",
+        "params": {
+          "track": "prowess"
+        }
+      },
+      "seq": 17,
+      "prev": "3cfc3f0fbc87793930b8fe03d8db872a4e0173c844498931dcfa851cd669c907",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:34:00.000Z"
+      },
+      "hash": "3d518c5b3d4ece193af4fe20a20cb85cf98d7348dc32eb82f3fffcbbe54e43c1"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-011-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:35:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "ref": "ana-003-downtime-declare"
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 18,
+      "prev": "3d518c5b3d4ece193af4fe20a20cb85cf98d7348dc32eb82f3fffcbbe54e43c1",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:36:00.000Z"
+      },
+      "hash": "d2af158b3811d7bde92c7773cd90831f842cab6c0c78b9e1b4e85cb4ec641673"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-012-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:37:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "declare": "ana-003-downtime-declare",
+        "outcome": "done",
+        "effects": [
+          {
+            "op": "adjust",
+            "target": {
+              "character": "c1"
+            },
+            "field": "experience.prowess",
+            "delta": 1
+          }
+        ]
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 19,
+      "prev": "d2af158b3811d7bde92c7773cd90831f842cab6c0c78b9e1b4e85cb4ec641673",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:38:00.000Z"
+      },
+      "hash": "887c954de7d0869c430938b3c9fdf9a8eb677f5494894d578f5928e98987fd6c"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-013-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:39:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "character": "c1",
+        "format": "foundry:scum-and-villainy",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/system/attributes/prowess/exp",
+            "value": 3
+          },
+          {
+            "op": "replace",
+            "path": "/system/attributes/prowess/exp",
+            "value": 4
+          }
+        ]
+      },
+      "causes": [
+        "mira-012-downtime-resolve"
+      ],
+      "seq": 20,
+      "prev": "887c954de7d0869c430938b3c9fdf9a8eb677f5494894d578f5928e98987fd6c",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:40:00.000Z"
+      },
+      "hash": "e6eb9326afe823c3398498d3692e18bb46d68c5e9adf0e4471e9d1df495ebace"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-001-transcript-segment",
+      "party": "p3",
+      "type": "transcript.segment",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:42:00.000Z",
+        "game": {
+          "t": {
+            "job": 0,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segment": "seg-s2-1",
+        "speaker": {
+          "label": "Dex Halloran",
+          "index": 2,
+          "seat": "s2",
+          "character": "c2",
+          "role": "player"
+        },
+        "text": "I'll work on the project, the drive coupling, I'll research it in the hold.",
+        "t0": "2026-12-12T20:41:00.000Z",
+        "lang": "en",
+        "confidence": 0.91
+      },
+      "seq": 21,
+      "prev": "e6eb9326afe823c3398498d3692e18bb46d68c5e9adf0e4471e9d1df495ebace",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:43:00.000Z"
+      },
+      "hash": "ef6588dccd6237254bfa44b5718b8523c18f8ee852d2f7e22fc44910b48b73ec"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-002-transcript-suggest",
+      "party": "p3",
+      "type": "transcript.suggest",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:44:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segments": [
+          "seg-s2-1"
+        ],
+        "for": "seat:s2",
+        "draft": {
+          "type": "downtime.declare",
+          "mode": "propose",
+          "body": {
+            "seat": "s2",
+            "character": "c2",
+            "activity": "long-term-project",
+            "label": "work on a long-term project",
+            "text": "I'll work on the project, the drive coupling, I'll research it in the hold."
+          }
+        },
+        "confidence": 0.95,
+        "why": "\"project\", \"work on\", \"research\" in what Dex Halloran said"
+      },
+      "causes": [
+        "ttt-001-transcript-segment"
+      ],
+      "seq": 22,
+      "prev": "ef6588dccd6237254bfa44b5718b8523c18f8ee852d2f7e22fc44910b48b73ec",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:45:00.000Z"
+      },
+      "hash": "a30f91a7d1f6fbffc9ce7735ef624b55fc8ae6236bf1d44078c93e8cba7ce3fe"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-002-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:46:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "seat": "s2",
+        "character": "c2",
+        "activity": "long-term-project",
+        "label": "work on a long-term project",
+        "text": "I'll work on the project, the drive coupling, I'll research it in the hold.",
+        "params": {
+          "dice": 2,
+          "clock": "drive-coupling",
+          "size": 8
+        }
+      },
+      "causes": [
+        "ttt-002-transcript-suggest"
+      ],
+      "seq": 23,
+      "prev": "a30f91a7d1f6fbffc9ce7735ef624b55fc8ae6236bf1d44078c93e8cba7ce3fe",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:47:00.000Z"
+      },
+      "hash": "91591fe9faa6a1fbb9b9c73326976232b83239f4a4f93a398af611e4f48b150e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-014-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:48:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "ref": "bo-002-downtime-declare"
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 24,
+      "prev": "91591fe9faa6a1fbb9b9c73326976232b83239f4a4f93a398af611e4f48b150e",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:49:00.000Z"
+      },
+      "hash": "3397f92e6e9ad11cff812eceaf4306012274dbafc3815e37f26ce7149449b38c"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-015-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:50:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "declare": "bo-002-downtime-declare",
+        "roll": {
+          "mode": "seeded",
+          "dice": "2d6",
+          "results": [
+            6,
+            3
+          ],
+          "seed": "0aa4013f1d6d931d045d5a51963b4b9f54a4e0c3ea0df69359821dac58e81e8f",
+          "read": "fitd",
+          "value": 6,
+          "critical": false
+        },
+        "outcome": "full",
+        "effects": [
+          {
+            "op": "clock",
+            "clock": "drive-coupling",
+            "size": 8,
+            "ticks": 3
+          }
+        ]
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 25,
+      "prev": "3397f92e6e9ad11cff812eceaf4306012274dbafc3815e37f26ce7149449b38c",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:51:00.000Z"
+      },
+      "hash": "2e817c46196386b79bbcf88877f5c63af80d667b351781766fe6d4dca827a49b"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-016-time-advance",
+      "party": "p3",
+      "type": "time.advance",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:52:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 0,
+            "day": 0
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "by": [
+          {
+            "unit": "downtime",
+            "n": 1
+          }
+        ]
+      },
+      "seq": 26,
+      "prev": "2e817c46196386b79bbcf88877f5c63af80d667b351781766fe6d4dca827a49b",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:53:00.000Z"
+      },
+      "hash": "b6703ea95d7d73650243f3803c8e4180e1b2643bd2ea73ff023b7a4601a32b29"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-017-holding-report",
+      "party": "p3",
+      "type": "holding.report",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:54:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 1,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "holding": "h-ship",
+        "through": "mira-016-time-advance",
+        "tick": 1,
+        "fingerprint": "84d23e5edf436085",
+        "stores": {
+          "Coin": 3,
+          "Cargo": 3,
+          "Parts": 2,
+          "Hull": 0,
+          "Stock.med-kit": 1
+        },
+        "delta": {
+          "Coin": 1,
+          "Cargo": -3,
+          "Stock.med-kit": 1
+        }
+      },
+      "seq": 27,
+      "prev": "b6703ea95d7d73650243f3803c8e4180e1b2643bd2ea73ff023b7a4601a32b29",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:55:00.000Z"
+      },
+      "hash": "d8b556ac6491cbcb80d1f9d5fe42b47c8d955295afddc89dfac9df341ce01cd1"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-018-resource-transfer",
+      "party": "p3",
+      "type": "resource.transfer",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:56:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 1,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "from": {
+          "holding": "h-ship"
+        },
+        "to": {
+          "character": "c2"
+        },
+        "items": [
+          {
+            "kind": "item",
+            "id": "space:med-kit",
+            "name": "Med kit",
+            "qty": 1
+          }
+        ],
+        "reason": "Taken from the holding's stores."
+      },
+      "seq": 28,
+      "prev": "d8b556ac6491cbcb80d1f9d5fe42b47c8d955295afddc89dfac9df341ce01cd1",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:57:00.000Z"
+      },
+      "hash": "c7a26c4a8b70e6baf65ddd53c0caed189caabe6e86f14983a924a0531a67e040"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-019-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:58:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 1,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "character": "c2",
+        "format": "roll20:Scum and Villainy",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "add",
+            "path": "/attribs/-",
+            "value": {
+              "name": "repeating_item_-jmyb5x76dnloi58y3hy_name",
+              "current": "Med kit",
+              "max": ""
+            }
+          }
+        ]
+      },
+      "causes": [
+        "mira-018-resource-transfer"
+      ],
+      "seq": 29,
+      "prev": "c7a26c4a8b70e6baf65ddd53c0caed189caabe6e86f14983a924a0531a67e040",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:59:00.000Z"
+      },
+      "hash": "f716fa1f87c62a543c8976291d91f14f9ced95e531517909ea4c94292c753ffe"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-020-handout-send",
+      "party": "p3",
+      "type": "handout.send",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T21:00:00.000Z",
+        "game": {
+          "t": {
+            "job": 1,
+            "downtime": 1,
+            "day": 0
+          },
+          "phase": "free-play"
+        }
+      },
+      "body": {
+        "title": "Encrypted burst",
+        "sealed": {
+          "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+          "from": "mira-k1",
+          "iv": "9KAJ8LqrRm/AijBl",
+          "ct": "dohi+jCuKnAe5v16mgUODvhaWaKi1puFn/9ApEc9ByJ1oWb8K4IVZt07BF3fHsr1o7UN3dWsg6tsGrXc/21GqtCXeD3uE3e8zJrU7zAdgOSOFx4cdDdaRJvVQKyjek+Uf19l6iUDLPraqhj+x3yL2nxBgllC4z4IWcKM9MM/tHE=",
+          "keys": [
+            {
+              "to": "master",
+              "kid": "mira-k1",
+              "iv": "SyHQ0lvAEdZMnLzD",
+              "wrap": "DybQt63+fEFWzFBPZWFnTOk5OUiWxMxvn1PWXaItCZJnTr3ErmsUIgFc+SHMcX86"
+            },
+            {
+              "to": "seat:s1",
+              "kid": "ana-k1",
+              "iv": "XYKOtblzujSEZeTd",
+              "wrap": "BPpFDLwo/jvcwCQntZOlXaAn+0tAfrmqgoe4sMXuWW24amw3+EDxGYzCyJXl09QR"
+            }
+          ],
+          "commit": "05f61bc1614606f22ff06c0b5605bbc6c4ec2e74bf5a4d1528392edd19a52ab9"
+        }
+      },
+      "seq": 30,
+      "prev": "f716fa1f87c62a543c8976291d91f14f9ced95e531517909ea4c94292c753ffe",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T21:01:00.000Z"
+      },
+      "hash": "2ff00756c1e317689c0a859a90d46d72323151394cfaadfdc5b57f2a9c616646"
+    }
+  ]
+}
