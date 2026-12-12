@@ -1,0 +1,22 @@
+{
+  "id": "tabula-hideout",
+  "version": "0.1.0",
+  "engine": "tabula-glassbox/1",
+  "name": "A crew's hideout: vault, fence, workshop",
+  "licence": "GPL-3.0-or-later",
+  "original": true,
+  "tick": "downtime",
+  "rules": "hideout.gbx",
+  "resources": [
+    { "id": "Coin", "label": "coin in the vault", "currency": "coin" },
+    { "id": "Goods", "label": "stolen goods" },
+    { "id": "Supplies", "label": "supplies" },
+    { "id": "Stock.fine-tools", "label": "fine tools", "item": "fitd:fine-tools" }
+  ],
+  "start": { "Coin": 0, "Goods": 0, "Supplies": 0 },
+  "parts": [
+    { "id": "vault", "label": "vault", "build": {} },
+    { "id": "fence", "label": "fence's back room", "build": { "Coin": 2 }, "orders": [ { "id": "move-goods", "label": "move stolen goods", "unit": "Hideout.fence.move" } ] },
+    { "id": "workshop", "label": "workshop", "build": { "Coin": 3 }, "orders": [ { "id": "tinker", "label": "make fine tools", "unit": "Hideout.workshop.tinker" } ] }
+  ]
+}

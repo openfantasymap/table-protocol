@@ -1,0 +1,23 @@
+# tabula-freighter: a small, original holding for the reference engine (tabula-glassbox/1).
+# One tick is one downtime phase. Account 0 is the ship's stores. This package's own numbers.
+
+# Running cargo: three lots of cargo become two coin.
+unitRule cargo-run
+    appliesTo Ship.cargo.run
+    global Cargo in 3
+    global Coin out 2
+end
+
+# The engine room turns a lot of spare parts into a hull repair.
+unitRule engine-repair
+    appliesTo Ship.engine.repair
+    global Parts in 1
+    global Hull out 1
+end
+
+# The galley stocks a med kit for one coin.
+unitRule galley-kits
+    appliesTo Ship.galley.kits
+    global Coin in 1
+    global Stock.med-kit out 1
+end

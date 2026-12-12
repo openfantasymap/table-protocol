@@ -1,0 +1,65 @@
+{
+  "model": "d100-horror",
+  "format": "aotm:mothership1e",
+  "name": "Ruth Okonkwo-Lind",
+  "role": "teamster",
+  "level": {
+    "kind": "level",
+    "value": null
+  },
+  "currencies": {
+    "credits": 410
+  },
+  "inventory": [
+    {
+      "id": "e1",
+      "name": "Vaccsuit patch kit",
+      "qty": 2,
+      "kind": "equipment"
+    },
+    {
+      "id": "e2",
+      "name": "Hand welder",
+      "qty": 1,
+      "kind": "equipment"
+    },
+    {
+      "id": "w1",
+      "name": "Crowbar",
+      "qty": 1,
+      "kind": "weapon"
+    },
+    {
+      "id": "a1",
+      "name": "Work coveralls",
+      "qty": 1,
+      "kind": "armor"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 3,
+      "max": 20
+    },
+    "health": {
+      "value": 14,
+      "max": 18
+    },
+    "wounds": {
+      "value": 1,
+      "max": 2
+    }
+  },
+  "conditions": [
+    {
+      "id": "sleep-deprived"
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Bello Achterberg",
+      "stance": "contact",
+      "note": null
+    }
+  ]
+}

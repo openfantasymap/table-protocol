@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "name": "Wenna Thistlecombe",
+  "game": "dnd5e",
+  "attribs": [
+    { "name": "character_name", "current": "Wenna Thistlecombe", "max": "" },
+    { "name": "class", "current": "Wizard", "max": "" },
+    { "name": "base_level", "current": "4", "max": "" },
+    { "name": "level", "current": "4", "max": "" },
+    { "name": "experience", "current": "2850", "max": "" },
+    { "name": "hp", "current": "19", "max": "26" },
+    { "name": "hp_temp", "current": "", "max": "" },
+    { "name": "exhaustion_level", "current": "0", "max": "" },
+    { "name": "cp", "current": "12", "max": "" },
+    { "name": "sp", "current": "40", "max": "" },
+    { "name": "ep", "current": "0", "max": "" },
+    { "name": "gp", "current": "95", "max": "" },
+    { "name": "pp", "current": "1", "max": "" },
+    { "name": "repeating_inventory_-OabcDEF123_ghi45_itemname", "current": "Spellbook", "max": "" },
+    { "name": "repeating_inventory_-OabcDEF123_ghi45_itemcount", "current": "1", "max": "" },
+    { "name": "repeating_inventory_-OzyxWVU987_tsr65_itemname", "current": "Ink (1-ounce bottle)", "max": "" },
+    { "name": "repeating_inventory_-OzyxWVU987_tsr65_itemcount", "current": "3", "max": "" }
+  ],
+  "abilities": []
+}

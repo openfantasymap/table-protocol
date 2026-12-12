@@ -1,0 +1,23 @@
+{
+  "name": "Mika Saarinen",
+  "type": "character",
+  "game": "mothership1e",
+  "system": {
+    "class": { "value": "Scientist" },
+    "rank": { "value": "" },
+    "attributes": { "level": { "value": 1 } },
+    "xp": { "value": 3 },
+    "credits": { "value": "250" },
+    "other": { "stress": { "value": 5 }, "resolve": { "value": 0 } },
+    "health": { "value": 9, "max": 12 },
+    "hits": { "value": 0, "max": 2 },
+    "stats": { "sanity": { "value": 40 }, "fear": { "value": 35 }, "body": { "value": 28 } }
+  },
+  "items": [
+    { "_id": "Ms1aaaaaaaaaaaaa", "name": "Sample case", "type": "item", "system": { "quantity": 1 } },
+    { "_id": "Ms2bbbbbbbbbbbbb", "name": "Stim injector", "type": "item", "system": { "quantity": 3 } },
+    { "_id": "Ms3ccccccccccccc", "name": "Flare gun", "type": "weapon", "system": {} },
+    { "_id": "Ms4ddddddddddddd", "name": "Nightmares", "type": "condition", "system": { "severity": 1 } }
+  ],
+  "_stats": { "systemId": "mosh", "systemVersion": "0.6.1", "coreVersion": "12.331" }
+}

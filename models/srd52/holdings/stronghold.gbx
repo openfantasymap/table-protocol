@@ -1,0 +1,31 @@
+# tabula-stronghold: a small, original holding for the reference engine (tabula-glassbox/1).
+# One tick is one day. Account 0 is the stronghold's stores.
+#
+# The numbers marked SRD are the System Reference Document 5.2.1's (CC-BY-4.0): a skilled
+# hireling's pay is 2 GP a day; a Potion of Healing takes 25 GP of raw material and 1 day; a
+# nonmagical item takes raw materials worth half its price and a day per 10 GP of its price (a
+# Longsword, 15 GP: 7.5 GP and 2 days). Everything else (the garden's herbs) is this package's own.
+
+# An idle garden grows herbs.
+unitRule garden-grow
+    appliesTo Hold.garden
+    global Herbs out 1
+end
+
+# Brewing: a skilled hireling (2 GP a day, SRD) and 25 GP of raw material (SRD), of which the
+# garden's herbs pay a part (each herb is worth 5 GP of material here), make one potion a day.
+unitRule garden-brew
+    appliesTo Hold.garden.brew
+    global Coin in 22
+    global Herbs in 1
+    global Stock.potion-of-healing out 1
+end
+
+# Forging: every 2 days (SRD time for a 15 GP item), 7.5 GP of materials (SRD) and two days of a
+# skilled smith's pay (4 GP, SRD) make a longsword.
+unitRule smithy-forge
+    appliesTo Hold.smithy.forge
+    rate 2
+    global Coin in 11.5
+    global Stock.longsword out 1
+end

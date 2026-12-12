@@ -1,0 +1,981 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "tabula": "0.1",
+  "id": "fitd-space",
+  "version": "0.1.0",
+  "name": "Forged in the Dark in space (structure)",
+  "compatibility": "Compatible with Scum and Villainy (Evil Hat Productions, Off Guard Games). Not affiliated with or endorsed by them. Ships only the Blades in the Dark SRD's mechanics and field slots; everything particular to Scum and Villainy is entered by the group from its own book.",
+  "family": "fitd",
+  "rulesets": [
+    "snv"
+  ],
+  "content": [
+    {
+      "what": "The Forged in the Dark mechanics this model shares with the Blades in the Dark SRD: the downtime activities, their dice and results; heat and wanted level; stress, trauma, harm; coin and stash; xp tracks.",
+      "licence": "CC-BY-3.0",
+      "source": "Blades in the Dark SRD, https://bladesinthedark.com/srd (markdown: github.com/amazingrando/blades-in-the-dark-srd-content)",
+      "attribution": "This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/)."
+    },
+    {
+      "what": "Structure only for what is particular to Scum and Villainy: field slots read from the open-source Foundry system and the Roll20 sheet (field names, not text), generic words, the tabula-freighter holding package (original).",
+      "licence": "CC-BY-4.0 / GPL-3.0-or-later (holding rules)"
+    }
+  ],
+  "canonical": {
+    "level": {
+      "kind": "none"
+    },
+    "role": {
+      "label": "playbook"
+    },
+    "currencies": [
+      {
+        "id": "coin",
+        "label": "money (the book's word)",
+        "min": 0
+      }
+    ],
+    "stash": [
+      {
+        "id": "coin",
+        "label": "stash",
+        "min": 0
+      }
+    ],
+    "tracks": [
+      {
+        "id": "stress",
+        "label": "stress",
+        "min": 0,
+        "max": 9
+      },
+      {
+        "id": "trauma",
+        "label": "trauma",
+        "min": 0,
+        "max": 4
+      }
+    ],
+    "conditions": [
+      {
+        "id": "harm-lesser",
+        "label": "lesser harm (level 1)"
+      },
+      {
+        "id": "harm-moderate",
+        "label": "moderate harm (level 2)"
+      },
+      {
+        "id": "harm-severe",
+        "label": "severe harm (level 3)"
+      },
+      {
+        "id": "harm-fatal",
+        "label": "fatal harm (level 4)"
+      }
+    ],
+    "experience": {
+      "label": "playbook xp",
+      "tracks": [
+        {
+          "id": "insight",
+          "label": "insight xp"
+        },
+        {
+          "id": "prowess",
+          "label": "prowess xp"
+        },
+        {
+          "id": "resolve",
+          "label": "resolve xp"
+        }
+      ]
+    },
+    "visibility": {
+      "tracks": "table",
+      "conditions": "table",
+      "currencies": "table"
+    }
+  },
+  "formats": [
+    {
+      "id": "foundry:scum-and-villainy",
+      "label": "Foundry VTT actor, the Scum and Villainy system (drewg13); AOTM stores it with `game: snv`",
+      "source": "drewg13/foundryvtt-scum-and-villainy template.json @d9b6946: system.character_class, stress, trauma.value/list, harm.{light,medium,heavy,deadly}.{one,two}, coins, coins_stashed, experience (experienceMax), attributes.<a>.exp; items of type item (no quantity) and friend (system.status.value).",
+      "detect": {
+        "path": "_stats.systemId",
+        "equals": "scum-and-villainy"
+      },
+      "project": {
+        "name": {
+          "path": "name"
+        },
+        "role": {
+          "first": [
+            {
+              "path": "system.character_class"
+            },
+            {
+              "path": "items[?type=class].name"
+            }
+          ]
+        },
+        "currencies": {
+          "coin": {
+            "path": "system.coins",
+            "as": "int"
+          }
+        },
+        "stash": {
+          "coin": {
+            "path": "system.coins_stashed",
+            "as": "int"
+          }
+        },
+        "inventory": {
+          "each": "items[?type=item]",
+          "map": {
+            "id": {
+              "path": "_id"
+            },
+            "name": {
+              "path": "name"
+            },
+            "kind": {
+              "const": "item"
+            }
+          }
+        },
+        "tracks": {
+          "stress": {
+            "value": {
+              "path": "system.stress.value",
+              "as": "int"
+            },
+            "max": {
+              "path": "system.stress.max",
+              "as": "int"
+            }
+          },
+          "trauma": {
+            "value": {
+              "path": "system.trauma.value",
+              "as": "int"
+            }
+          }
+        },
+        "conditions": {
+          "concat": [
+            {
+              "nonEmpty": [
+                "harm-lesser=system.harm.light.one",
+                "harm-lesser=system.harm.light.two",
+                "harm-moderate=system.harm.medium.one",
+                "harm-moderate=system.harm.medium.two",
+                "harm-severe=system.harm.heavy.one",
+                "harm-fatal=system.harm.deadly.one"
+              ]
+            },
+            {
+              "keysWhere": "system.trauma.list",
+              "equals": true,
+              "prefix": "trauma-"
+            }
+          ]
+        },
+        "experience": {
+          "value": {
+            "path": "system.experience",
+            "as": "int"
+          },
+          "max": {
+            "path": "system.experienceMax",
+            "as": "int"
+          },
+          "tracks": {
+            "insight": {
+              "path": "system.attributes.insight.exp",
+              "as": "int"
+            },
+            "prowess": {
+              "path": "system.attributes.prowess.exp",
+              "as": "int"
+            },
+            "resolve": {
+              "path": "system.attributes.resolve.exp",
+              "as": "int"
+            }
+          }
+        },
+        "relationships": {
+          "each": "items[?type=friend]",
+          "map": {
+            "name": {
+              "path": "name"
+            },
+            "stance": {
+              "path": "system.status.value",
+              "lookup": {
+                "1": "friend",
+                "-1": "rival",
+                "*": "contact"
+              }
+            }
+          }
+        }
+      },
+      "write": {
+        "currencies.coin": {
+          "pointer": "/system/coins",
+          "as": "int"
+        },
+        "stash.coin": {
+          "pointer": "/system/coins_stashed",
+          "as": "int"
+        },
+        "tracks.stress": {
+          "pointer": "/system/stress/value",
+          "as": "int"
+        },
+        "tracks.trauma": {
+          "pointer": "/system/trauma/value",
+          "as": "int"
+        },
+        "experience": {
+          "pointer": "/system/experience",
+          "as": "int"
+        },
+        "experience.playbook": {
+          "pointer": "/system/experience",
+          "as": "int"
+        },
+        "experience.insight": {
+          "pointer": "/system/attributes/insight/exp",
+          "as": "int"
+        },
+        "experience.prowess": {
+          "pointer": "/system/attributes/prowess/exp",
+          "as": "int"
+        },
+        "experience.resolve": {
+          "pointer": "/system/attributes/resolve/exp",
+          "as": "int"
+        },
+        "inventory.add": {
+          "array": "/items",
+          "template": {
+            "_id": "${id16}",
+            "name": "${name}",
+            "type": "item",
+            "system": {
+              "load": 0
+            }
+          },
+          "match": {
+            "path": "name"
+          }
+        }
+      },
+      "writable": [
+        "/system/coins",
+        "/system/coins_stashed",
+        "/system/stress/value",
+        "/system/trauma/value",
+        "/system/trauma/list/*",
+        "/system/harm/*/*",
+        "/system/experience",
+        "/system/attributes/*/exp",
+        "/items/-",
+        "/items/*"
+      ],
+      "selfService": [
+        "/system/stress/value",
+        "/system/harm/*/*"
+      ],
+      "required": [
+        "name",
+        "system.stress",
+        "system.coins"
+      ]
+    },
+    {
+      "id": "roll20:Scum and Villainy",
+      "label": "Roll20 character on the Scum and Villainy sheet (attribs export), in AOTM with `game: snv`",
+      "source": "Roll20/roll20-character-sheets @d26b9ed7, Scum - Villainy/scum.html: name L172, playbook L162, stress, trauma, trauma_<name>, harm1_1..harm3, coin L330, stash L335, playbook_xp/insight_xp/prowess_xp/resolve_xp, repeating_item (name), repeating_friend (name, status); ship: crewcoin L848, shipdebt L856.",
+      "detect": {
+        "all": [
+          {
+            "path": "game",
+            "equals": "snv"
+          },
+          {
+            "r20has": [
+              "playbook_xp",
+              "harm1_1"
+            ]
+          }
+        ]
+      },
+      "project": {
+        "name": {
+          "first": [
+            {
+              "r20": "name"
+            },
+            {
+              "r20": "character_name"
+            },
+            {
+              "path": "name"
+            }
+          ]
+        },
+        "role": {
+          "r20": "playbook"
+        },
+        "currencies": {
+          "coin": {
+            "r20": "coin",
+            "as": "int"
+          }
+        },
+        "stash": {
+          "coin": {
+            "r20": "stash",
+            "as": "int"
+          }
+        },
+        "inventory": {
+          "r20rep": "item",
+          "map": {
+            "id": {
+              "path": "_row"
+            },
+            "name": {
+              "r20f": "name"
+            },
+            "kind": {
+              "const": "item"
+            }
+          }
+        },
+        "tracks": {
+          "stress": {
+            "value": {
+              "r20": "stress",
+              "as": "int"
+            },
+            "max": {
+              "r20": "stress",
+              "field": "max",
+              "as": "int"
+            }
+          },
+          "trauma": {
+            "value": {
+              "r20": "trauma",
+              "as": "int"
+            }
+          }
+        },
+        "conditions": {
+          "concat": [
+            {
+              "nonEmpty": [
+                "harm-lesser=r20:harm1_1",
+                "harm-lesser=r20:harm1_2",
+                "harm-moderate=r20:harm2_1",
+                "harm-moderate=r20:harm2_2",
+                "harm-severe=r20:harm3"
+              ]
+            }
+          ]
+        },
+        "experience": {
+          "value": {
+            "r20": "playbook_xp",
+            "as": "int"
+          },
+          "tracks": {
+            "insight": {
+              "r20": "insight_xp",
+              "as": "int"
+            },
+            "prowess": {
+              "r20": "prowess_xp",
+              "as": "int"
+            },
+            "resolve": {
+              "r20": "resolve_xp",
+              "as": "int"
+            }
+          }
+        },
+        "relationships": {
+          "r20rep": "friend",
+          "map": {
+            "name": {
+              "r20f": "name"
+            },
+            "stance": {
+              "r20f": "status",
+              "lookup": {
+                "up": "friend",
+                "down": "rival",
+                "*": "contact"
+              }
+            }
+          }
+        }
+      },
+      "write": {
+        "currencies.coin": {
+          "r20": "coin",
+          "as": "string"
+        },
+        "stash.coin": {
+          "r20": "stash",
+          "as": "string"
+        },
+        "tracks.stress": {
+          "r20": "stress",
+          "as": "string"
+        },
+        "experience": {
+          "r20": "playbook_xp",
+          "as": "string"
+        },
+        "experience.playbook": {
+          "r20": "playbook_xp",
+          "as": "string"
+        },
+        "experience.insight": {
+          "r20": "insight_xp",
+          "as": "string"
+        },
+        "experience.prowess": {
+          "r20": "prowess_xp",
+          "as": "string"
+        },
+        "experience.resolve": {
+          "r20": "resolve_xp",
+          "as": "string"
+        },
+        "inventory.add": {
+          "r20rep": "item",
+          "template": {
+            "name": "${name}"
+          },
+          "match": {
+            "field": "name"
+          }
+        }
+      },
+      "writable": [
+        "r20:coin",
+        "r20:stash",
+        "r20:stress",
+        "r20:trauma",
+        "r20:harm1_1",
+        "r20:harm1_2",
+        "r20:harm2_1",
+        "r20:harm2_2",
+        "r20:harm3",
+        "r20:*_xp",
+        "r20:repeating_item_*_name"
+      ],
+      "selfService": [
+        "r20:stress",
+        "r20:harm1_1",
+        "r20:harm1_2",
+        "r20:harm2_1",
+        "r20:harm2_2",
+        "r20:harm3"
+      ],
+      "required": [
+        "attribs"
+      ]
+    }
+  ],
+  "calendar": {
+    "units": [
+      {
+        "id": "job",
+        "label": "job",
+        "phase": "downtime"
+      },
+      {
+        "id": "downtime",
+        "label": "downtime phase",
+        "phase": "free-play"
+      },
+      {
+        "id": "day",
+        "label": "day"
+      }
+    ],
+    "phases": [
+      {
+        "id": "free-play",
+        "label": "free play"
+      },
+      {
+        "id": "job",
+        "label": "the job"
+      },
+      {
+        "id": "downtime",
+        "label": "downtime"
+      }
+    ],
+    "start": {
+      "t": {
+        "job": 0,
+        "downtime": 0,
+        "day": 0
+      },
+      "phase": "free-play"
+    },
+    "byob": "Dates and the setting's calendar are the group's."
+  },
+  "tableTracks": [
+    {
+      "id": "heat",
+      "label": "heat",
+      "scope": "party",
+      "min": 0,
+      "max": 9,
+      "overflow": {
+        "into": "wanted",
+        "rollover": true
+      }
+    },
+    {
+      "id": "wanted",
+      "label": "wanted level",
+      "scope": "party",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "id": "rep",
+      "label": "reputation",
+      "scope": "party",
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "activities": [
+    {
+      "id": "acquire-asset",
+      "label": "acquire an asset",
+      "phase": "downtime",
+      "text": "Roll the crew's Tier: the result is the asset's quality, from the Tier: 1-3 Tier -1, 4/5 Tier, 6 Tier +1, critical Tier +2. Coin spent after the roll raises the result (the master applies it). Restricted items: +2 heat.",
+      "cues": [
+        "acquire",
+        "get hold of",
+        "find me",
+        "hire a",
+        "rent a",
+        "get a"
+      ],
+      "params": {
+        "tier": {
+          "type": "integer",
+          "default": 1,
+          "label": "the crew's Tier (dice)"
+        },
+        "asset": {
+          "type": "string",
+          "label": "what"
+        }
+      },
+      "resolve": {
+        "kind": "roll",
+        "dice": "{=$param.tier}d6",
+        "read": "fitd",
+        "bands": [
+          {
+            "outcome": "critical",
+            "critical": true
+          },
+          {
+            "outcome": "full",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "outcome": "partial",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "outcome": "poor",
+            "min": 0,
+            "max": 3
+          }
+        ],
+        "effects": {
+          "critical": [
+            {
+              "op": "note",
+              "text": "${param.asset}: quality {=$param.tier+2}."
+            }
+          ],
+          "full": [
+            {
+              "op": "note",
+              "text": "${param.asset}: quality {=$param.tier+1}."
+            }
+          ],
+          "partial": [
+            {
+              "op": "note",
+              "text": "${param.asset}: quality {=$param.tier}."
+            }
+          ],
+          "poor": [
+            {
+              "op": "note",
+              "text": "${param.asset}: quality {=max($param.tier-1,0)}."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "long-term-project",
+      "label": "work on a long-term project",
+      "phase": "downtime",
+      "text": "Roll an action; mark the project's clock: 1-3 one segment, 4/5 two, 6 three, critical five. A basic project is an 8-segment clock.",
+      "cues": [
+        "project",
+        "work on",
+        "research",
+        "study the",
+        "investigate"
+      ],
+      "params": {
+        "dice": {
+          "type": "integer",
+          "default": 1,
+          "label": "action rating (dice)"
+        },
+        "clock": {
+          "type": "string",
+          "default": "project",
+          "label": "clock id"
+        },
+        "size": {
+          "type": "integer",
+          "default": 8
+        }
+      },
+      "resolve": {
+        "kind": "roll",
+        "dice": "{=$param.dice}d6",
+        "read": "fitd",
+        "bands": [
+          {
+            "outcome": "critical",
+            "critical": true
+          },
+          {
+            "outcome": "full",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "outcome": "partial",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "outcome": "poor",
+            "min": 0,
+            "max": 3
+          }
+        ],
+        "effects": {
+          "critical": [
+            {
+              "op": "clock",
+              "clock": "${param.clock}",
+              "size": "=$param.size",
+              "ticks": 5
+            }
+          ],
+          "full": [
+            {
+              "op": "clock",
+              "clock": "${param.clock}",
+              "size": "=$param.size",
+              "ticks": 3
+            }
+          ],
+          "partial": [
+            {
+              "op": "clock",
+              "clock": "${param.clock}",
+              "size": "=$param.size",
+              "ticks": 2
+            }
+          ],
+          "poor": [
+            {
+              "op": "clock",
+              "clock": "${param.clock}",
+              "size": "=$param.size",
+              "ticks": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "reduce-heat",
+      "label": "reduce heat",
+      "phase": "downtime",
+      "text": "Roll an action; reduce the crew's heat: 1-3 one, 4/5 two, 6 three, critical five.",
+      "cues": [
+        "reduce heat",
+        "lie low",
+        "lay low",
+        "bribe",
+        "cover our tracks",
+        "make it disappear"
+      ],
+      "params": {
+        "dice": {
+          "type": "integer",
+          "default": 1,
+          "label": "action rating (dice)"
+        }
+      },
+      "resolve": {
+        "kind": "roll",
+        "dice": "{=$param.dice}d6",
+        "read": "fitd",
+        "bands": [
+          {
+            "outcome": "critical",
+            "critical": true
+          },
+          {
+            "outcome": "full",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "outcome": "partial",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "outcome": "poor",
+            "min": 0,
+            "max": 3
+          }
+        ],
+        "effects": {
+          "critical": [
+            {
+              "op": "track",
+              "track": "heat",
+              "delta": -5
+            }
+          ],
+          "full": [
+            {
+              "op": "track",
+              "track": "heat",
+              "delta": -3
+            }
+          ],
+          "partial": [
+            {
+              "op": "track",
+              "track": "heat",
+              "delta": -2
+            }
+          ],
+          "poor": [
+            {
+              "op": "track",
+              "track": "heat",
+              "delta": -1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "train",
+      "label": "train",
+      "phase": "downtime",
+      "text": "Mark 1 xp on an attribute's or the playbook's track (2 with the crew's training upgrade). Each track once per downtime.",
+      "cues": [
+        "train",
+        "practice",
+        "drill",
+        "spar"
+      ],
+      "params": {
+        "track": {
+          "type": "string",
+          "default": "playbook",
+          "label": "playbook, insight, prowess or resolve"
+        },
+        "xp": {
+          "type": "integer",
+          "default": 1
+        }
+      },
+      "resolve": {
+        "kind": "fixed",
+        "effects": {
+          "*": [
+            {
+              "op": "adjust",
+              "target": "$character",
+              "field": "experience.${param.track}",
+              "delta": "=$param.xp"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "indulge-vice",
+      "label": "indulge a vice",
+      "phase": "downtime",
+      "text": "Roll the lowest attribute rating; clear stress equal to the highest die. Clearing more than is marked is overindulging (the master picks a consequence).",
+      "cues": [
+        "vice",
+        "indulge",
+        "drink",
+        "gamble",
+        "pray",
+        "carouse",
+        "unwind"
+      ],
+      "params": {
+        "dice": {
+          "type": "integer",
+          "default": 1,
+          "label": "lowest attribute rating (dice)"
+        }
+      },
+      "resolve": {
+        "kind": "roll",
+        "dice": "{=$param.dice}d6",
+        "read": "fitd",
+        "bands": [
+          {
+            "outcome": "relief",
+            "min": 0,
+            "max": 6
+          },
+          {
+            "outcome": "relief",
+            "critical": true
+          }
+        ],
+        "effects": {
+          "*": [
+            {
+              "op": "adjust",
+              "target": "$character",
+              "field": "tracks.stress",
+              "delta": "=-$roll"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "custom",
+      "label": "another activity",
+      "phase": "downtime",
+      "text": "An activity particular to the group's book (its own downtime options, ship work): the master resolves it.",
+      "byob": true,
+      "resolve": {
+        "kind": "master"
+      }
+    }
+  ],
+  "holdings": [
+    {
+      "type": "ship",
+      "label": "the crew's ship",
+      "engine": "tabula-glassbox/1",
+      "package": "freighter.json",
+      "text": "A small original holding: cargo hold, engine room and galley, stepped once per downtime phase. The book's ship types and systems are the group's."
+    }
+  ],
+  "masterSends": [
+    {
+      "id": "heat",
+      "label": "heat",
+      "kind": "track",
+      "tracks": [
+        "heat"
+      ],
+      "target": "party",
+      "text": "By the job's exposure (the group's book)."
+    },
+    {
+      "id": "wanted",
+      "label": "wanted level",
+      "kind": "track",
+      "tracks": [
+        "wanted"
+      ],
+      "target": "party"
+    },
+    {
+      "id": "entanglement",
+      "label": "an entanglement",
+      "kind": "event",
+      "target": "party",
+      "text": "From the group's book's tables.",
+      "byob": true
+    },
+    {
+      "id": "harm",
+      "label": "harm",
+      "kind": "effect",
+      "target": "character"
+    },
+    {
+      "id": "stress",
+      "label": "stress",
+      "kind": "effect",
+      "target": "character"
+    },
+    {
+      "id": "clock",
+      "label": "a clock (a faction's, a project's)",
+      "kind": "clock",
+      "target": "any"
+    }
+  ],
+  "byob": [
+    {
+      "slot": "playbooks",
+      "what": "Playbooks, special abilities, gear and xp triggers."
+    },
+    {
+      "slot": "ships",
+      "what": "Ship types, systems, upgrades, crew and gambits."
+    },
+    {
+      "slot": "entanglements",
+      "what": "The book's entanglement tables and its own downtime options."
+    },
+    {
+      "slot": "setting",
+      "what": "The setting: its systems, factions, worlds and people."
+    }
+  ]
+}

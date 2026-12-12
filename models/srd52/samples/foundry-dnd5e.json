@@ -1,0 +1,34 @@
+{
+  "name": "Brannoc Ashvale",
+  "type": "character",
+  "game": "dnd5e",
+  "img": "icons/svg/mystery-man.svg",
+  "system": {
+    "currency": { "pp": 0, "gp": 212, "ep": 0, "sp": 14, "cp": 30 },
+    "attributes": {
+      "hp": { "value": 21, "max": null, "temp": 0, "tempmax": 0 },
+      "exhaustion": 0,
+      "death": { "success": 0, "failure": 0 },
+      "inspiration": false
+    },
+    "details": {
+      "xp": { "value": 960 },
+      "trait": "Hums old marching songs when nervous.",
+      "ideal": "Charity.",
+      "bond": "The village shrine that raised him.",
+      "flaw": "Trusts every pilgrim."
+    }
+  },
+  "items": [
+    { "_id": "kQ2bS7mYxP0aLc1d", "name": "Cleric", "type": "class", "system": { "levels": 3 } },
+    { "_id": "uV8nR3tWq9eZh2Jk", "name": "Mace", "type": "weapon", "system": { "quantity": 1 } },
+    { "_id": "pL5cX1vB7mN4sD6f", "name": "Potion of Healing", "type": "consumable", "system": { "quantity": 1 } },
+    { "_id": "gH0jK3lQ8wE5rT2y", "name": "Healer's Kit", "type": "tool", "system": { "quantity": 1 } },
+    { "_id": "aS9dF4gH6jK1lZ3x", "name": "Rope", "type": "loot", "system": { "quantity": 2 } }
+  ],
+  "effects": [
+    { "_id": "dnd5eexhaustion0", "name": "Exhaustion", "statuses": ["exhaustion"], "system": { "level": 1 } },
+    { "_id": "Xp4oisonedEff001", "name": "Poisoned", "statuses": ["poisoned"], "system": {} }
+  ],
+  "_stats": { "systemId": "dnd5e", "systemVersion": "4.1.0", "coreVersion": "12.331" }
+}

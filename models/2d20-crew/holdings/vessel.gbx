@@ -1,0 +1,21 @@
+# tabula-vessel: a small, original holding for the reference engine (tabula-glassbox/1).
+# One tick is one day. Account 0 is the vessel's stores. This package's own numbers.
+
+unitRule engineering-repair
+    appliesTo Vessel.engineering.repair
+    global Spares in 2
+    global Repairs out 1
+end
+
+unitRule lab-analyse
+    appliesTo Vessel.lab.analyse
+    global Samples in 1
+    global Findings out 1
+end
+
+unitRule medical-prepare
+    appliesTo Vessel.medical.prepare
+    rate 2
+    global Spares in 1
+    global Stock.medkit out 1
+end

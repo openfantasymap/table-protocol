@@ -1,0 +1,27 @@
+# tabula-hauler: a small, original holding for the reference engine (tabula-glassbox/1).
+# One tick is one day. Account 0 is the ship's stores. This package's own numbers.
+
+# In port, a lot of cargo a day sells for 200 credits.
+unitRule cargo-unload
+    appliesTo Hauler.cargo.unload
+    global Cargo in 1
+    global Credits out 200
+end
+
+unitRule workshop-repair
+    appliesTo Hauler.workshop.repair
+    global Supplies in 2
+    global Hull out 1
+end
+
+unitRule workshop-tanks
+    appliesTo Hauler.workshop.tanks
+    global Supplies in 1
+    global Stock.oxygen-tank out 1
+end
+
+# The galley feeds the crew: half a lot of supplies a day.
+unitRule galley-feed
+    appliesTo Hauler.galley
+    global Supplies in 0.5
+end

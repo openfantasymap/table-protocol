@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "name": "Dex Halloran",
+  "game": "snv",
+  "attribs": [
+    { "name": "sheet_type", "current": "character", "max": "" },
+    { "name": "name", "current": "Dex Halloran", "max": "" },
+    { "name": "playbook", "current": "Mechanic", "max": "" },
+    { "name": "stress", "current": "6", "max": "9" },
+    { "name": "trauma", "current": "1", "max": "4" },
+    { "name": "harm1_1", "current": "", "max": "" },
+    { "name": "harm1_2", "current": "", "max": "" },
+    { "name": "harm2_1", "current": "", "max": "" },
+    { "name": "harm2_2", "current": "", "max": "" },
+    { "name": "harm3", "current": "Burned hands", "max": "" },
+    { "name": "coin", "current": "2", "max": "" },
+    { "name": "stash", "current": "5", "max": "" },
+    { "name": "playbook_xp", "current": "4", "max": "" },
+    { "name": "insight_xp", "current": "2", "max": "" },
+    { "name": "prowess_xp", "current": "0", "max": "" },
+    { "name": "resolve_xp", "current": "1", "max": "" },
+    { "name": "repeating_item_-Sx1aaaaaaaaaaaaaaa_name", "current": "Tool kit", "max": "" },
+    { "name": "repeating_friend_-Sf1aaaaaaaaaaaaaaa_name", "current": "Juno Pell", "max": "" },
+    { "name": "repeating_friend_-Sf1aaaaaaaaaaaaaaa_status", "current": "up", "max": "" }
+  ],
+  "abilities": []
+}

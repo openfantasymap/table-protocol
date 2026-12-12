@@ -1,0 +1,44 @@
+{
+  "model": "srd52",
+  "format": "roll20:5th Edition Legacy",
+  "name": "Wenna Thistlecombe",
+  "role": "Wizard",
+  "level": {
+    "kind": "level",
+    "value": 4
+  },
+  "currencies": {
+    "pp": 1,
+    "gp": 95,
+    "ep": 0,
+    "sp": 40,
+    "cp": 12
+  },
+  "inventory": [
+    {
+      "id": "-OabcDEF123_ghi45",
+      "name": "Spellbook",
+      "qty": 1,
+      "kind": null
+    },
+    {
+      "id": "-OzyxWVU987_tsr65",
+      "name": "Ink (1-ounce bottle)",
+      "qty": 3,
+      "kind": null
+    }
+  ],
+  "tracks": {
+    "hp": {
+      "value": 19,
+      "max": 26
+    },
+    "exhaustion": {
+      "value": 0,
+      "max": 6
+    }
+  },
+  "experience": {
+    "value": 2850
+  }
+}

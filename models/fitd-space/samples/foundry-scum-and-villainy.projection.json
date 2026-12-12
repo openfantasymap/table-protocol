@@ -1,0 +1,60 @@
+{
+  "model": "fitd-space",
+  "format": "foundry:scum-and-villainy",
+  "name": "Tamsin Rook",
+  "role": "Pilot",
+  "level": {
+    "kind": "none",
+    "value": null
+  },
+  "currencies": {
+    "coin": 1
+  },
+  "stash": {
+    "coin": 3
+  },
+  "inventory": [
+    {
+      "id": "Sv2bbbbbbbbbbbbb",
+      "name": "Flight suit",
+      "qty": 1,
+      "kind": "item"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 4,
+      "max": 9
+    },
+    "trauma": {
+      "value": 0
+    }
+  },
+  "conditions": [
+    {
+      "id": "harm-lesser",
+      "label": "Singed"
+    }
+  ],
+  "experience": {
+    "value": 2,
+    "max": 8,
+    "tracks": {
+      "insight": 1,
+      "prowess": 3,
+      "resolve": 0
+    }
+  },
+  "relationships": [
+    {
+      "name": "Ollo Venn",
+      "stance": "friend",
+      "note": null
+    },
+    {
+      "name": "Captain Marr",
+      "stance": "rival",
+      "note": null
+    }
+  ]
+}

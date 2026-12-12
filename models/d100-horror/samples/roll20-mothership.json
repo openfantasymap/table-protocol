@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "name": "Abel Quist",
+  "game": "mothership1e",
+  "attribs": [
+    { "name": "character_name", "current": "Abel Quist", "max": "" },
+    { "name": "class", "current": "Marine", "max": "" },
+    { "name": "level", "current": "2", "max": "" },
+    { "name": "xp", "current": "8", "max": "" },
+    { "name": "stress", "current": "4", "max": "" },
+    { "name": "resolve", "current": "1", "max": "" },
+    { "name": "currenthealth", "current": "22", "max": "25" },
+    { "name": "credits", "current": "1200", "max": "" },
+    { "name": "repeating_equipment_-Me1aaaaaaaaaaaaaa_equipname", "current": "Rations (days)", "max": "" },
+    { "name": "repeating_equipment_-Me1aaaaaaaaaaaaaa_equipqty", "current": "6", "max": "" },
+    { "name": "repeating_equipment_-Me2bbbbbbbbbbbbbb_equipname", "current": "Flashlight", "max": "" },
+    { "name": "repeating_equipment_-Me2bbbbbbbbbbbbbb_equipqty", "current": "1", "max": "" }
+  ],
+  "abilities": []
+}

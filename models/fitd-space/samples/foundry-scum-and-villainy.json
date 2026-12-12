@@ -1,0 +1,24 @@
+{
+  "name": "Tamsin Rook",
+  "type": "character",
+  "game": "snv",
+  "system": {
+    "character_class": "Pilot",
+    "stress": { "value": 4, "max": 9 },
+    "trauma": { "value": 0, "max": 4, "list": { "cold": false, "haunted": false, "obsessed": false, "paranoid": false, "reckless": false, "soft": false, "unstable": false, "vicious": false } },
+    "harm": { "light": { "one": "Singed", "two": "" }, "medium": { "one": "", "two": "" }, "heavy": { "one": "" }, "deadly": { "one": "" } },
+    "coins": 1,
+    "coins_stashed": 3,
+    "experience": 2,
+    "experienceMax": 8,
+    "attributes": { "insight": { "exp": 1 }, "prowess": { "exp": 3 }, "resolve": { "exp": 0 } },
+    "loadout": { "current": 2 }
+  },
+  "items": [
+    { "_id": "Sv1aaaaaaaaaaaaa", "name": "Pilot", "type": "class", "system": {} },
+    { "_id": "Sv2bbbbbbbbbbbbb", "name": "Flight suit", "type": "item", "system": { "load": 1 } },
+    { "_id": "Sv3ccccccccccccc", "name": "Ollo Venn", "type": "friend", "system": { "status": { "value": 1 }, "class": "Pilot" } },
+    { "_id": "Sv4ddddddddddddd", "name": "Captain Marr", "type": "friend", "system": { "status": { "value": -1 }, "class": "Pilot" } }
+  ],
+  "_stats": { "systemId": "scum-and-villainy", "systemVersion": "4.0.0", "coreVersion": "13.345" }
+}

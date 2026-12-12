@@ -1,0 +1,43 @@
+{
+  "name": "Isra Kell",
+  "type": "character",
+  "game": "bitd",
+  "img": "icons/svg/mystery-man.svg",
+  "system": {
+    "alias": "Lamplight",
+    "heritage": "",
+    "background": "",
+    "vice": "Gambling",
+    "vice-purveyor": "Old Tobb's dice table",
+    "playbook": "Lurk",
+    "acquaintances": [
+      { "id": "Ac1aaaaaaaaaaaaa", "name": "Marrow", "description_short": "a dock fence", "standing": "friend" },
+      { "id": "Ac2bbbbbbbbbbbbb", "name": "Sister Callow", "description_short": "a lamplighter", "standing": "neutral" },
+      { "id": "Ac3ccccccccccccc", "name": "Fenn Drace", "description_short": "a rival burglar", "standing": "rival" }
+    ],
+    "stress": { "value": "5", "max": 9 },
+    "trauma": { "value": "1", "max": 4, "list": { "cold": false, "haunted": false, "obsessed": false, "paranoid": true, "reckless": false, "soft": false, "unstable": false, "vicious": false } },
+    "healing_clock": { "value": "1", "max": 4, "min": 0 },
+    "experience": "3",
+    "experience_max": 8,
+    "coins": "2",
+    "coins_stashed": "7",
+    "harm": {
+      "light": { "one": "Bruised ribs", "two": "" },
+      "medium": { "one": "", "two": "" },
+      "heavy": { "one": "" },
+      "deadly": { "one": "" }
+    },
+    "attributes": {
+      "insight": { "exp": "1", "exp_max": 6 },
+      "prowess": { "exp": "4", "exp_max": 6 },
+      "resolve": { "exp": "0", "exp_max": 6 }
+    }
+  },
+  "items": [
+    { "_id": "It1aaaaaaaaaaaaa", "name": "Lurk", "type": "class", "system": {} },
+    { "_id": "It2bbbbbbbbbbbbb", "name": "Fine lockpicks", "type": "item", "system": { "load": "0", "uses": 1, "equipped": true, "num_available": 1 } },
+    { "_id": "It3ccccccccccccc", "name": "A blade or two", "type": "item", "system": { "load": "1", "uses": 1, "equipped": false, "num_available": 1 } }
+  ],
+  "_stats": { "systemId": "blades-in-the-dark", "systemVersion": "5.3.0", "coreVersion": "12.330" }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Odo Vantreth",
+  "type": "scoundrel",
+  "game": "bitd",
+  "system": {
+    "names": { "real": "Odo Vantreth", "alias": "Ledger" },
+    "vice": "Obligation",
+    "stress": { "value": 3, "max": 9 },
+    "trauma": ["cold"],
+    "coins": { "value": 1, "max": 4 },
+    "stash": { "value": 12, "max": 40 },
+    "exp": { "value": 2, "max": 8 },
+    "attributes": {
+      "insight": { "exp": { "value": 2 } },
+      "prowess": { "exp": { "value": 0 } },
+      "resolve": { "exp": { "value": 1 } }
+    },
+    "harm": { "lesser": ["Tired"], "moderate": ["Cracked hand", ""], "severe": "" },
+    "healing": { "value": 2 },
+    "contacts": [ { "id": "Co1", "name": "Widow Harl", "relationship": 2 } ]
+  },
+  "items": [
+    { "_id": "Pb1aaaaaaaaaaaaa", "name": "Spider", "type": "playbook", "system": {} },
+    { "_id": "Tl1bbbbbbbbbbbbb", "name": "Ledger of debts", "type": "tool", "system": { "equipped": true } }
+  ],
+  "_stats": { "systemId": "bitd", "systemVersion": "0.9.8", "coreVersion": "13.345" }
+}

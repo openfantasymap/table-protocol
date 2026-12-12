@@ -1,0 +1,24 @@
+{
+  "id": "tabula-freighter",
+  "version": "0.1.0",
+  "engine": "tabula-glassbox/1",
+  "name": "A crew's ship: cargo hold, engine room, galley",
+  "licence": "GPL-3.0-or-later",
+  "original": true,
+  "tick": "downtime",
+  "rules": "freighter.gbx",
+  "resources": [
+    { "id": "Coin", "label": "money aboard", "currency": "coin" },
+    { "id": "Cargo", "label": "cargo" },
+    { "id": "Parts", "label": "spare parts" },
+    { "id": "Hull", "label": "hull repairs" },
+    { "id": "Stock.med-kit", "label": "med kits", "item": "space:med-kit" }
+  ],
+  "start": { "Coin": 0, "Cargo": 0, "Parts": 0, "Hull": 0 },
+  "parts": [
+    { "id": "bridge", "label": "bridge", "build": {} },
+    { "id": "cargo-hold", "label": "cargo hold", "build": { "Coin": 2 }, "orders": [ { "id": "run-cargo", "label": "run cargo between ports", "unit": "Ship.cargo.run" } ] },
+    { "id": "engine-room", "label": "engine room", "build": { "Coin": 2 }, "orders": [ { "id": "repair", "label": "patch the hull", "unit": "Ship.engine.repair" } ] },
+    { "id": "galley", "label": "galley and sick bay", "build": { "Coin": 1 }, "orders": [ { "id": "stock-kits", "label": "stock med kits", "unit": "Ship.galley.kits" } ] }
+  ]
+}

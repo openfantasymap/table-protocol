@@ -1,0 +1,28 @@
+{
+  "id": "tabula-stronghold",
+  "version": "0.1.0",
+  "engine": "tabula-glassbox/1",
+  "name": "A stronghold: herb garden and smithy",
+  "licence": "GPL-3.0-or-later (rules); the numbers marked SRD are SRD 5.2.1 (CC-BY-4.0)",
+  "original": true,
+  "tick": "day",
+  "rules": "stronghold.gbx",
+  "resources": [
+    { "id": "Coin", "label": "gold pieces", "currency": "gp" },
+    { "id": "Herbs", "label": "herbs" },
+    { "id": "Stock.potion-of-healing", "label": "Potions of Healing", "item": "srd:potion-of-healing" },
+    { "id": "Stock.longsword", "label": "longswords", "item": "srd:longsword" }
+  ],
+  "start": { "Coin": 0, "Herbs": 0 },
+  "parts": [
+    { "id": "keep", "label": "keep", "build": {} },
+    {
+      "id": "herb-garden", "label": "herb garden", "build": { "Coin": 60 }, "base": "Hold.garden",
+      "orders": [ { "id": "brew", "label": "brew Potions of Healing", "unit": "Hold.garden.brew" } ]
+    },
+    {
+      "id": "smithy", "label": "smithy", "build": { "Coin": 80 },
+      "orders": [ { "id": "forge", "label": "forge longswords", "unit": "Hold.smithy.forge" } ]
+    }
+  ]
+}

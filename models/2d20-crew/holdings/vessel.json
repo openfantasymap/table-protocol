@@ -1,0 +1,24 @@
+{
+  "id": "tabula-vessel",
+  "version": "0.1.0",
+  "engine": "tabula-glassbox/1",
+  "name": "A vessel or station: engineering, lab, stores",
+  "licence": "GPL-3.0-or-later",
+  "original": true,
+  "tick": "day",
+  "rules": "vessel.gbx",
+  "resources": [
+    { "id": "Spares", "label": "spare parts" },
+    { "id": "Repairs", "label": "repairs done" },
+    { "id": "Samples", "label": "samples" },
+    { "id": "Findings", "label": "findings" },
+    { "id": "Stock.medkit", "label": "medical kits", "item": "vessel:medkit" }
+  ],
+  "start": { "Spares": 0, "Samples": 0 },
+  "parts": [
+    { "id": "bridge", "label": "bridge", "build": {} },
+    { "id": "engineering", "label": "engineering", "build": {}, "orders": [ { "id": "repair", "label": "repair and refit", "unit": "Vessel.engineering.repair" } ] },
+    { "id": "lab", "label": "laboratory", "build": {}, "orders": [ { "id": "analyse", "label": "analyse samples", "unit": "Vessel.lab.analyse" } ] },
+    { "id": "medical", "label": "medical", "build": {}, "orders": [ { "id": "prepare", "label": "prepare medical kits", "unit": "Vessel.medical.prepare" } ] }
+  ]
+}

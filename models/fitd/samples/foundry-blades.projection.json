@@ -1,0 +1,79 @@
+{
+  "model": "fitd",
+  "format": "foundry:blades-in-the-dark",
+  "name": "Isra Kell",
+  "role": "Lurk",
+  "level": {
+    "kind": "none",
+    "value": null
+  },
+  "currencies": {
+    "coin": 2
+  },
+  "stash": {
+    "coin": 7
+  },
+  "inventory": [
+    {
+      "id": "It2bbbbbbbbbbbbb",
+      "name": "Fine lockpicks",
+      "qty": 1,
+      "kind": "item"
+    },
+    {
+      "id": "It3ccccccccccccc",
+      "name": "A blade or two",
+      "qty": 1,
+      "kind": "item"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 5,
+      "max": 9
+    },
+    "trauma": {
+      "value": 1,
+      "max": 4
+    },
+    "healing": {
+      "value": 1,
+      "max": 4
+    }
+  },
+  "conditions": [
+    {
+      "id": "harm-lesser",
+      "label": "Bruised ribs"
+    },
+    {
+      "id": "trauma-paranoid"
+    }
+  ],
+  "experience": {
+    "value": 3,
+    "max": 8,
+    "tracks": {
+      "insight": 1,
+      "prowess": 4,
+      "resolve": 0
+    }
+  },
+  "relationships": [
+    {
+      "name": "Marrow",
+      "stance": "friend",
+      "note": "a dock fence"
+    },
+    {
+      "name": "Sister Callow",
+      "stance": "contact",
+      "note": "a lamplighter"
+    },
+    {
+      "name": "Fenn Drace",
+      "stance": "rival",
+      "note": "a rival burglar"
+    }
+  ]
+}

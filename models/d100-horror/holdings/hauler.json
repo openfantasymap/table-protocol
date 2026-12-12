@@ -1,0 +1,24 @@
+{
+  "id": "tabula-hauler",
+  "version": "0.1.0",
+  "engine": "tabula-glassbox/1",
+  "name": "A hauler: cargo bay, workshop, galley",
+  "licence": "GPL-3.0-or-later",
+  "original": true,
+  "tick": "day",
+  "rules": "hauler.gbx",
+  "resources": [
+    { "id": "Credits", "label": "credits aboard", "currency": "credits" },
+    { "id": "Cargo", "label": "cargo" },
+    { "id": "Supplies", "label": "supplies" },
+    { "id": "Hull", "label": "hull repairs" },
+    { "id": "Stock.oxygen-tank", "label": "oxygen tanks", "item": "hauler:oxygen-tank" }
+  ],
+  "start": { "Credits": 0, "Cargo": 0, "Supplies": 0 },
+  "parts": [
+    { "id": "bridge", "label": "bridge", "build": {} },
+    { "id": "cargo-bay", "label": "cargo bay", "build": {}, "orders": [ { "id": "unload", "label": "sell cargo in port", "unit": "Hauler.cargo.unload" } ] },
+    { "id": "workshop", "label": "workshop", "build": {}, "orders": [ { "id": "repair", "label": "repair the hull", "unit": "Hauler.workshop.repair" }, { "id": "fill-tanks", "label": "fill oxygen tanks", "unit": "Hauler.workshop.tanks" } ] },
+    { "id": "galley", "label": "galley", "build": {}, "base": "Hauler.galley" }
+  ]
+}

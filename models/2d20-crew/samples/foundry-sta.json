@@ -1,0 +1,26 @@
+{
+  "name": "Lt. Imre Castellan",
+  "type": "character",
+  "game": "sta1e",
+  "system": {
+    "assignment": "Science Officer",
+    "rank": "Lieutenant",
+    "reputation": 10,
+    "determination": { "value": 1, "max": 3 },
+    "stress": { "value": 7, "max": 11 },
+    "milestones": "",
+    "species": "Human",
+    "traits": "Human",
+    "attributes": { "control": { "value": "10" }, "daring": { "value": "8" }, "fitness": { "value": "8" }, "insight": { "value": "10" }, "presence": { "value": "9" }, "reason": { "value": "11" } },
+    "disciplines": { "command": { "value": "2" }, "conn": { "value": "1" }, "engineering": { "value": "3" }, "security": { "value": "1" }, "science": { "value": "4" }, "medicine": { "value": "2" } }
+  },
+  "items": [
+    { "_id": "St1aaaaaaaaaaaaa", "name": "Field scanner", "type": "item", "system": { "description": "", "quantity": 1 } },
+    { "_id": "St2bbbbbbbbbbbbb", "name": "Field rations", "type": "item", "system": { "description": "", "quantity": 4 } },
+    { "_id": "St3ccccccccccccc", "name": "Sidearm", "type": "characterweapon", "system": {} },
+    { "_id": "St4ddddddddddddd", "name": "Sprained wrist", "type": "injury", "system": { "quantity": 1 } },
+    { "_id": "St5eeeeeeeeeeeee", "name": "First contact report", "type": "milestone", "system": {} },
+    { "_id": "St6fffffffffffff", "name": "Curiosity before caution", "type": "value", "system": { "description": "", "used": false } }
+  ],
+  "_stats": { "systemId": "sta", "systemVersion": "1.1.9", "coreVersion": "10.291" }
+}

@@ -1,0 +1,17 @@
+# tabula-hideout: a small, original holding for the reference engine (tabula-glassbox/1).
+# One tick is one downtime phase. Account 0 is the crew's vault.
+# These are this package's own numbers, not the SRD's: a group can replace the package.
+
+# The fence turns two lots of stolen goods into one coin each downtime.
+unitRule fence-move
+    appliesTo Hideout.fence.move
+    global Goods in 2
+    global Coin out 1
+end
+
+# The workshop makes a set of fine tools from two lots of supplies.
+unitRule workshop-tinker
+    appliesTo Hideout.workshop.tinker
+    global Supplies in 2
+    global Stock.fine-tools out 1
+end

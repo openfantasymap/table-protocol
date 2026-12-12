@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "name": "Ensign Talo Mirren",
+  "game": "sta1e",
+  "attribs": [
+    { "name": "character_name", "current": "Ensign Talo Mirren", "max": "" },
+    { "name": "rank", "current": "Ensign", "max": "" },
+    { "name": "assignment", "current": "Flight Controller", "max": "" },
+    { "name": "determination", "current": "2", "max": "" },
+    { "name": "stress", "current": "9", "max": "10" },
+    { "name": "reputation", "current": "10", "max": "" },
+    { "name": "privilege", "current": "", "max": "" },
+    { "name": "responsibility", "current": "", "max": "" },
+    { "name": "injuries", "current": "", "max": "" },
+    { "name": "normal", "current": "2", "max": "" },
+    { "name": "spotlight", "current": "0", "max": "" },
+    { "name": "arc", "current": "0", "max": "" },
+    { "name": "repeating_weapons_-Tw1aaaaaaaaaaaaaa_weapon_name", "current": "Hand sidearm", "max": "" }
+  ],
+  "abilities": []
+}

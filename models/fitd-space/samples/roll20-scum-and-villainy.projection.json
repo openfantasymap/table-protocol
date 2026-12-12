@@ -1,0 +1,54 @@
+{
+  "model": "fitd-space",
+  "format": "roll20:Scum and Villainy",
+  "name": "Dex Halloran",
+  "role": "Mechanic",
+  "level": {
+    "kind": "none",
+    "value": null
+  },
+  "currencies": {
+    "coin": 2
+  },
+  "stash": {
+    "coin": 5
+  },
+  "inventory": [
+    {
+      "id": "-Sx1aaaaaaaaaaaaaaa",
+      "name": "Tool kit",
+      "qty": 1,
+      "kind": "item"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 6,
+      "max": 9
+    },
+    "trauma": {
+      "value": 1
+    }
+  },
+  "conditions": [
+    {
+      "id": "harm-severe",
+      "label": "Burned hands"
+    }
+  ],
+  "experience": {
+    "value": 4,
+    "tracks": {
+      "insight": 2,
+      "prowess": 0,
+      "resolve": 1
+    }
+  },
+  "relationships": [
+    {
+      "name": "Juno Pell",
+      "stance": "friend",
+      "note": null
+    }
+  ]
+}
