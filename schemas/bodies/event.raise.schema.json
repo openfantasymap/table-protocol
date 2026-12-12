@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/event.raise.schema.json",
   "title": "Tabula: the body of event.raise",
-  "description": "The master sends something the system model lets the master send: a change to a table track, a clock, an entanglement, a complication, a check to make.",
+  "description": "The master sends something the system model lets the master send: a change to a table track, a clock, an entanglement, a complication, a check to make; or moves the party (`location`).",
   "type": "object",
   "required": [
     "event"
@@ -65,6 +65,9 @@
     },
     "text": {
       "$ref": "../common.schema.json#/$defs/text"
+    },
+    "location": {
+      "$ref": "../common.schema.json#/$defs/location"
     }
   },
   "additionalProperties": false

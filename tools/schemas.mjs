@@ -71,12 +71,13 @@ export const BODIES = {
     }),
   },
   'event.raise': {
-    description: 'The master sends something the system model lets the master send: a change to a table track, a clock, an entanglement, a complication, a check to make.',
+    description: 'The master sends something the system model lets the master send: a change to a table track, a clock, an entanglement, a complication, a check to make; or moves the party (`location`).',
     ...obj(['event'], {
       event: ref('slug'), target: ref('target'),
       tracks: { type: 'object', propertyNames: ref('slug'), additionalProperties: { type: 'number' }, maxProperties: 16 },
       clocks: arr(obj(['clock', 'ticks'], { clock: ref('id'), ticks: int(), size: int({ minimum: 1, maximum: 64 }), label: str() }), { maxItems: 16 }),
       effects: arr(ref('effect'), { maxItems: 32 }), roll: ref('roll'), text: ref('text'),
+      location: ref('location'),
     }),
   },
   'handout.send': {

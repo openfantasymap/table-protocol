@@ -153,6 +153,10 @@ function effect(st, e, env, acc) {
       break;
     }
     case 'event.raise':
+      if (b.location) {
+        if (b.target?.holding && st.holdings[b.target.holding]) st.holdings[b.target.holding].location = clone(b.location);
+        else st.location = clone(b.location);
+      }
       for (const [k, d] of Object.entries(b.tracks || {})) {
         const scope = b.target?.holding ? `holding:${b.target.holding}` : 'party';
         adjustTrack(st, env, scope, k, d, err);

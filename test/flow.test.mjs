@@ -125,5 +125,9 @@ test('players cannot do what only the master does', async () => {
   await fails(() => master.send('resource.transfer', { from: { holding: 'h-lair' }, to: { character: cid }, items: [{ kind: 'item', id: 'fitd:fine-tools', name: 'Fine tools', qty: 5 }] }), 'invalid');
   // An app token writes transcripts only.
   await fails(() => r.ttt.send('time.advance', { by: [{ unit: 'day', n: 1 }] }), 'forbidden');
+  // The master moves the party; a hidden place is the master's alone.
+  await master.send('event.raise', { event: 'travel', location: { world: 'doskvol', place: 'Crow\'s Foot', hidden: true } }, { to: ['table'] });
+  assert.equal((await aotm.request('GET', `/parties/${pid}/context`, { user: 'mira' })).body.location.place, 'Crow\'s Foot');
+  assert.equal((await aotm.request('GET', `/parties/${pid}/context`, { user: 'ana' })).body.location, null);
   assert.ok(aotm.checkChain(pid).ok);
 });
