@@ -37,9 +37,9 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
   the log.
 * **Secrets**: sealed handouts (ECDH P-256, HKDF, AES-256-GCM, wrapped per recipient device, with a
   commitment for later reveals); the relay and the log carry ciphertext only.
-* **System models**: `srd52` (fifth edition, SRD 5.2.1), `fitd` (Blades in the Dark SRD),
-  `fitd-space` (Scum and Villainy compatible), `2d20-crew` (Star Trek Adventures compatible),
-  `d100-horror` (Mothership compatible): sheet projections for Foundry, Roll20 and AOTM formats,
+* **System models**: `dnd-5.2` (fifth edition, SRD 5.2.1), `blades` (Blades in the Dark SRD),
+  `scum-and-villainy` (Scum and Villainy compatible), `sta` (Star Trek Adventures compatible),
+  `mothership` (Mothership compatible): sheet projections for Foundry, Roll20 and AOTM formats,
   calendars, downtime activities, holdings, what the master sends, and what the group brings.
 
 ## The repository
@@ -64,7 +64,7 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 import { loadModel, loadValidator, SCHEMA } from './reference/node.js';   // Node; a browser fetches the same files
 import { project, checkPatch, lower, makeDeviceKeys, sealHandout, openHandout, replay, contextFor, TableClient } from './reference/index.js';
 
-const { model, packages } = loadModel('fitd');
+const { model, packages } = loadModel('blades');
 project(model, foundryActor);              // { name, currencies: { coin: 2 }, tracks: { stress: { value: 5, max: 9 } }, ... }
 checkPatch(model, sheet, patchBody);       // { ok, sheet, projection } or { ok: false, errors }
 lower(model, 'roll20:Blades in the Dark', sheet, { op: 'adjust', field: 'tracks.stress', delta: -2 });   // RFC 6902 ops
@@ -100,28 +100,36 @@ change but stay valid); `node tools/schemas.mjs` writes `schemas/bodies/`.
 
 Draft 0.1, not yet implemented in AOTM, TTT, OpenBastion or the VTT (see `integrations/`).
 
-## Open questions
+The model ids name the games they are compatible with; they are plain identifiers used
+nominatively, not product branding, and imply no affiliation or endorsement (LICENSING.md).
 
-1. **The name.** "Tabula" (a board, a tablet) for the protocol; the repository stays
-   `table-protocol`. Alternatives: *Tavola*, *Convivio*.
-2. **Licences.** GPL-3.0-or-later for code, CC-BY-4.0 for the spec, schemas and model structure
-   (LICENSING.md). Would CC0 suit the schemas and vectors better?
-3. **Model ids.** Neutral ids (`fitd-space`, `2d20-crew`, `d100-horror`) keep game names out of
-   identifiers; plain names (`scum-and-villainy`, `sta`, `mothership`) would be easier to find.
-4. **Mothership's 3PP licence.** Does a free GPL protocol that only names Mothership for
-   compatibility need the third-party agreement? Worth an email to Tuesday Knight Games before
-   publishing.
-5. **The 2d20 SRD's own legal page** was not readable; check that nothing there changes the
-   structure-only stance for `2d20-crew`.
-6. **Sheets edited outside the log** (in Foundry, Roll20 or the sheet app): should AOTM log them as
-   `character.patch` diffs (full replay of sheets), or only bump the revision?
-7. **AOTM's fold**: a Python core fold first, or the reference fold as a small Node sidecar so AOTM
-   can also check holding stores and reports?
-8. **Roll20 exports**: the attribute names are verified in Roll20's sheet repository; the export
-   envelope (`attribs: [{name, current, max}]`, `X_max` as `max`) follows the API and common
-   exporters and should be checked against what AOTM's importer will actually receive.
-9. **Group packages in AOTM** (`TablePackage`): keep a group's own book material server-side for
-   the party, or only in each app's local library as OpenBastion does now?
+## Decisions and open questions
+
+Decided (December 2026):
+
+1. **Name**: Tabula; the repository is `openfantasymap/table-protocol`.
+2. **Licences**: GPL-3.0-or-later for code; CC-BY-4.0 for the spec, the schemas, the vectors and
+   the models' structure (CC0 was considered for the schemas and not chosen).
+3. **Model ids**: plain ids (`dnd-5.2`, `blades`, `scum-and-villainy`, `sta`, `mothership`), used
+   nominatively to state compatibility, never as branding (SPEC §20, LICENSING.md).
+4. **Sheets edited outside the log** (Foundry, Roll20, the sheet app, imports): AOTM MUST log them
+   as `character.patch` diffs with `origin: external`, authored by the editor, so the log is the
+   whole history and replays exactly (SPEC §12.5).
+5. **AOTM's fold**: a Python core first (no holding engines), checked against the shared vectors
+   (integrations/aotm.md); a Node sidecar with the reference fold stays an alternative.
+
+Pending:
+
+1. **Mothership's 3PP licence**: whether a free GPL protocol that only names Mothership for
+   compatibility needs Tuesday Knight Games' third-party agreement (an email to
+   3pp@tuesdayknightgames.com, the user's).
+2. **The 2d20 SRD's legal page**: check that nothing there changes the structure-only stance of
+   the `sta` model (the user's).
+3. **Group packages** (bring your own book): kept server-side in AOTM (`TablePackage`, private to
+   the party) or only in each app's local library, as OpenBastion does now.
+4. **Roll20 exports**: the attribute names are verified in Roll20's sheet repository; the export
+   envelope (`attribs: [{name, current, max}]`, `X_max` as `max`) should be checked against what
+   AOTM's importer will actually receive.
 
 ## Licence
 

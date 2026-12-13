@@ -160,14 +160,14 @@ character has every field; bo's shows only what the model shows at the table:
     "id": "p3",
     "name": "Forged in the Dark (Blades SRD): a test table"
   },
-  "rev": 30,
-  "head": "46a2810a5a2c66f5acdcb8f732435348542ab72064270c86b7bcae746e799553",
+  "rev": 31,
+  "head": "593a357bf165782c1f0a0caaed55bebfd7ff1c5b968691f27d31c177a61cbdf4",
   "view": {
     "role": "player",
     "seat": "s1"
   },
   "system": {
-    "model": "fitd",
+    "model": "blades",
     "version": "0.1.0",
     "ruleset": "bitd"
   },
@@ -183,10 +183,10 @@ character has every field; bo's shows only what the model shows at the table:
         "format": "foundry:blades-in-the-dark",
         "rev": 2,
         "name": "Isra Kell",
-        "hash": "8c6b8a05dfccc8038811e77f680415e76473ff200c5007e3691539c658f98107"
+        "hash": "dff20def453691683efd50f3873e2228691c624bcf95969c04db4ee5952704d2"
       },
       "projection": {
-        "model": "fitd",
+        "model": "blades",
         "format": "foundry:blades-in-the-dark",
         "name": "Isra Kell",
         "role": "Lurk",
@@ -222,7 +222,7 @@ character has every field; bo's shows only what the model shows at the table:
         ],
         "tracks": {
           "stress": {
-            "value": 1,
+            "value": 0,
             "max": 9
           },
           "trauma": {
@@ -277,12 +277,12 @@ character has every field; bo's shows only what the model shows at the table:
       "character": {
         "id": "c2",
         "format": "roll20:Blades in the Dark",
-        "rev": 0,
+        "rev": 1,
         "name": "Pell Orrin",
-        "hash": "021638235eec2507b2828ffbf77ba2e14fe7f7a53b8295e8daf555d94661538b"
+        "hash": "fa80892fdc7ddcb60d263c33966379faf77a07276b5231ee1afb336041039692"
       },
       "projection": {
-        "model": "fitd",
+        "model": "blades",
         "format": "roll20:Blades in the Dark",
         "name": "Pell Orrin",
         "role": "Cutter",
@@ -295,7 +295,7 @@ character has every field; bo's shows only what the model shows at the table:
         },
         "tracks": {
           "stress": {
-            "value": 2,
+            "value": 3,
             "max": 9
           },
           "trauma": {
@@ -352,7 +352,7 @@ character has every field; bo's shows only what the model shows at the table:
   ],
   "tracks": {
     "party": {
-      "heat": 2,
+      "heat": 1,
       "wanted": 0,
       "rep": 2,
       "tier": 0,
@@ -460,7 +460,7 @@ The catalogue is small and system-agnostic; what is particular to a game lives i
 | `downtime.declare` | `seat`, `character`, `activity`, `params`, `costs[]`, `holding`, `text` | player for their own seat (propose); master | pending downtime |
 | `downtime.resolve` | `declare`, `roll`, `outcome`, `effects[]`, `text` | master (with the rules) | the declaration is resolved; table effects apply |
 | `resource.transfer` | `from`, `to` (character, seat, holding, party, world), `items[]` {kind, id, name, qty} | master; a player proposes from their own character | holding stores, party pool |
-| `character.patch` | `character`, `format`, `base` {rev, hash}, `ops[]` (RFC 6902), `reason` | master; a player on their own sheet (self-service paths commit, others propose) | the sheet, its revision |
+| `character.patch` | `character`, `format`, `base` {rev, hash}, `ops[]` (RFC 6902), `reason`; for edits made outside the log `origin: external`, `source`, `result` {rev, hash} | master; a player on their own sheet (self-service paths commit, others propose); AOTM records external edits, authored by the editor (§12.5) | the sheet, its revision |
 | `event.raise` | `event` (a model's master-send id), `target`, `tracks` {id: delta}, `clocks[]`, `effects[]`, `roll`, `text`, `location` | master | tracks, clocks, table effects, the party's (or a holding's) location |
 | `handout.send` | `title`, and `public` {text, media} or `sealed` (§10) | master; players (notes to the master or seats) | handout list |
 | `handout.reveal` | `handout`, `salt`, `content` | the handout's sender | marks it revealed after checking the commitment |
@@ -545,14 +545,14 @@ proposal (both from §17.2).
     "reason": "The crew pulled off the score at the counting house."
   },
   "seq": 15,
-  "prev": "7b2e961ddc177395fa06fb2cdcd0055c7f3fe1a5d38cf57e5c0457e746ce7b26",
+  "prev": "486b5a5db675cfc3fcd53ec17b56468a5ce285d1a0d78b52f155cf0a7a6f1f8b",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:30:00.000Z"
   },
-  "hash": "0e4d0e860792ea50fbc47ae7be66475c5078119baf3d32324d731a159913fde7"
+  "hash": "4f119668b623ebe5a55604b5156ff43a1938f0591b572d5654441a5b17708e01"
 }
 ```
 
@@ -589,14 +589,14 @@ proposal (both from §17.2).
     "bo-002-downtime-declare"
   ],
   "seq": 24,
-  "prev": "bdcc0379f3d990c4fe6d84a15974fd15d15c8f49039a3ed8b83478edc9b5df6f",
+  "prev": "3b94e68665a0a14b57ea6fbc34b5db00509f2513702d76cf9607047b1091c7d5",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:49:00.000Z"
   },
-  "hash": "eeb0c4d8be83c1ffae3105737752561364e8699baf60824210dd4bb04743079a"
+  "hash": "248f95e8cc82f1305150d13fa6ce686c820ef6b9705de9f0818c13039f949521"
 }
 ```
 
@@ -629,6 +629,7 @@ be pure and seeded (no clock, no unseeded randomness).
 | `downtime.resolve` | commit | — | — | — |
 | `resource.transfer` | commit | propose, from own character | — | — |
 | `character.patch` | commit | own character: commit (self-service paths) or propose | — | — |
+| `character.patch` with `origin: external` | — (recorded by AOTM, authored by the editor) | — (likewise) | — | — |
 | `event.raise` | commit | — | — | — |
 | `handout.send` | commit | commit, to `table`, `master` or seats | — | — |
 | `handout.reveal` | commit, own handouts | commit, own handouts | — | — |
@@ -884,7 +885,11 @@ deterministic: the same entries (and the same starting sheets) give the same sta
 * A `holding.report` whose fingerprint differs from the reader's own replay is an error the reader
   MUST surface; the reference fold records it in `errors`.
 * Sheets fold `character.patch` when the reader has them (AOTM, the master's client); each patch
-  moves the sheet one revision.
+  moves the sheet one revision. Because edits made outside the log are logged too (§12.5), the
+  log is a character's whole history at the table: from the sheets at the start of the log, a
+  replay gives every sheet exactly (a patch with a `result` MUST give that revision and hash).
+* A fold that runs no holding engine (AOTM's Python core) reaches the same **core** (the table
+  without the engines' own state); `vectors/replay/` gives its fingerprint too.
 
 The **table fingerprint** is SHA-256 of the canonical JSON of the whole table state; the
 conformance vectors (`vectors/replay/`) give, for each example log, the `rev`, `head`, table
@@ -972,6 +977,36 @@ stacking on an element of the same name where the format has a quantity. Tracks 
 bounds; money does not (it is refused instead). Ids of new elements are derived from the causing
 entry, so the same lowering gives the same patch everywhere.
 
+### 12.5 Edits made outside the log
+
+Players and masters keep editing characters where they always have: in the sheet app, in Foundry
+or Roll20 (re-imported into AOTM), by importing a new export. So that the log stays the whole
+history and replays exactly, **every write to a seated character that does not come from a
+`character.patch` MUST be logged as one**:
+
+1. AOTM (the only writer of such entries) computes the diff between the stored sheet and the new
+   one with the deterministic `diff` of `reference/patch.js` (members in sorted order; removals,
+   then changes and additions; equal-length arrays element by element, others replaced whole; a
+   `test` of every old value before it changes; `vectors/diff/`);
+2. it appends, in every party where the character is seated, a `character.patch` with
+   `origin: "external"`, `source` (`charsheet`, `foundry`, `roll20`, `import`...), `base.rev` the
+   revision before the edit, `ops` the diff, and `result` {rev: base + 1, hash: SHA-256 of the new
+   sheet's canonical JSON}, addressed to `master` and the character's seats;
+3. its **author is the editor**: `from.user` is the editor and `from.role` the editor's role at
+   that table (`player` with the seat, or `master`); `auth.by` is `aotm`. An editor who is not at
+   that table (the character's owner, for a pregen seated with someone else) is recorded with
+   `from.role: aotm` and their `from.user`;
+4. the edit is allowed by AOTM's own rules for writing characters (`can_edit_character`), not by
+   the format's `writable` paths: an external edit may touch anything, even change the format,
+   which the next `party.sync` then states;
+5. if the patch cannot be logged in a party (its sequencer refuses it), the write MUST fail as a
+   whole.
+
+A client MUST NOT send a `character.patch` with `origin: external`; the sequencer refuses one that
+does not come from its own write path. A patch the table makes and an edit made outside meet at the
+revision: whichever is second finds `base.rev` stale (409, or an offline conflict) and is made again
+against the new sheet.
+
 ## 13. System models
 
 A **system model** (`models/<id>/model.json`, `schemas/model.schema.json`) is everything Tabula
@@ -979,7 +1014,7 @@ knows about one game system:
 
 | Part | |
 |---|---|
-| `id`, `version`, `name`, `compatibility`, `family`, `rulesets` | identity; `rulesets` are AOTM `Ruleset.slug`s it serves; `compatibility` is the only place a game's name appears, to say what it is compatible with |
+| `id`, `version`, `name`, `compatibility`, `family`, `rulesets` | identity; `rulesets` are AOTM `Ruleset.slug`s it serves; ids are plain identifiers (`dnd-5.2`, `blades`, `scum-and-villainy`, `sta`, `mothership`) used nominatively, to say which game a model is compatible with, as `compatibility` says in words |
 | `content[]` | what it ships and under which licence (SRD material with its attribution; `structure` otherwise) |
 | `canonical` | the canonical slots: level kind, role label, currencies, stash, tracks with bounds, conditions, experience tracks, visibility |
 | `formats[]` | for each known sheet format: `detect`, `project`, `write`, `writable`, `selfService`, `required`, and `source`: where its field names were verified |
@@ -998,11 +1033,11 @@ strings and `=<expression>` (or `{=expression}` inside a string) for numbers: `+
 
 | Model | For | Formats (verified sources) | Ships | Left to the group |
 |---|---|---|---|---|
-| `srd52` | fifth edition, SRD 5.2.1 | `foundry:dnd5e` (dnd5e 2.4.1–6.x), `roll20:5th Edition Legacy` | currencies, Exhaustion, crafting (materials half the price, a day per 10 GP), brewing Potions of Healing (25 GP, 1 day), scribing scrolls and lifestyle as parameterised activities, SRD item ids (from Nat20); the `tabula-stronghold` holding; OpenBastion as the `bastion` holding | the 2024 rules' downtime activities and bastions (not in the SRD), a setting's calendar |
-| `fitd` | Blades in the Dark, SRD | `foundry:blades-in-the-dark`, `foundry:bitd` (community fork), `roll20:Blades in the Dark` | the six downtime activities with their dice and results; heat (9, rolling into wanted level 4), rep, Tier, hold; stress, trauma, harm, healing clock, coin and stash, xp tracks; the `tabula-hideout` holding | playbooks' abilities and items, crew types and upgrades, the setting |
-| `fitd-space` | Scum and Villainy (structure) | `foundry:scum-and-villainy`, `roll20:Scum and Villainy` | the Blades SRD's shared mechanics; field slots; the `tabula-freighter` holding | playbooks, ships and their systems, its own downtime and entanglement tables, the setting |
-| `2d20-crew` | Star Trek Adventures (structure) | `foundry:sta`, `roll20:Star Trek Adventures` | field slots; momentum and threat pools; a generic 2d20 roll (dice at or under a target succeed); the `tabula-vessel` holding | everything of the game and its setting |
-| `d100-horror` | Mothership (structure) | `aotm:mothership1e`, `foundry:mosh`, `roll20:Mothership` | field slots; generic words (stress, panic check, wounds, credits, shore leave); buying gear; the `tabula-hauler` holding | panic and stress tables, shore-leave rules and prices, classes, ships |
+| `dnd-5.2` | fifth edition, SRD 5.2.1 | `foundry:dnd5e` (dnd5e 2.4.1–6.x), `roll20:5th Edition Legacy` | currencies, Exhaustion, crafting (materials half the price, a day per 10 GP), brewing Potions of Healing (25 GP, 1 day), scribing scrolls and lifestyle as parameterised activities, SRD item ids (from Nat20); the `tabula-stronghold` holding; OpenBastion as the `bastion` holding | the 2024 rules' downtime activities and bastions (not in the SRD), a setting's calendar |
+| `blades` | Blades in the Dark, SRD | `foundry:blades-in-the-dark`, `foundry:bitd` (community fork), `roll20:Blades in the Dark` | the six downtime activities with their dice and results; heat (9, rolling into wanted level 4), rep, Tier, hold; stress, trauma, harm, healing clock, coin and stash, xp tracks; the `tabula-hideout` holding | playbooks' abilities and items, crew types and upgrades, the setting |
+| `scum-and-villainy` | Scum and Villainy (structure) | `foundry:scum-and-villainy`, `roll20:Scum and Villainy` | the Blades SRD's shared mechanics; field slots; the `tabula-freighter` holding | playbooks, ships and their systems, its own downtime and entanglement tables, the setting |
+| `sta` | Star Trek Adventures (structure) | `foundry:sta`, `roll20:Star Trek Adventures` | field slots; momentum and threat pools; a generic 2d20 roll (dice at or under a target succeed); the `tabula-vessel` holding | everything of the game and its setting |
+| `mothership` | Mothership (structure) | `aotm:mothership1e`, `foundry:mosh`, `roll20:Mothership` | field slots; generic words (stress, panic check, wounds, credits, shore leave); buying gear; the `tabula-hauler` holding | panic and stress tables, shore-leave rules and prices, classes, ships |
 
 ### 13.2 Bring your own book
 
@@ -1069,11 +1104,11 @@ The models' calendars:
 
 | Model | Units | Phases |
 |---|---|---|
-| `srd52` | day, week (7 days) | adventure, downtime |
-| `fitd` | score (→ downtime), downtime phase (→ free play), day | free play, score, downtime |
-| `fitd-space` | job (→ downtime), downtime phase (→ free play), day | free play, job, downtime |
-| `2d20-crew` | mission (→ between missions), day, week | mission, between |
-| `d100-horror` | day, week, job (→ shore leave), shore leave (→ job) | job, shore leave |
+| `dnd-5.2` | day, week (7 days) | adventure, downtime |
+| `blades` | score (→ downtime), downtime phase (→ free play), day | free play, score, downtime |
+| `scum-and-villainy` | job (→ downtime), downtime phase (→ free play), day | free play, job, downtime |
+| `sta` | mission (→ between missions), day, week | mission, between |
+| `mothership` | day, week, job (→ shore leave), shore leave (→ job) | job, shore leave |
 
 A setting's named calendar (months, holidays, stardates) is the group's: it labels dates with
 `gameTime.label` and never needs the protocol to understand it. An OpenFantasyMap world with
@@ -1092,7 +1127,9 @@ mocks in `npm test`, and its whole log is in `examples/`. They follow the same a
 4. bo speaks at the table; TTT's backend writes a `transcript.segment` and a `transcript.suggest`;
    bo confirms the suggestion as his declaration; the master accepts and resolves it;
 5. an item goes from the holding to a character (`resource.transfer`, then `character.patch`);
-6. the master seals a handout for one seat.
+6. bo edits his own sheet in Roll20 and AOTM re-imports it: AOTM records the diff as a
+   `character.patch` with `origin: external`, authored by bo (§12.5);
+7. the master seals a handout for one seat.
 
 Before step 1 (in the logs) AOTM states the party, everyone publishes device keys, the session
 starts, the holding is attached and given orders (one of them proposed by ana and accepted), and
@@ -1125,7 +1162,8 @@ repeating inventory row, and a note under the door reaches only her.
 | 27 | `character.patch` | commit | master | master seat:s2 | c2 rev 0: replace /attribs/11/current, add /attribs/-, add /attribs/- |
 | 28 | `resource.transfer` | commit | master | table | 2 Potion of Healing: holding → character |
 | 29 | `character.patch` | commit | master | master seat:s2 | c2 rev 1: add /attribs/-, add /attribs/- |
-| 30 | `handout.send` | commit | master | master seat:s2 | "A note under the door", sealed for master, seat:s2 |
+| 30 | `character.patch` | commit | player s2 | master seat:s2 | c2 rev 2: replace /attribs/5/current (edited in roll20, recorded by AOTM) |
+| 31 | `handout.send` | commit | master | master seat:s2 | "A note under the door", sealed for master, seat:s2 |
 
 The suggestion TTT's backend made, and bo's declaration that confirms it:
 
@@ -1177,14 +1215,14 @@ The suggestion TTT's backend made, and bo's declaration that confirms it:
     "ttt-001-transcript-segment"
   ],
   "seq": 23,
-  "prev": "b95f55434ab1ac6804e789e60cb03af8d71db47588e71911a0271881478b7aa5",
+  "prev": "2af44949b56fff05d68291e855e79a238b0e60a840dbb0fac4b07848ccdad234",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "app",
     "at": "2026-12-12T20:47:00.000Z"
   },
-  "hash": "81289314739bacfd652ec432dc89d813bcc2686fdefbc3704d0c4a4a9ab97170"
+  "hash": "4dde845a84213e349ad829847d27f4660c5da64b0a9e380ec74ce3229c8389d0"
 }
 ```
 
@@ -1230,7 +1268,7 @@ The suggestion TTT's backend made, and bo's declaration that confirms it:
     "ttt-002-transcript-suggest"
   ],
   "seq": 24,
-  "prev": "81289314739bacfd652ec432dc89d813bcc2686fdefbc3704d0c4a4a9ab97170",
+  "prev": "4dde845a84213e349ad829847d27f4660c5da64b0a9e380ec74ce3229c8389d0",
   "auth": {
     "by": "aotm",
     "user": "bo",
@@ -1238,7 +1276,7 @@ The suggestion TTT's backend made, and bo's declaration that confirms it:
     "seat": "s2",
     "at": "2026-12-12T20:49:00.000Z"
   },
-  "hash": "6fb9a24c2c25a59e1edb7713c7ff6cf6451b2345cb91ef340908899be08b8080"
+  "hash": "0ef4e3115dff195bc524e1e53003a537dc2bbb0d8073461b702d3a8a3eafcfee"
 }
 ```
 
@@ -1300,14 +1338,14 @@ The potions reach a Roll20 sheet: a new row of the `inventory` repeating section
     "mira-018-resource-transfer"
   ],
   "seq": 29,
-  "prev": "9a40ddc1ba3b836245f7ddb06be39743e99265f57dc81389f881c88fc410d21c",
+  "prev": "3db69c3be699a61c8723f916ca7d05c1a6a0839e32f22ba057f6f6e48c1c9c4c",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:59:00.000Z"
   },
-  "hash": "dd1dd320132f621064039fabe6b229a49408f8d28a7d8621ef224aef1803e1a2"
+  "hash": "c944ae1bffebe80f70c86fb8838db3e4081fa470276da0a1836db43614d3b578"
 }
 ```
 
@@ -1327,18 +1365,19 @@ strings, so the patch writes `"1"`), and a message from her vice purveyor is sea
 | 16 | `event.raise` | commit | master | table | heat heat +4, rep +2 |
 | 17 | `downtime.declare` | propose | player s1 | master seat:s1 | s1: indulge-vice |
 | 18 | `accept` | commit | master | table | accepts ana-003-downtime-declare |
-| 19 | `downtime.resolve` | commit | master | master seat:s1 | 1d6 [4] → relief |
+| 19 | `downtime.resolve` | commit | master | master seat:s1 | 1d6 [6] → relief |
 | 20 | `character.patch` | commit | master | master seat:s1 | c1 rev 0: replace /system/stress/value |
 | 21 | `transcript.segment` | commit | app (ttt) | master seat:s2 | "I want to lie low for a bit and bribe the watch, make it dis…" (Pell Orrin → s2) |
 | 22 | `transcript.suggest` | commit | app (ttt) | master seat:s2 | seat:s2: downtime.declare reduce-heat |
 | 23 | `downtime.declare` | propose | player s2 | master seat:s2 | s2: reduce-heat |
 | 24 | `accept` | commit | master | table | accepts bo-002-downtime-declare |
-| 25 | `downtime.resolve` | commit | master | master seat:s2 | 2d6 [1,4] → partial |
+| 25 | `downtime.resolve` | commit | master | master seat:s2 | 2d6 [6,3] → full |
 | 26 | `time.advance` | commit | master | * | +1 downtime |
 | 27 | `holding.report` | commit | master | table | tick 1, Δ Coin +1, Goods -2, Supplies -2, Stock.fine-tools +1 |
 | 28 | `resource.transfer` | commit | master | table | 1 Fine tools: holding → character |
 | 29 | `character.patch` | commit | master | master seat:s1 | c1 rev 1: add /items/- |
-| 30 | `handout.send` | commit | master | master seat:s1 | "From your purveyor", sealed for master, seat:s1 |
+| 30 | `character.patch` | commit | player s2 | master seat:s2 | c2 rev 0: replace /attribs/4/current (edited in roll20, recorded by AOTM) |
+| 31 | `handout.send` | commit | master | master seat:s1 | "From your purveyor", sealed for master, seat:s1 |
 
 The roll, seeded from the hash of the master's accept, and the heat it took away:
 
@@ -1375,20 +1414,20 @@ The roll, seeded from the hash of the master's accept, and the heat it took away
       "mode": "seeded",
       "dice": "2d6",
       "results": [
-        1,
-        4
+        6,
+        3
       ],
-      "seed": "9bbb5fcc6012668dc09573ef949a0304e60731690c973d618334ef77c2978ae0",
+      "seed": "dfee51b1e8f19f11493a967eb4e024bd99d23cbc6a86674ecb38ba88c7fea541",
       "read": "fitd",
-      "value": 4,
+      "value": 6,
       "critical": false
     },
-    "outcome": "partial",
+    "outcome": "full",
     "effects": [
       {
         "op": "track",
         "track": "heat",
-        "delta": -2
+        "delta": -3
       }
     ]
   },
@@ -1396,14 +1435,14 @@ The roll, seeded from the hash of the master's accept, and the heat it took away
     "bo-002-downtime-declare"
   ],
   "seq": 25,
-  "prev": "eeb0c4d8be83c1ffae3105737752561364e8699baf60824210dd4bb04743079a",
+  "prev": "248f95e8cc82f1305150d13fa6ce686c820ef6b9705de9f0818c13039f949521",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:51:00.000Z"
   },
-  "hash": "ba0caebf80138767fb64c0930cb679d0aa63f5a83905f1f2dcf80ecd3bac83c9"
+  "hash": "1f4709fba29202cef00d0797cc9ad5fb3bbfbd2c21e0e905eae93f65f28419f4"
 }
 ```
 
@@ -1454,14 +1493,14 @@ The hideout's report: anyone who replays the orders gets the same fingerprint.
     }
   },
   "seq": 27,
-  "prev": "bb1d9c39fcf0602bcb6383893968b078017ccd609f44eb77fb1f4d33271f14c6",
+  "prev": "99166cf3376d65225a0488d82cbe4f855aecb383284729242a518540d61fefea",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:55:00.000Z"
   },
-  "hash": "b4c61370a0a10c8c388e287c1a8ba1aefafce1b421b85fa1fd0cd18facffafb4"
+  "hash": "9e312a72b599f80382284f22e90313f8d3241ae937829a18c27c4961d5ef193f"
 }
 ```
 
@@ -1484,7 +1523,7 @@ The sealed handout (only `master` and `seat:s1` receive it; bo's log has a stub 
     "seat:s1"
   ],
   "at": {
-    "real": "2026-12-12T21:00:00.000Z",
+    "real": "2026-12-12T21:02:00.000Z",
     "game": {
       "t": {
         "score": 1,
@@ -1499,34 +1538,34 @@ The sealed handout (only `master` and `seat:s1` receive it; bo's log has a stub 
     "sealed": {
       "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
       "from": "mira-k1",
-      "iv": "PxKobBivwJbxDMKd",
-      "ct": "cg+6Fu/GW2jXeNMfEXTd+v6XZDxW4kien4FqUF2yFjqW/Dxgu7VIKdkrXpLJMtOeww4hhHR9OtIIpraDnZaJH5CJT7S9R3LAwfSNefpbh29x3DCEZN8pGwzaaqhYp/AQEqGqooZHI1k0W5Ym/W7c/+pjeSU+OXvRpEv7Afk=",
+      "iv": "c84LIQVPc/j4n7f5",
+      "ct": "nuKwyFa6VEptEmR956/LyqsLlBUo+AM1KZCoR9ThcVULaiK0DeVquG7hybfAv0oUSKr1d5hIx47DUQlmKpdsKs+pm/cA7sbzY3OMlx36MQp9x0xM0xbv0Hn4vwaAYbEeiDpIdzJttr4P+AzrYzQTXxkiEzMForj6e5HPbUI=",
       "keys": [
         {
           "to": "master",
           "kid": "mira-k1",
-          "iv": "zAcgmb9qyiGG/aI/",
-          "wrap": "4Uz7fQRxetzs37O4IzSBbNoxySXuGNp2Zzdft5G0apxQ0ny7J3QpOSLnYQmfPn4E"
+          "iv": "2/2A1/FCziR74Nd7",
+          "wrap": "7cb/d4Wos+XXHU06X1UCD2knCJCmBrUt+rQRj117aOT+YZX8jpNqxg/fMesCy5nJ"
         },
         {
           "to": "seat:s1",
           "kid": "ana-k1",
-          "iv": "i88pRMSGa4GfOzBc",
-          "wrap": "hoEk4ZNaiBdSLx6VMYHEyI1ajCCPrBhvKhoe74tFHBH3a9Mnp6EcVs4zIrvMvZIm"
+          "iv": "Lnvol1rv7znTs3sR",
+          "wrap": "WN8f7pn3hyx4fQ7cYw7m145jkAjdJmQi24R0tR+656q3euOzS0zGyQ4+S6B51qxy"
         }
       ],
-      "commit": "412c040ee1cfcdb66d3a536369e5921fe2b903ca1e56d387c8c2fd224fe5fe87"
+      "commit": "c0839d22f31f2a0568b491f68bd305c9aa7f653b3e79d301bd95e7cc3f09585d"
     }
   },
-  "seq": 30,
-  "prev": "53d64c2c15091eb33b4544e270e5ee80ce6420870561df86ffa143f6815dc5c8",
+  "seq": 31,
+  "prev": "4d51329b5603b8f3b4efede67ed1a045bc78f1013f6001d27b00418172e5a79d",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
-    "at": "2026-12-12T21:01:00.000Z"
+    "at": "2026-12-12T21:03:00.000Z"
   },
-  "hash": "46a2810a5a2c66f5acdcb8f732435348542ab72064270c86b7bcae746e799553"
+  "hash": "593a357bf165782c1f0a0caaed55bebfd7ff1c5b968691f27d31c177a61cbdf4"
 }
 ```
 
@@ -1550,12 +1589,13 @@ galley work through the downtime phase, and a med kit goes to Dex's Roll20 sheet
 | 22 | `transcript.suggest` | commit | app (ttt) | master seat:s2 | seat:s2: downtime.declare long-term-project |
 | 23 | `downtime.declare` | propose | player s2 | master seat:s2 | s2: long-term-project |
 | 24 | `accept` | commit | master | table | accepts bo-002-downtime-declare |
-| 25 | `downtime.resolve` | commit | master | master seat:s2 | 2d6 [6,3] → full |
+| 25 | `downtime.resolve` | commit | master | master seat:s2 | 2d6 [5,2] → partial |
 | 26 | `time.advance` | commit | master | * | +1 downtime |
 | 27 | `holding.report` | commit | master | table | tick 1, Δ Coin +1, Cargo -3, Stock.med-kit +1 |
 | 28 | `resource.transfer` | commit | master | table | 1 Med kit: holding → character |
 | 29 | `character.patch` | commit | master | master seat:s2 | c2 rev 0: add /attribs/- |
-| 30 | `handout.send` | commit | master | master seat:s1 | "Encrypted burst", sealed for master, seat:s1 |
+| 30 | `character.patch` | commit | player s2 | master seat:s2 | c2 rev 1: replace /attribs/3/current (edited in roll20, recorded by AOTM) |
+| 31 | `handout.send` | commit | master | master seat:s1 | "Encrypted burst", sealed for master, seat:s1 |
 
 ```json entry
 {
@@ -1590,21 +1630,21 @@ galley work through the downtime phase, and a med kit goes to Dex's Roll20 sheet
       "mode": "seeded",
       "dice": "2d6",
       "results": [
-        6,
-        3
+        5,
+        2
       ],
-      "seed": "0aa4013f1d6d931d045d5a51963b4b9f54a4e0c3ea0df69359821dac58e81e8f",
+      "seed": "7107cec17e1a62b3ed232555d213075a1cc181c43adf1cdaf75158a922d0330f",
       "read": "fitd",
-      "value": 6,
+      "value": 5,
       "critical": false
     },
-    "outcome": "full",
+    "outcome": "partial",
     "effects": [
       {
         "op": "clock",
         "clock": "drive-coupling",
         "size": 8,
-        "ticks": 3
+        "ticks": 2
       }
     ]
   },
@@ -1612,14 +1652,14 @@ galley work through the downtime phase, and a med kit goes to Dex's Roll20 sheet
     "bo-002-downtime-declare"
   ],
   "seq": 25,
-  "prev": "3397f92e6e9ad11cff812eceaf4306012274dbafc3815e37f26ce7149449b38c",
+  "prev": "8187da6d1f5a7443251f5555f9f8a29f73708e1c10137d6ac6e18229a69dfde1",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:51:00.000Z"
   },
-  "hash": "2e817c46196386b79bbcf88877f5c63af80d667b351781766fe6d4dca827a49b"
+  "hash": "85bfbdf83a29663e5b4f35d2068facbf79182cd9e3edb04d7d881a06036e4b75"
 }
 ```
 
@@ -1643,10 +1683,11 @@ engineering, laboratory and medical stations work for four days, and a medical k
 | 24 | `transcript.suggest` | commit | app (ttt) | master seat:s2 | seat:s2: downtime.declare study |
 | 25 | `downtime.declare` | propose | player s2 | master seat:s2 | s2: study |
 | 26 | `accept` | commit | master | table | accepts bo-002-downtime-declare |
-| 27 | `downtime.resolve` | commit | master | master seat:s2 | 2d20 [18,16] → failure |
+| 27 | `downtime.resolve` | commit | master | master seat:s2 | 2d20 [12,2] → success |
 | 28 | `resource.transfer` | commit | master | table | 1 Medical kit: holding → character |
 | 29 | `character.patch` | commit | master | master seat:s1 | c1 rev 0: add /items/- |
-| 30 | `handout.send` | commit | master | master seat:s2 | "Eyes only", sealed for master, seat:s2 |
+| 30 | `character.patch` | commit | player s2 | master seat:s2 | c2 rev 0: replace /attribs/4/current (edited in roll20, recorded by AOTM) |
+| 31 | `handout.send` | commit | master | master seat:s2 | "Eyes only", sealed for master, seat:s2 |
 
 ```json entry
 {
@@ -1680,21 +1721,21 @@ engineering, laboratory and medical stations work for four days, and a medical k
       "mode": "seeded",
       "dice": "2d20",
       "results": [
-        18,
-        16
+        12,
+        2
       ],
-      "seed": "0a7e34f1b47433ecea52dbc5e9a6a942f4b33caafb90fa89a8a184320d0767f1",
+      "seed": "dc701745ae037b49e769e319f8ce6f250dfb373c517404db4c8b17105bf77b59",
       "read": "successes",
       "target": 11,
-      "value": 0
+      "value": 1
     },
-    "outcome": "failure",
+    "outcome": "success",
     "effects": [
       {
         "op": "clock",
         "clock": "anomaly",
         "size": 6,
-        "ticks": 0
+        "ticks": 1
       }
     ]
   },
@@ -1702,14 +1743,14 @@ engineering, laboratory and medical stations work for four days, and a medical k
     "bo-002-downtime-declare"
   ],
   "seq": 27,
-  "prev": "a47d8e52085c93807b100fe05c382a3b6329eb2dc693a6be676f9453ece3eff7",
+  "prev": "ea8fd8c70e1f7cf607e3c8a299a75aef3c23bd10a4c6eaf6c30decca9abbeee6",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:55:00.000Z"
   },
-  "hash": "e4fcf7bffb369253e4742f7d70b6a76a3c2888ff405b3be1558a0476e895e018"
+  "hash": "ea2241af8083fb5b0310b9a8c1849dbf64a7ddbb52a9dc0d1e42a89f8497bf9e"
 }
 ```
 
@@ -1756,14 +1797,14 @@ engineering, laboratory and medical stations work for four days, and a medical k
     "reason": "Taken from the holding's stores."
   },
   "seq": 28,
-  "prev": "e4fcf7bffb369253e4742f7d70b6a76a3c2888ff405b3be1558a0476e895e018",
+  "prev": "ea2241af8083fb5b0310b9a8c1849dbf64a7ddbb52a9dc0d1e42a89f8497bf9e",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:57:00.000Z"
   },
-  "hash": "bf11cfa6a4932d03c15333f0c0c88eb78d2168e29bda7bf5e4e8b841f0ff6d36"
+  "hash": "ecb6c80653bddb0b19b78056cd3fe086a13884f5acdcfbd59bd0f6de74bcbbc8"
 }
 ```
 
@@ -1793,7 +1834,8 @@ to Abel's Roll20 sheet.
 | 28 | `character.patch` | commit | master | master seat:s2 | c2 rev 0: replace /attribs/7/current, replace /attribs/4/current |
 | 29 | `resource.transfer` | commit | master | table | 2 Oxygen tank: holding → character |
 | 30 | `character.patch` | commit | master | master seat:s2 | c2 rev 1: add /attribs/-, add /attribs/- |
-| 31 | `handout.send` | commit | master | master seat:s1 | "Message on your personal terminal", sealed for master, seat:s1 |
+| 31 | `character.patch` | commit | player s2 | master seat:s2 | c2 rev 2: replace /attribs/4/current (edited in roll20, recorded by AOTM) |
+| 32 | `handout.send` | commit | master | master seat:s1 | "Message on your personal terminal", sealed for master, seat:s1 |
 
 ```json entry
 {
@@ -1837,14 +1879,14 @@ to Abel's Roll20 sheet.
     "confidence": 0.91
   },
   "seq": 23,
-  "prev": "f5f2f6f8ca0d560994f28fd0a518c63d4c859fb7ef425a01da5b04c33234ea87",
+  "prev": "1fdd360d1cbdf94c9d081c9f196e61543deb569093abb24e3ce09e49ea8ca7ef",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "app",
     "at": "2026-12-12T20:47:00.000Z"
   },
-  "hash": "656d5b620abaddd9c15d5a1341ff53dd90aa63c8da851e0f5dae14d90f529baf"
+  "hash": "d531c1b5f662ee5b2765b90ac38e6833fb0a1690194718684fa5f3b154c0b71b"
 }
 ```
 
@@ -1901,14 +1943,14 @@ to Abel's Roll20 sheet.
     "bo-002-downtime-declare"
   ],
   "seq": 27,
-  "prev": "a861f55c05e3e744dd1c88a9768489458ad51f8b7e02bddc3369ad391c96b3a3",
+  "prev": "8a2c0bc69f52a826a1eed9e98fd81f4706aef39fecffded79ee494e107e41f8e",
   "auth": {
     "by": "aotm",
     "user": "mira",
     "role": "master",
     "at": "2026-12-12T20:55:00.000Z"
   },
-  "hash": "0b54f9ef38f69640ab39271ba4e3d7767e6d4f0c44d3251ed6f1d6953d43bde7"
+  "hash": "4930bdd825db8fdc28a672a2ed6eb592f5d18e47b8ceace57c86186ce28b7fdb"
 }
 ```
 
@@ -1941,6 +1983,13 @@ to Abel's Roll20 sheet.
 
 ## 20. Licensing
 
-The protocol text and schemas are CC-BY-4.0; the reference code is GPL-3.0-or-later; each model
-says what it ships under which licence. [LICENSING.md](LICENSING.md) has the details, the
-attributions and what each group brings from its own books.
+The protocol text, schemas and models' structure are CC-BY-4.0; the reference code is
+GPL-3.0-or-later; each model says what it ships under which licence. [LICENSING.md](LICENSING.md)
+has the details, the attributions and what each group brings from its own books.
+
+**Trademarks.** The model ids `dnd-5.2`, `blades`, `scum-and-villainy`, `sta` and `mothership` are
+plain identifiers, used nominatively to state compatibility ("compatible with fifth edition",
+"compatible with Blades in the Dark", and so on): they are not product branding and imply no
+affiliation with or endorsement by Wizards of the Coast, One Seven Design, Evil Hat Productions,
+Off Guard Games, Modiphius Entertainment, the owners of Star Trek, or Tuesday Knight Games.
+Tabula uses none of their logos.

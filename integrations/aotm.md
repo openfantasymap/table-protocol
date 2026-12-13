@@ -15,8 +15,8 @@ existing access checks (`is_party_master`, `can_read_character`, `can_edit_chara
 4. **It serves the context** for the caller's role (SPEC §4, §8).
 5. **It issues tokens** for TTT, holding services and observers.
 
-It does **not** need to run holding engines: the master's client (and OpenBastion) run them and
-report; AOTM checks reports only if it ever runs the reference fold (see "The fold" below).
+It does **not** run holding engines: the master's client (and OpenBastion) run them and report.
+Its fold is a Python core (see "The fold" below).
 
 ## Models
 
@@ -25,7 +25,7 @@ report; AOTM checks reports only if it ever runs the reference fold (see "The fo
 
 class Party(models.Model):
     ...                                   # existing fields
-    model = models.CharField(max_length=64, blank=True, default="")   # Tabula system model id ("fitd"); default from Ruleset.rules["tabula"]["model"]
+    model = models.CharField(max_length=64, blank=True, default="")   # Tabula system model id ("blades"); default from Ruleset.rules["tabula"]["model"]
     world = models.CharField(max_length=80, blank=True, default="")   # OpenFantasyMap world slug (party.sync.party.world)
     log_rev = models.IntegerField(default=0)                          # seq of the last entry
     log_head = models.CharField(max_length=64, blank=True, default="")  # its hash
@@ -90,9 +90,9 @@ The existing `PartyLog` (party, ts, data) is a free-form log with no order guara
 replaces it for Tabula. Existing rows can be kept, or imported once as `handout.send` (public)
 entries by a migration if they hold notes.
 
-`Ruleset.rules` gains `"tabula": {"model": "fitd"}` so a party's model defaults from its ruleset
-(`bitd` → `fitd`, `snv` → `fitd-space`, `sta1e`/`sta2e` → `2d20-crew`, `mothership1e` →
-`d100-horror`, `dnd5e` → `srd52`). AOTM keeps a copy of the published models (a management command
+`Ruleset.rules` gains `"tabula": {"model": "blades"}` so a party's model defaults from its ruleset
+(`bitd` → `blades`, `snv` → `scum-and-villainy`, `sta1e`/`sta2e` → `sta`, `mothership1e` →
+`mothership`, `dnd5e` → `dnd-5.2`). AOTM keeps a copy of the published models (a management command
 `sync_tabula_models`, or a pinned package) to compute projections and check patches.
 
 ## Endpoints
@@ -176,14 +176,52 @@ name, ruleset, model, world, master, and every accepted seat with its user, char
 (`detect_format(model, c.data)`), revision and name. Seats get their `seat` id on accept
 (`s{n}`, the next unused number).
 
-## Sheets edited outside the log
+## Sheets edited outside the log (SPEC §12.5)
 
-A player still edits their character in the sheet app (`PUT /characters/{cid}`), and Foundry or
-Roll20 imports replace whole sheets. AOTM increments `rev` on every write, so a patch made against
-an older revision fails (409) instead of overwriting. For a log that replays sheets completely,
-AOTM SHOULD record such edits as a `character.patch` computed as a JSON diff between the old and
-new data (`from.role` the editor's, `auth.by: aotm`, `reason: "edited in the sheet"`). Whether to
-do that, or only to bump `rev`, is an open question (README).
+Players and masters keep editing characters in the sheet app (`PUT /characters/{cid}`), and
+Foundry or Roll20 exports keep being imported (`POST /agents/{id}/characters` with an existing
+`aotm` id, the importers). Every such write to a character that is seated at a party MUST be logged
+as a `character.patch` with `origin: "external"`. In `update_character` (and wherever an import
+replaces `Character.data`):
+
+```python
+@transaction.atomic
+def write_character(request, c, new_data, source="charsheet"):
+    me = get_me(request)
+    if not can_edit_character(me, c): raise HttpError(403, "Forbidden")      # the existing rule
+    c = Character.objects.select_for_update().get(pk=c.pk)
+    new_data = {**new_data, "aotm": c.id, "game": new_data.get("game") or c.game}
+    ops = tabula.diff(c.data, new_data)                    # deterministic RFC 6902 diff (vectors/diff/)
+    if not ops: return c
+    base, result = c.rev, {"rev": c.rev + 1, "hash": tabula.sha256(tabula.canonical(new_data))}
+    for join in PartyJoin.objects.filter(character=c, accepted=True).select_related("party"):
+        party = join.party
+        role, seat = table_role(party, me)                 # master | player (+ seat) | None
+        entry = tabula.make_entry(
+            party=party.id, type="character.patch", mode="commit",
+            body={"character": c.id, "format": detect_format(party, new_data), "base": {"rev": base},
+                  "ops": ops, "origin": "external", "source": source, "result": result,
+                  "reason": f"edited in {source}"},
+            from_={"role": role or "aotm", "user": me.owner, **({"seat": seat} if seat else {})},
+            to=["master", *[f"seat:{s}" for s in seats_of(party, c)]])
+        tabula_append(party, entry, internal=True)         # raises: the whole write fails
+    apply_character_data(c, new_data); c.rev = result["rev"]; c.save()
+    return c
+```
+
+* **Author.** The editor: `from.user` is `me.owner`; `from.role` is `master` if
+  `is_party_master(me, party)`, `player` (with the seat that holds the character) if the editor
+  sits at that table, otherwise `aotm` (the owner of a pregen that someone else plays). `auth.by` is
+  always `aotm`.
+* **Permissions.** `can_edit_character` decides, as today: the owner, or the player seated with a
+  pregen. The format's `writable` paths do not apply (an external edit may change anything, even
+  the format; `sync_party` then states the new format).
+* **Clients cannot forge one.** `append` refuses `origin: "external"` unless called with
+  `internal=True` from this write path.
+* **One revision.** `Character.rev` moves once per write, and every party's patch carries the same
+  `base.rev` and `result`; a table patch made against the old revision then fails with 409.
+* **Atomic.** If any party refuses the patch, the transaction rolls back and the write fails.
+* Characters seated nowhere are written as today, only bumping `rev`.
 
 ## Projections
 
@@ -193,19 +231,40 @@ port of `reference/projection.js` (paths, rules, Roll20 attributes and repeating
 lines), checked against `models/*/samples/*.projection.json`. The context serves the cached
 projection, filtered by visibility.
 
-## The fold
+## The fold: a Python core
 
-AOTM needs the fold for three things: which proposals are open (accept, reject), which seats exist
-(from its own tables), and refusing entries that cannot hold (a resolution of an unknown
-declaration, a transfer the stores cannot cover). Two ways:
+AOTM implements Tabula's **core fold** in Python, in `core/tabula/`, and checks it against the
+shared vectors. The core fold is the reference fold without holding engines: it keeps the party,
+seats, keys, calendar, location, table tracks and clocks, proposals, downtime, suggestions,
+handouts, session and the sheets (which it already holds), and records each holding's metadata and
+its last `holding.report` as stated. Holding stores and report fingerprints are checked by the
+clients that run the engines (the master's, OpenBastion) and by any full replay.
 
-1. **Core fold in Python** (recommended first): proposals, downtime states, suggestions,
-   handouts, session, calendar, table tracks and clocks — everything but holding engines. Transfers
-   out of holdings are then checked by the master's client (which runs the engine) and by every
-   replay, not by AOTM.
-2. **The reference fold as a sidecar**: a small Node service running `reference/table.js` (with
-   the GlassBox port) that AOTM calls with the party's entries. It gives AOTM the full checks,
-   including holding stores and report fingerprints.
+| Module | What | Port of |
+|---|---|---|
+| `core/tabula/canonical.py` | RFC 8785 canonical JSON (the `rfc8785` package, or a port: keys sorted by UTF-16 units, ECMAScript number formatting so `1.0` is written `1`), SHA-256 | `reference/canonical.js` |
+| `core/tabula/schemas.py` | validation with `jsonschema` (`Draft202012Validator`, a `referencing` registry of `schemas/`) | `reference/schema.js` |
+| `core/tabula/envelope.py` | entries, sequencing, `verify_chain`, stubs | `reference/envelope.js` |
+| `core/tabula/projection.py` | paths, rules, Roll20 attributes and rows, visibility | `reference/projection.js` |
+| `core/tabula/patch.py` | RFC 6902 (`jsonpatch`), pointer patterns, `check_patch`, `lower`, and `diff` (the same deterministic diff, not `jsonpatch.make_patch`, whose output differs) | `reference/patch.js` |
+| `core/tabula/calendar.py`, `dice.py` | calendars; seeded dice (mulberry32) to check resolutions | `calendar.js`, `dice.js` |
+| `core/tabula/fold.py` | the core fold and `core_fingerprint` | `reference/table.js` (`fold`, `coreOf`) |
+| `core/tabula/authority.py`, `context.py` | `may_append`, `may_read`, the context per role | `authority.js`, `table.js` (`contextFor`) |
+| `core/tabula/models/` | the published system models (a pinned copy, `sync_tabula_models`) | `models/` |
+
+It MUST pass, in `core/tests.py`:
+
+* `vectors/envelopes/` — valid entries validate, invalid ones do not;
+* `vectors/patches/` — allowed, refused and conflicting patches, with their codes;
+* `vectors/diff/` — `diff(before, after)` gives exactly `ops`, and they apply;
+* `models/*/samples/*.projection.json` — every sample sheet's projection;
+* `vectors/replay/` — each example log, folded from its sheets, reaches the stated `rev`, `head`,
+  sheet revisions and **`coreFingerprint`** (the table without the engines' state; the full
+  `fingerprint` needs the engines);
+* `vectors/seal/` is for clients; AOTM never opens handouts.
+
+An alternative, if AOTM ever needs to check holding stores itself, is to run the reference fold
+(`reference/table.js` with the GlassBox port) as a small Node sidecar; the Python core comes first.
 
 ## Tests
 
