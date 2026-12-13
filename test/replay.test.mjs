@@ -9,7 +9,7 @@ import { verifyChain, redact } from '../reference/envelope.js';
 import { SCHEMA } from '../reference/node.js';
 
 test('replay is deterministic: whole, in pieces, and against tampering', async () => {
-  const r = await runDowntime('2d20-crew');
+  const r = await runDowntime('sta');
   const log = r.aotm.logOf(r.pid);
   const env = { model: r.model, packages: r.packages };
   const a = replay(log, env, { party: r.pid, sheets: r.initialSheets });
@@ -31,7 +31,7 @@ test('replay is deterministic: whole, in pieces, and against tampering', async (
 });
 
 test('offline: provisional entries, a player\'s signed proposal through the room, a conflict', async () => {
-  const r = await runDowntime('fitd');
+  const r = await runDowntime('blades');
   const { master, p1, p2, aotm, pid, validator } = r;
   const before = aotm.logOf(pid).length;
   const cid = r.cids[0];

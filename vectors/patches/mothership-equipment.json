@@ -1,6 +1,6 @@
 {
-  "model": "d100-horror",
-  "sample": "models/d100-horror/samples/aotm-mothership.json",
+  "model": "mothership",
+  "sample": "models/mothership/samples/aotm-mothership.json",
   "format": "aotm:mothership1e",
   "self": false,
   "ops": [

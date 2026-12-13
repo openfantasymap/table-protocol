@@ -44,9 +44,14 @@ const PLAYER = {
  * { ok: true, self? } or { ok: false, code, why }. `self`: a player's own-sheet patch, which the
  * format's selfService patterns must allow (patch.js checkPatch with { self: true }).
  */
-export function mayAppend(st, e, who) {
+export function mayAppend(st, e, who, { internal = false } = {}) {
   const no = (code, why) => ({ ok: false, code, why });
   if (e.party !== st.party.id) return no('party', 'wrong party');
+  // Edits made outside the log are recorded by AOTM itself, never sent by a client (SPEC §12.5).
+  if (e.type === 'character.patch' && e.body.origin === 'external') {
+    if (!internal) return no('forbidden', 'only AOTM records edits made outside the log');
+    return e.from.user === who.user || who.role === 'aotm' ? { ok: true, external: true } : no('identity', 'the editor is the author');
+  }
   if (who.role === 'none') return no('forbidden', 'not at this table');
   if (e.from.user && e.from.user !== who.user && who.role !== 'app' && who.role !== 'holding') return no('identity', 'from.user is not the caller');
   if (e.from.role !== who.role) return no('identity', `the caller is ${who.role} here, not ${e.from.role}`);

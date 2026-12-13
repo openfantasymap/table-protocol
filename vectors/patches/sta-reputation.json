@@ -1,6 +1,6 @@
 {
-  "model": "2d20-crew",
-  "sample": "models/2d20-crew/samples/foundry-sta.json",
+  "model": "sta",
+  "sample": "models/sta/samples/foundry-sta.json",
   "format": "foundry:sta",
   "self": false,
   "ops": [

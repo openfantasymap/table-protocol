@@ -29,7 +29,7 @@ export const BODIES = {
   'party.sync': {
     description: 'AOTM states the party as its database has it: system, master, seats and their characters. Only AOTM writes it.',
     ...obj(['party', 'master', 'seats'], {
-      party: obj(['name', 'ruleset', 'model'], { name: str(500), ruleset: ref('slug'), model: ref('slug'), world: str(80) }),
+      party: obj(['name', 'ruleset', 'model'], { name: str(500), ruleset: ref('slug'), model: ref('modelId'), world: str(80) }),
       master: obj(['user'], { user: ref('user'), agent: ref('id'), name: str() }),
       seats: arr(obj(['seat', 'user', 'character'], {
         seat: ref('seat'), user: ref('user'), agent: ref('id'), name: str(),
@@ -63,12 +63,15 @@ export const BODIES = {
     ...obj(['from', 'to', 'items'], { from: ref('endpoint'), to: ref('endpoint'), items: arr(ref('quantity'), { minItems: 1, maxItems: 32 }), reason: ref('text') }),
   },
   'character.patch': {
-    description: 'A JSON Patch to a character\'s raw sheet, in that sheet\'s own format, checked by the system model\'s adapter.',
+    description: 'A JSON Patch to a character\'s raw sheet, in that sheet\'s own format, checked by the system model\'s adapter; or, with origin external, the diff of an edit made outside the log.',
     ...obj(['character', 'format', 'base', 'ops'], {
       character: ref('id'), format: str(120),
       base: obj(['rev'], { rev: int({ minimum: 0 }), hash: ref('hash') }),
-      ops: arr(ref('patchOp'), { minItems: 1, maxItems: 64 }), reason: ref('text'),
-    }),
+      ops: arr(ref('patchOp'), { minItems: 1, maxItems: 4096 }), reason: ref('text'),
+      origin: { enum: ['table', 'external'], description: 'external: an edit made outside the log (a sheet app, a VTT, an import), recorded by AOTM as the diff (SPEC §12.5).' },
+      source: str(80, { description: 'Where an external edit was made: foundry, roll20, charsheet, import...' }),
+      result: obj(['rev', 'hash'], { rev: int({ minimum: 1 }), hash: ref('hash') }),
+    }, { if: { properties: { origin: { const: 'external' } }, required: ['origin'] }, then: { required: ['source', 'result'] } }),
   },
   'event.raise': {
     description: 'The master sends something the system model lets the master send: a change to a table track, a clock, an entanglement, a complication, a check to make; or moves the party (`location`).',

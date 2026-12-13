@@ -1,6 +1,6 @@
 {
-  "model": "fitd",
-  "sample": "models/fitd/samples/roll20-blades.json",
+  "model": "blades",
+  "sample": "models/blades/samples/roll20-blades.json",
   "format": "roll20:Blades in the Dark",
   "self": false,
   "ops": [

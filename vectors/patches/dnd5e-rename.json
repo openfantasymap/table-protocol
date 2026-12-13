@@ -1,6 +1,6 @@
 {
-  "model": "srd52",
-  "sample": "models/srd52/samples/foundry-dnd5e.json",
+  "model": "dnd-5.2",
+  "sample": "models/dnd-5.2/samples/foundry-dnd5e.json",
   "format": "foundry:dnd5e",
   "self": false,
   "ops": [

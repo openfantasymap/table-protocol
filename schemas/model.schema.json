@@ -8,7 +8,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "tabula": { "const": "0.1" },
-    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "id": { "$ref": "common.schema.json#/$defs/modelId" },
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "name": { "type": "string", "maxLength": 120, "description": "A plain name for the model; a game's name appears only to state compatibility." },
     "compatibility": { "type": "string", "maxLength": 600 },

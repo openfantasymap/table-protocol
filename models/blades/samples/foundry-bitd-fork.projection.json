@@ -1,0 +1,65 @@
+{
+  "model": "blades",
+  "format": "foundry:bitd",
+  "name": "Odo Vantreth",
+  "role": "Spider",
+  "level": {
+    "kind": "none",
+    "value": null
+  },
+  "currencies": {
+    "coin": 1
+  },
+  "stash": {
+    "coin": 12
+  },
+  "inventory": [
+    {
+      "id": "Tl1bbbbbbbbbbbbb",
+      "name": "Ledger of debts",
+      "qty": 1,
+      "kind": "tool"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 3,
+      "max": 9
+    },
+    "trauma": {
+      "value": 1
+    },
+    "healing": {
+      "value": 2
+    }
+  },
+  "conditions": [
+    {
+      "id": "harm-lesser",
+      "label": "Tired"
+    },
+    {
+      "id": "harm-moderate",
+      "label": "Cracked hand"
+    },
+    {
+      "id": "trauma-cold"
+    }
+  ],
+  "experience": {
+    "value": 2,
+    "max": 8,
+    "tracks": {
+      "insight": 2,
+      "prowess": 0,
+      "resolve": 1
+    }
+  },
+  "relationships": [
+    {
+      "name": "Widow Harl",
+      "stance": "contact",
+      "note": null
+    }
+  ]
+}

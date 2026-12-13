@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { runDowntime, SCENARIOS } from './flows.mjs';
 import { ROOT, samples, loadModel } from '../reference/node.js';
 import { detectFormat } from '../reference/projection.js';
-import { replay, tableFingerprint } from '../reference/table.js';
+import { replay, tableFingerprint, coreFingerprint } from '../reference/table.js';
+import { diff } from '../reference/patch.js';
 import { makeEntry } from '../reference/envelope.js';
 import { makeDeviceKeys, sealHandout } from '../reference/seal.js';
 
@@ -29,12 +30,14 @@ for (const id of Object.keys(SCENARIOS)) {
     entries,
   });
   write(`vectors/replay/${id}.json`, {
-    about: 'Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint.',
+    about: 'Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint. A fold that runs no holding engine (AOTM\'s core fold) must reach coreFingerprint: the table without the engines\' state.',
     example: `examples/${id}-downtime.json`,
     expect: {
       rev: st.rev,
       head: st.head,
       fingerprint: tableFingerprint(st),
+      coreFingerprint: coreFingerprint(replay(entries, { model: r.model, packages: {} }, { party: r.pid, sheets: r.initialSheets })),
+      sheets: Object.fromEntries(Object.entries(st.sheets).map(([k, v]) => [k, { rev: v.rev }])),
       holdings: Object.fromEntries(Object.values(st.holdings).map((h) => [h.id, h.report?.fingerprint ?? null])),
       errors: [],
     },
@@ -70,24 +73,46 @@ for (const [k, e] of Object.entries(invalid)) write(`vectors/envelopes/invalid/$
 
 // ------------------------------------------------------------------------------- patches
 const patchCases = [
-  { name: 'dnd5e-gold', model: 'srd52', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/system/currency/gp', value: 250 }], expect: { ok: true, projection: { 'currencies.gp': 250 } } },
-  { name: 'dnd5e-rename', model: 'srd52', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/name', value: 'Someone else' }], expect: { ok: false, code: 'not-writable' } },
-  { name: 'dnd5e-self-gold', model: 'srd52', sample: 'foundry-dnd5e.json', self: true, ops: [{ op: 'replace', path: '/system/currency/gp', value: 9999 }], expect: { ok: false, code: 'not-writable' } },
-  { name: 'dnd5e-negative', model: 'srd52', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/system/currency/gp', value: -1 }], expect: { ok: false, code: 'bounds' } },
-  { name: 'blades-stress-self', model: 'fitd', sample: 'foundry-blades.json', self: true, ops: [{ op: 'replace', path: '/system/stress/value', value: '7' }], expect: { ok: true, projection: { 'tracks.stress.value': 7 } } },
-  { name: 'blades-stale', model: 'fitd', sample: 'foundry-blades.json', ops: [{ op: 'test', path: '/system/coins', value: '9' }, { op: 'replace', path: '/system/coins', value: '0' }], expect: { ok: false, code: 'conflict' } },
-  { name: 'roll20-rename-attribute', model: 'fitd', sample: 'roll20-blades.json', ops: [{ op: 'replace', path: '/attribs/0/name', value: 'coin' }], expect: { ok: false, code: 'not-writable' } },
-  { name: 'roll20-new-item-row', model: 'fitd', sample: 'roll20-blades.json', ops: [{ op: 'add', path: '/attribs/-', value: { name: 'repeating_item_-Nzzzzzzzzzzzzzzzzz_name', current: 'Spirit bottle', max: '' } }], expect: { ok: true, projection: { 'inventory.length': 3 } } },
-  { name: 'roll20-foreign-attribute', model: 'fitd', sample: 'roll20-blades.json', ops: [{ op: 'add', path: '/attribs/-', value: { name: 'crew_tier', current: '4', max: '' } }], expect: { ok: false, code: 'not-writable' } },
-  { name: 'mothership-equipment', model: 'd100-horror', sample: 'aotm-mothership.json', ops: [{ op: 'add', path: '/equipment/-', value: { id: 'e9', name: 'Oxygen tank', quantity: 2 } }], expect: { ok: true, projection: { 'inventory.length': 5 } } },
-  { name: 'mothership-strip-required', model: 'd100-horror', sample: 'aotm-mothership.json', ops: [{ op: 'remove', path: '/credits' }], expect: { ok: false, code: 'format' } },
-  { name: 'sta-reputation', model: '2d20-crew', sample: 'foundry-sta.json', ops: [{ op: 'replace', path: '/system/reputation', value: 11 }], expect: { ok: true, projection: { 'tracks.reputation.value': 11 } } },
+  { name: 'dnd5e-gold', model: 'dnd-5.2', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/system/currency/gp', value: 250 }], expect: { ok: true, projection: { 'currencies.gp': 250 } } },
+  { name: 'dnd5e-rename', model: 'dnd-5.2', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/name', value: 'Someone else' }], expect: { ok: false, code: 'not-writable' } },
+  { name: 'dnd5e-self-gold', model: 'dnd-5.2', sample: 'foundry-dnd5e.json', self: true, ops: [{ op: 'replace', path: '/system/currency/gp', value: 9999 }], expect: { ok: false, code: 'not-writable' } },
+  { name: 'dnd5e-negative', model: 'dnd-5.2', sample: 'foundry-dnd5e.json', ops: [{ op: 'replace', path: '/system/currency/gp', value: -1 }], expect: { ok: false, code: 'bounds' } },
+  { name: 'blades-stress-self', model: 'blades', sample: 'foundry-blades.json', self: true, ops: [{ op: 'replace', path: '/system/stress/value', value: '7' }], expect: { ok: true, projection: { 'tracks.stress.value': 7 } } },
+  { name: 'blades-stale', model: 'blades', sample: 'foundry-blades.json', ops: [{ op: 'test', path: '/system/coins', value: '9' }, { op: 'replace', path: '/system/coins', value: '0' }], expect: { ok: false, code: 'conflict' } },
+  { name: 'roll20-rename-attribute', model: 'blades', sample: 'roll20-blades.json', ops: [{ op: 'replace', path: '/attribs/0/name', value: 'coin' }], expect: { ok: false, code: 'not-writable' } },
+  { name: 'roll20-new-item-row', model: 'blades', sample: 'roll20-blades.json', ops: [{ op: 'add', path: '/attribs/-', value: { name: 'repeating_item_-Nzzzzzzzzzzzzzzzzz_name', current: 'Spirit bottle', max: '' } }], expect: { ok: true, projection: { 'inventory.length': 3 } } },
+  { name: 'roll20-foreign-attribute', model: 'blades', sample: 'roll20-blades.json', ops: [{ op: 'add', path: '/attribs/-', value: { name: 'crew_tier', current: '4', max: '' } }], expect: { ok: false, code: 'not-writable' } },
+  { name: 'mothership-equipment', model: 'mothership', sample: 'aotm-mothership.json', ops: [{ op: 'add', path: '/equipment/-', value: { id: 'e9', name: 'Oxygen tank', quantity: 2 } }], expect: { ok: true, projection: { 'inventory.length': 5 } } },
+  { name: 'mothership-strip-required', model: 'mothership', sample: 'aotm-mothership.json', ops: [{ op: 'remove', path: '/credits' }], expect: { ok: false, code: 'format' } },
+  { name: 'sta-reputation', model: 'sta', sample: 'foundry-sta.json', ops: [{ op: 'replace', path: '/system/reputation', value: 11 }], expect: { ok: true, projection: { 'tracks.reputation.value': 11 } } },
 ];
 for (const c of patchCases) {
   const s = samples(c.model).find((x) => x.file === c.sample);
   if (!s) throw new Error(c.sample);
   write(`vectors/patches/${c.name}.json`, { model: c.model, sample: `models/${c.model}/samples/${c.sample}`, format: detectFormat(loadModel(c.model).model, s.sheet).id, self: !!c.self, ops: c.ops, expect: c.expect });
 }
+
+// ------------------------------------------------------------------------------- diffs
+// What AOTM records when a sheet is edited outside the log (SPEC §12.5): diff(before, after).
+const r20 = samples('blades').find((x) => x.file === 'roll20-blades.json').sheet;
+const r20b = structuredClone(r20);
+r20b.attribs.find((a) => a.name === 'stress').current = '4';
+r20b.attribs.push({ name: 'repeating_item_-Nnewnewnewnewnewnew_name', current: 'Spirit bottle', max: '' });
+const fvtt = samples('dnd-5.2').find((x) => x.file === 'foundry-dnd5e.json').sheet;
+const fvttb = structuredClone(fvtt);
+fvttb.system.currency.gp = 180;
+delete fvttb.system.details.flaw;
+fvttb.system.details.bond = 'The order that took him in.';
+fvttb.items[2].system.quantity = 3;
+const diffCases = {
+  'scalars-and-keys': { before: { a: 1, b: { c: 'x', d: [1, 2] }, e: true }, after: { a: 2, b: { c: 'x', d: [1, 3], f: null } } },
+  'array-grows': { before: { l: [1, 2] }, after: { l: [1, 2, 3] } },
+  'type-changes': { before: { v: '3' }, after: { v: 3 } },
+  'escaped-keys': { before: { 'a/b': 1, 'c~d': 2 }, after: { 'a/b': 2 } },
+  'roll20-sheet': { before: r20, after: r20b },
+  'foundry-sheet': { before: fvtt, after: fvttb },
+};
+for (const [k, c] of Object.entries(diffCases)) write(`vectors/diff/${k}.json`, { about: 'diff(before, after) must give exactly ops, and applying ops to before must give after.', ...c, ops: diff(c.before, c.after) });
 
 // ------------------------------------------------------------------------------- sealing
 const gm = await makeDeviceKeys('mira-k1');

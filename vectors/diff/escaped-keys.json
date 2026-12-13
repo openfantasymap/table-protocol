@@ -1,0 +1,31 @@
+{
+  "about": "diff(before, after) must give exactly ops, and applying ops to before must give after.",
+  "before": {
+    "a/b": 1,
+    "c~d": 2
+  },
+  "after": {
+    "a/b": 2
+  },
+  "ops": [
+    {
+      "op": "test",
+      "path": "/c~0d",
+      "value": 2
+    },
+    {
+      "op": "remove",
+      "path": "/c~0d"
+    },
+    {
+      "op": "test",
+      "path": "/a~1b",
+      "value": 1
+    },
+    {
+      "op": "replace",
+      "path": "/a~1b",
+      "value": 2
+    }
+  ]
+}

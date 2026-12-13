@@ -15,7 +15,7 @@ import { clone, hashOf, b64 } from '../canonical.js';
 import { makeEntry, sequence, redact, verifyChain } from '../envelope.js';
 import { newTable, fold, contextFor, withSheets } from '../table.js';
 import { roleOf, mayAppend, mayRead } from '../authority.js';
-import { checkPatch } from '../patch.js';
+import { checkPatch, diff } from '../patch.js';
 import { verifyEntry } from '../seal.js';
 import { detectFormat } from '../projection.js';
 const SCHEMA = (name) => `https://openfantasymap.github.io/table-protocol/schemas/${name}.schema.json`;
@@ -115,6 +115,7 @@ export class MockAOTM {
       const p = this.parties.get(g.party);
       return ok(contextFor(p.table, p.env, { role: g.role, ...(g.seat ? { seat: g.seat } : {}) }));
     }
+    if ((m = /^\/characters\/([^/]+)$/.exec(path)) && method === 'PUT') return this.editCharacter(user, m[1], body?.data ?? body, { source: body?.source || 'charsheet' });
     if ((m = /^\/characters\/([^/]+)$/.exec(path)) && method === 'GET') {
       const c = this.characters.get(m[1]);
       if (!c) return no(404, 'missing', 'no such character');
@@ -150,6 +151,36 @@ export class MockAOTM {
     return no(405, 'method', `${method} ${path}`);
   }
 
+  /**
+   * PUT /characters/{cid}: an edit made outside the log (the sheet app, a VTT, an import). AOTM
+   * checks can_edit_character, bumps the revision, and records the diff as a character.patch
+   * with origin external in every party where the character is seated, authored by the editor
+   * (SPEC §12.5).
+   */
+  editCharacter(user, cid, data, { source = 'charsheet' } = {}) {
+    const c = this.characters.get(cid);
+    if (!c) return no(404, 'missing', 'no such character');
+    const seatedFor = [...this.parties.values()].filter((p) => p.seats.some((s) => s.character === cid && s.user === user));
+    if (c.owner !== user && !seatedFor.length) return no(403, 'forbidden', 'can_edit_character');
+    const next = { ...clone(data), aotm: cid, game: data.game || c.game };
+    const ops = diff(c.data, next);
+    if (!ops.length) return ok({ rev: c.rev, unchanged: true });
+    const recorded = [];
+    const baseRev = c.rev;
+    for (const p of [...this.parties.values()].filter((x) => x.seats.some((s) => s.character === cid))) {
+      const sh = p.table.sheets[cid];
+      const body = { character: cid, format: sh?.format || 'unknown:unknown', base: { rev: baseRev }, ops, origin: 'external', source, result: { rev: baseRev + 1, hash: hashOf(next) }, reason: `edited in ${source}` };
+      const who = roleOf(p.table, { user });
+      const from = who.role === 'none' ? { role: 'aotm', user } : { role: who.role, user, ...(who.seats?.length ? { seat: p.seats.find((s) => s.character === cid && s.user === user)?.seat || who.seats[0] } : {}) };
+      const e = makeEntry({ party: p.id, type: 'character.patch', body, from, to: ['master', ...p.seats.filter((s) => s.character === cid).map((s) => `seat:${s.seat}`)], real: this.now() });
+      const r = this.append(p, e, who.role === 'none' ? { aotm: true } : { user }, {}, { internal: true });
+      if (r.status !== 201) return r;
+      recorded.push(r.body.entry.seq);
+    }
+    if (!recorded.length) { c.data = next; c.rev += 1; }
+    return ok({ rev: c.rev, recorded });
+  }
+
   /** POST /parties/{pid}/log { entry, ifHead? } */
   post(p, body, caller) {
     const e = body?.entry;
@@ -161,16 +192,16 @@ export class MockAOTM {
   }
 
   /** Validates, authorises, checks and sequences one entry. */
-  append(p, e, caller, extraAuth = {}) {
+  append(p, e, caller, extraAuth = {}, { internal = false } = {}) {
     if (e.seq !== undefined || e.hash !== undefined) return no(400, 'invalid', 'the sender does not write seq or hash');
     const errors = this.validator.validate(SCHEMA('envelope'), e);
     if (errors.length) return no(422, 'schema', errors.slice(0, 3).map((x) => `${x.path} ${x.message}`).join('; '), { errors });
     const who = roleOf(p.table, caller);
-    const may = mayAppend(p.table, e, who);
+    const may = mayAppend(p.table, e, who, { internal });
     if (!may.ok) return no(403, may.code, may.why);
     // Sheet patches: AOTM holds the sheets, so it runs the format's adapter.
     const patchBody = e.type === 'character.patch' ? e.body : e.type === 'accept' && p.table.proposals[e.body.ref]?.type === 'character.patch' ? p.table.proposals[e.body.ref].entry.body : null;
-    if (patchBody && (e.mode === 'commit' || e.type === 'accept')) {
+    if (patchBody && !may.external && (e.mode === 'commit' || e.type === 'accept')) {
       const c = this.characters.get(patchBody.character);
       if (!c) return no(404, 'missing', 'no such character');
       if (patchBody.base.rev !== c.rev) return no(409, 'conflict', `the sheet is at rev ${c.rev}, not ${patchBody.base.rev}`, { rev: c.rev });

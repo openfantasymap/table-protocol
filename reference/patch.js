@@ -107,6 +107,34 @@ export function applyPatch(doc, ops) {
   return out;
 }
 
+/**
+ * The RFC 6902 operations that turn `a` into `b`: deterministic, so every implementation that
+ * records an edit made outside the log (SPEC §12.5) writes the same patch. Object members are
+ * visited in sorted order (removals, then changes and additions); arrays of the same length are
+ * compared element by element, arrays whose length changed are replaced whole; a value whose
+ * type changed is replaced. Every changed value is preceded by a `test` of its old value.
+ */
+export function diff(a, b, path = '') {
+  const ops = [];
+  const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
+  if (kind(a) !== kind(b)) return path === '' ? (() => { throw new PatchError('root', 'the sheet changed type'); })() : [{ op: 'test', path, value: a }, { op: 'replace', path, value: b }];
+  if (kind(a) === 'object') {
+    const esc = (k) => `${path}/${String(k).replace(/~/g, '~0').replace(/\//g, '~1')}`;
+    for (const k of Object.keys(a).sort()) if (!(k in b)) ops.push({ op: 'test', path: esc(k), value: a[k] }, { op: 'remove', path: esc(k) });
+    for (const k of Object.keys(b).sort()) {
+      if (!(k in a)) ops.push({ op: 'add', path: esc(k), value: b[k] });
+      else ops.push(...diff(a[k], b[k], esc(k)));
+    }
+    return ops;
+  }
+  if (kind(a) === 'array') {
+    if (a.length !== b.length) return [{ op: 'test', path, value: a }, { op: 'replace', path, value: b }];
+    a.forEach((x, i) => ops.push(...diff(x, b[i], `${path}/${i}`)));
+    return ops;
+  }
+  return a === b ? [] : [{ op: 'test', path, value: a }, { op: 'replace', path, value: b }];
+}
+
 // ---------------------------------------------------------------------------------------------
 // What a patch may touch
 

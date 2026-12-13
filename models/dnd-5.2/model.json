@@ -1,0 +1,225 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "tabula": "0.1",
+  "id": "dnd-5.2",
+  "version": "0.1.0",
+  "name": "Fifth edition (SRD 5.2.1)",
+  "compatibility": "Compatible with fifth edition. Uses material from the System Reference Document 5.2.1 only.",
+  "family": "d20",
+  "rulesets": ["dnd5e"],
+  "content": [
+    {
+      "what": "Currencies (pp, gp, ep, sp, cp), Exhaustion levels, the crafting rules (raw materials at half the price, a day of work per 10 GP of price), Brewing Potions of Healing (25 GP, 1 day), hireling pay, and item ids and prices (from the openfantasymap/nat20 dataset); restated in this model's own words and format.",
+      "licence": "CC-BY-4.0",
+      "source": "System Reference Document 5.2.1, https://www.dndbeyond.com/srd",
+      "attribution": "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
+    },
+    {
+      "what": "The structure (field slots, projections, calendar units, activity kinds) and the tabula-stronghold holding package.",
+      "licence": "CC-BY-4.0 (spec, this file) / GPL-3.0-or-later (holding rules)"
+    }
+  ],
+  "canonical": {
+    "level": { "kind": "level", "label": "level" },
+    "role": { "label": "class" },
+    "currencies": [
+      { "id": "pp", "label": "platinum pieces" },
+      { "id": "gp", "label": "gold pieces" },
+      { "id": "ep", "label": "electrum pieces" },
+      { "id": "sp", "label": "silver pieces" },
+      { "id": "cp", "label": "copper pieces" }
+    ],
+    "tracks": [
+      { "id": "hp", "label": "hit points", "min": 0 },
+      { "id": "exhaustion", "label": "Exhaustion level", "min": 0, "max": 6 }
+    ],
+    "conditions": [],
+    "experience": { "label": "experience points" }
+  },
+  "formats": [
+    {
+      "id": "foundry:dnd5e",
+      "label": "Foundry VTT actor, dnd5e system (v10+ exports; AOTM stores them with `game: dnd5e`)",
+      "source": "foundryvtt/dnd5e: template.json at release-2.4.1; data models module/data/actor/character.mjs, templates/attributes.mjs, details.mjs, shared/currency.mjs, item physical-item.mjs on branch 6.2.x @2f027d1. Level is not stored: it is the sum of the class items' system.levels. Exhaustion in 6.x lives on the effect dnd5eexhaustion0 (system.level).",
+      "detect": { "any": [ { "path": "_stats.systemId", "equals": "dnd5e" }, { "all": [ { "path": "game", "equals": "dnd5e" }, { "path": "system.currency" } ] } ] },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "path": "items[?type=class].name" },
+        "level": { "sum": [ { "path": "items[?type=class].system.levels", "all": true } ], "as": "int" },
+        "currencies": {
+          "pp": { "path": "system.currency.pp", "as": "number" },
+          "gp": { "path": "system.currency.gp", "as": "number" },
+          "ep": { "path": "system.currency.ep", "as": "number" },
+          "sp": { "path": "system.currency.sp", "as": "number" },
+          "cp": { "path": "system.currency.cp", "as": "number" }
+        },
+        "inventory": { "concat": [
+          { "each": "items[?type=weapon]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=equipment]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=consumable]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=tool]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=loot]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=container]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } },
+          { "each": "items[?type=backpack]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity" }, "kind": { "path": "type" } } }
+        ] },
+        "tracks": {
+          "hp": { "value": { "path": "system.attributes.hp.value", "as": "number" }, "max": { "path": "system.attributes.hp.max", "as": "number" } },
+          "exhaustion": { "value": { "first": [ { "path": "effects[?_id=dnd5eexhaustion0].system.level" }, { "path": "system.attributes.exhaustion" } ], "as": "int", "default": 0 }, "max": { "const": 6 } }
+        },
+        "conditions": { "path": "effects[].statuses[]", "all": true },
+        "experience": { "value": { "path": "system.details.xp.value", "as": "number" } }
+      },
+      "write": {
+        "currencies": { "pointer": "/system/currency/${key}", "as": "number" },
+        "tracks.hp": { "pointer": "/system/attributes/hp/value", "as": "number" },
+        "experience": { "pointer": "/system/details/xp/value", "as": "number" },
+        "inventory.add": { "array": "/items", "template": { "_id": "${id16}", "name": "${name}", "type": "loot", "system": { "quantity": "${qty}" } }, "match": { "path": "name" }, "qty": "system.quantity" },
+        "inventory.remove": { "array": "/items", "template": {}, "match": { "path": "name" }, "qty": "system.quantity" }
+      },
+      "writable": ["/system/currency/*", "/system/attributes/hp/value", "/system/attributes/hp/temp", "/system/details/xp/value", "/items/-", "/items/*", "/items/*/system/quantity"],
+      "selfService": ["/system/attributes/hp/value", "/system/attributes/hp/temp"],
+      "required": ["name", "system.currency", "system.attributes.hp"]
+    },
+    {
+      "id": "roll20:5th Edition Legacy",
+      "label": "Roll20 character on the 5th Edition Legacy sheet (attribs export), imported into AOTM with `game: dnd5e`",
+      "source": "Roll20/roll20-character-sheets @d26b9ed7, DD5thEditionLegacy/5th Edition Legacy.html: character_name L957, class L965, base_level L985, level L5332, experience L1015, hp/hp_max/hp_temp L1403-1409, exhaustion_level L1439, cp/sp/ep/gp/pp L1680-1696, repeating_inventory (itemname, itemcount).",
+      "detect": { "all": [ { "path": "game", "equals": "dnd5e" }, { "r20has": ["base_level", "exhaustion_level"] } ] },
+      "project": {
+        "name": { "first": [ { "r20": "character_name" }, { "path": "name" } ] },
+        "role": { "r20": "class" },
+        "level": { "first": [ { "r20": "level" }, { "r20": "base_level" } ], "as": "int" },
+        "currencies": {
+          "pp": { "r20": "pp", "as": "number" },
+          "gp": { "r20": "gp", "as": "number" },
+          "ep": { "r20": "ep", "as": "number" },
+          "sp": { "r20": "sp", "as": "number" },
+          "cp": { "r20": "cp", "as": "number" }
+        },
+        "inventory": { "r20rep": "inventory", "map": { "id": { "path": "_row" }, "name": { "r20f": "itemname" }, "qty": { "r20f": "itemcount", "as": "number" } } },
+        "tracks": {
+          "hp": { "value": { "r20": "hp", "as": "number" }, "max": { "r20": "hp", "field": "max", "as": "number" } },
+          "exhaustion": { "value": { "r20": "exhaustion_level", "as": "int", "default": 0 }, "max": { "const": 6 } }
+        },
+        "experience": { "value": { "r20": "experience", "as": "number" } }
+      },
+      "write": {
+        "currencies": { "r20": "${key}", "as": "string" },
+        "tracks.hp": { "r20": "hp", "as": "string" },
+        "experience": { "r20": "experience", "as": "string" },
+        "inventory.add": { "r20rep": "inventory", "template": { "itemname": "${name}", "itemcount": "${qty}" }, "match": { "field": "itemname" }, "qty": "itemcount" },
+        "inventory.remove": { "r20rep": "inventory", "template": { "itemname": "${name}", "itemcount": "${qty}" }, "match": { "field": "itemname" }, "qty": "itemcount" }
+      },
+      "writable": ["r20:pp", "r20:gp", "r20:ep", "r20:sp", "r20:cp", "r20:hp", "r20:hp_temp", "r20:experience", "r20:repeating_inventory_*_itemname", "r20:repeating_inventory_*_itemcount"],
+      "selfService": ["r20:hp", "r20:hp_temp"],
+      "required": ["attribs"]
+    }
+  ],
+  "calendar": {
+    "units": [
+      { "id": "day", "label": "day" },
+      { "id": "week", "label": "week", "base": { "unit": "day", "n": 7 } }
+    ],
+    "phases": [
+      { "id": "adventure", "label": "adventure" },
+      { "id": "downtime", "label": "between adventures" }
+    ],
+    "start": { "t": { "day": 0 }, "phase": "adventure" },
+    "byob": "A setting's calendar (named months, festivals) is the group's: add it as labels on dates."
+  },
+  "tableTracks": [],
+  "activities": [
+    {
+      "id": "craft-item",
+      "label": "craft a nonmagical item",
+      "phase": "downtime",
+      "text": "SRD 5.2.1: with the right tool and proficiency, raw materials worth half the item's price (rounded down), and a day of 8 hours' work per 10 GP of its price (rounded up). The days need not be consecutive; a helper halves the time.",
+      "cues": ["craft", "forge", "make a", "build a"],
+      "params": {
+        "item": { "type": "item", "label": "item id (srd:<slug>)" },
+        "name": { "type": "string", "label": "item name" },
+        "price": { "type": "number", "label": "the item's price in GP" }
+      },
+      "resolve": {
+        "kind": "fixed",
+        "effects": {
+          "*": [
+            { "op": "adjust", "target": "$character", "field": "currencies.gp", "delta": "=-floor($param.price/2)" },
+            { "op": "item.add", "target": "$character", "item": { "kind": "item", "id": "${param.item}", "name": "${param.name}", "qty": 1 } },
+            { "op": "note", "text": "Raw materials {=floor($param.price/2)} GP; {=ceil($param.price/10)} days of work." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "brew-healing",
+      "label": "brew a Potion of Healing",
+      "phase": "downtime",
+      "text": "SRD 5.2.1: with proficiency in the Herbalism Kit, 25 GP of raw material and 1 day (8 hours) of work make one Potion of Healing.",
+      "cues": ["brew", "potion", "herbalism"],
+      "params": { "count": { "type": "integer", "default": 1, "label": "how many" } },
+      "resolve": {
+        "kind": "fixed",
+        "effects": {
+          "*": [
+            { "op": "adjust", "target": "$character", "field": "currencies.gp", "delta": "=-25*$param.count" },
+            { "op": "item.add", "target": "$character", "item": { "kind": "item", "id": "srd:potion-of-healing", "name": "Potion of Healing", "qty": "=$param.count" } },
+            { "op": "note", "text": "{=$param.count} days of work." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scribe-scroll",
+      "label": "scribe a spell scroll",
+      "phase": "downtime",
+      "text": "SRD 5.2.1, Scribing Spell Scrolls: time and cost by spell level (the Spell Scroll Costs table); the player enters both.",
+      "cues": ["scribe", "scroll"],
+      "params": { "spell": { "type": "string" }, "cost": { "type": "number" }, "days": { "type": "integer" } },
+      "resolve": {
+        "kind": "fixed",
+        "effects": {
+          "*": [
+            { "op": "adjust", "target": "$character", "field": "currencies.gp", "delta": "=-$param.cost" },
+            { "op": "item.add", "target": "$character", "item": { "kind": "item", "id": "srd:spell-scroll", "name": "Spell Scroll (${param.spell})", "qty": 1 } },
+            { "op": "note", "text": "{=$param.days} days of inscription." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lifestyle",
+      "label": "pay for a lifestyle",
+      "phase": "downtime",
+      "text": "SRD 5.2.1, Lifestyle Expenses: at the start of each week or month, choose a lifestyle and pay for it.",
+      "cues": ["lifestyle", "live comfortably", "rent"],
+      "params": { "lifestyle": { "type": "string" }, "cost": { "type": "number" } },
+      "resolve": { "kind": "fixed", "effects": { "*": [ { "op": "adjust", "target": "$character", "field": "currencies.gp", "delta": "=-$param.cost" } ] } }
+    },
+    {
+      "id": "custom",
+      "label": "another downtime activity",
+      "phase": "downtime",
+      "text": "Any activity from the group's own book (the 2024 rules' downtime activities are not in the SRD): the master resolves it.",
+      "byob": true,
+      "resolve": { "kind": "master" }
+    }
+  ],
+  "holdings": [
+    { "type": "bastion", "label": "bastion (OpenBastion)", "engine": "openbastion/1", "package": "openbastion", "text": "OpenBastion's own engine and rules packages; a group may load a package written from its own book." },
+    { "type": "stronghold", "label": "stronghold", "engine": "tabula-glassbox/1", "package": "stronghold.json", "text": "A small original holding: a herb garden that brews Potions of Healing and a smithy, by the SRD's crafting numbers." }
+  ],
+  "masterSends": [
+    { "id": "condition", "label": "a condition", "kind": "effect", "target": "character" },
+    { "id": "exhaustion", "label": "Exhaustion", "kind": "effect", "target": "character", "text": "adjust tracks.exhaustion" },
+    { "id": "xp", "label": "experience points", "kind": "effect", "target": "character" },
+    { "id": "reward", "label": "treasure or a reward", "kind": "effect", "target": "any" },
+    { "id": "check", "label": "make a check", "kind": "check", "target": "character" },
+    { "id": "bastion-event", "label": "an event at the holding", "kind": "event", "target": "holding", "byob": true }
+  ],
+  "byob": [
+    { "slot": "downtime-activities", "what": "The 2024 rules' downtime activities (not in SRD 5.2.1)." },
+    { "slot": "bastion-rules", "what": "The 2024 bastion rules: facilities, orders, events (not in SRD 5.2.1); OpenBastion loads them as the group's own package." },
+    { "slot": "setting-calendar", "what": "A setting's calendar and holidays." }
+  ]
+}

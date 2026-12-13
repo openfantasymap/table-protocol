@@ -1,0 +1,162 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "tabula": "0.1",
+  "id": "sta",
+  "version": "0.1.0",
+  "name": "2d20 crew and vessel (structure)",
+  "compatibility": "Compatible with Star Trek Adventures (Modiphius Entertainment). Not affiliated with or endorsed by Modiphius Entertainment or the owners of Star Trek. Ships field slots and generic mechanics' names only; all game and setting content is entered by the group from its own book.",
+  "family": "2d20",
+  "rulesets": ["sta1e", "sta2e"],
+  "content": [
+    { "what": "Structure only: field slots read from the open-source Foundry system and the Roll20 sheets (field names, not text); generic words for pools and tracks (momentum, threat, stress, determination, reputation); a generic 2d20 roll (dice at or under a target are successes); the tabula-vessel holding package (original).", "licence": "CC-BY-4.0 / GPL-3.0-or-later (holding rules)" }
+  ],
+  "canonical": {
+    "level": { "kind": "rank", "label": "rank" },
+    "role": { "label": "assignment" },
+    "currencies": [],
+    "tracks": [
+      { "id": "stress", "label": "stress", "min": 0 },
+      { "id": "determination", "label": "determination", "min": 0 },
+      { "id": "reputation", "label": "reputation", "min": 0 }
+    ],
+    "conditions": [ { "id": "injury", "label": "an injury" } ],
+    "experience": { "label": "milestones", "tracks": [ { "id": "normal", "label": "normal milestones" }, { "id": "spotlight", "label": "spotlight milestones" }, { "id": "arc", "label": "arc milestones" } ] },
+    "visibility": { "tracks": "table", "inventory": "table" }
+  },
+  "formats": [
+    {
+      "id": "foundry:sta",
+      "label": "Foundry VTT actor, the STA system (mkscho63); AOTM stores it with `game: sta1e` or `sta2e`",
+      "source": "mkscho63/sta src/module/data-models.mjs @d1ee201 (v2.8.2), checked against a real export (system 1.1.9, core 10.291): system.rank, assignment, reputation, determination.value/max, stress.value/max, milestones; item types item (system.quantity), characterweapon, armor, injury, milestone, value, focus, talent.",
+      "detect": { "path": "_stats.systemId", "equals": "sta" },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "path": "system.assignment" },
+        "level": { "path": "system.rank" },
+        "inventory": { "concat": [
+          { "each": "items[?type=item]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity", "as": "number", "default": 1 }, "kind": { "const": "item" } } },
+          { "each": "items[?type=characterweapon]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "weapon" } } },
+          { "each": "items[?type=characterweapon2e]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "weapon" } } },
+          { "each": "items[?type=armor]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "armor" } } }
+        ] },
+        "tracks": {
+          "stress": { "value": { "path": "system.stress.value", "as": "number" }, "max": { "path": "system.stress.max", "as": "number" } },
+          "determination": { "value": { "path": "system.determination.value", "as": "number" }, "max": { "path": "system.determination.max", "as": "number" } },
+          "reputation": { "value": { "path": "system.reputation", "as": "number" } }
+        },
+        "conditions": { "each": "items[?type=injury]", "map": { "id": { "const": "injury" }, "label": { "path": "name" } } },
+        "experience": { "value": { "count": "items[?type=milestone]" } }
+      },
+      "write": {
+        "tracks.stress": { "pointer": "/system/stress/value", "as": "number" },
+        "tracks.determination": { "pointer": "/system/determination/value", "as": "number" },
+        "tracks.reputation": { "pointer": "/system/reputation", "as": "number" },
+        "inventory.add": { "array": "/items", "template": { "_id": "${id16}", "name": "${name}", "type": "item", "system": { "description": "", "quantity": "${qty}" } }, "match": { "path": "name" }, "qty": "system.quantity" },
+        "inventory.remove": { "array": "/items", "template": {}, "match": { "path": "name" }, "qty": "system.quantity" }
+      },
+      "writable": ["/system/stress/value", "/system/determination/value", "/system/reputation", "/items/-", "/items/*", "/items/*/system/quantity"],
+      "selfService": ["/system/stress/value", "/system/determination/value"],
+      "required": ["name", "system.stress", "system.determination"]
+    },
+    {
+      "id": "roll20:Star Trek Adventures",
+      "label": "Roll20 character on the official Star Trek Adventures sheet (attribs export), in AOTM with `game: sta1e`",
+      "source": "Roll20/roll20-character-sheets @d26b9ed7, Star Trek Adventures by Roll20: character_name L22, rank L29, values L119, talents L163, focuses L251, injuries L317, equipment L332 (text), determination L127, stress L260 and stress_max, reputation L792, privilege, responsibility, milestones normal/spotlight/arc L761-764, repeating_weapons (weapon_name).",
+      "detect": { "all": [ { "path": "game", "in": ["sta1e", "sta2e"] }, { "r20has": ["determination", "reputation", "privilege"] } ] },
+      "project": {
+        "name": { "first": [ { "r20": "character_name" }, { "path": "name" } ] },
+        "role": { "r20": "assignment" },
+        "level": { "r20": "rank" },
+        "inventory": { "r20rep": "weapons", "map": { "id": { "path": "_row" }, "name": { "r20f": "weapon_name" }, "kind": { "const": "weapon" } } },
+        "tracks": {
+          "stress": { "value": { "r20": "stress", "as": "number" }, "max": { "r20": "stress", "field": "max", "as": "number" } },
+          "determination": { "value": { "r20": "determination", "as": "number" } },
+          "reputation": { "value": { "r20": "reputation", "as": "number" } }
+        },
+        "conditions": { "nonEmpty": ["injury=r20:injuries"] },
+        "experience": { "tracks": { "normal": { "r20": "normal", "as": "int" }, "spotlight": { "r20": "spotlight", "as": "int" }, "arc": { "r20": "arc", "as": "int" } } }
+      },
+      "write": {
+        "tracks.stress": { "r20": "stress", "as": "string" },
+        "tracks.determination": { "r20": "determination", "as": "string" },
+        "tracks.reputation": { "r20": "reputation", "as": "string" }
+      },
+      "writable": ["r20:stress", "r20:determination", "r20:reputation", "r20:injuries", "r20:equipment"],
+      "selfService": ["r20:stress", "r20:determination"],
+      "required": ["attribs"]
+    }
+  ],
+  "calendar": {
+    "units": [
+      { "id": "mission", "label": "mission", "phase": "between" },
+      { "id": "day", "label": "day" },
+      { "id": "week", "label": "week", "base": { "unit": "day", "n": 7 } }
+    ],
+    "phases": [ { "id": "mission", "label": "on a mission" }, { "id": "between", "label": "between missions" } ],
+    "start": { "t": { "mission": 0, "day": 0 }, "phase": "mission" },
+    "byob": "The setting's own dating is the group's: add it as labels on dates."
+  },
+  "tableTracks": [
+    { "id": "momentum", "label": "momentum", "scope": "party", "min": 0, "max": 6 },
+    { "id": "threat", "label": "threat", "scope": "party", "min": 0, "max": 99 }
+  ],
+  "activities": [
+    {
+      "id": "study",
+      "label": "study or research",
+      "phase": "between",
+      "text": "A 2d20 roll against a target number: each die at or under it is a success; successes tick a clock the master set.",
+      "cues": ["research", "study", "analyse", "analyze", "run the numbers", "lab"],
+      "params": { "target": { "type": "integer", "default": 10, "label": "target number" }, "clock": { "type": "string", "default": "research" }, "size": { "type": "integer", "default": 6 } },
+      "resolve": {
+        "kind": "roll", "dice": "2d20", "read": "successes", "target": "=$param.target",
+        "bands": [ { "outcome": "failure", "max": 0 }, { "outcome": "success", "min": 1, "max": 1 }, { "outcome": "success-plus", "min": 2 } ],
+        "effects": { "*": [ { "op": "clock", "clock": "${param.clock}", "size": "=$param.size", "ticks": "=$roll" } ] }
+      }
+    },
+    {
+      "id": "requisition",
+      "label": "requisition equipment",
+      "phase": "between",
+      "text": "Ask for gear; the master decides what arrives (the group's book has the rules).",
+      "cues": ["requisition", "request", "sign out", "issue me"],
+      "params": { "item": { "type": "string" }, "name": { "type": "string" } },
+      "byob": true,
+      "resolve": { "kind": "master" }
+    },
+    {
+      "id": "recover",
+      "label": "recover from an injury",
+      "phase": "between",
+      "text": "Time in medical care; the master clears the injury.",
+      "cues": ["sickbay", "recover", "medical", "heal"],
+      "byob": true,
+      "resolve": { "kind": "master" }
+    },
+    {
+      "id": "personal",
+      "label": "a personal matter",
+      "phase": "between",
+      "text": "Time with family, friends, a rival, a belief tested; the master may grant a milestone.",
+      "cues": ["shore leave", "letter home", "visit", "personal"],
+      "resolve": { "kind": "master" }
+    },
+    { "id": "custom", "label": "another activity", "phase": "between", "byob": true, "resolve": { "kind": "master" } }
+  ],
+  "holdings": [
+    { "type": "vessel", "label": "the crew's vessel or station", "engine": "tabula-glassbox/1", "package": "vessel.json", "text": "A small original holding: engineering, a lab and stores, stepped once a day. Ship classes and their systems are the group's." }
+  ],
+  "masterSends": [
+    { "id": "threat", "label": "threat", "kind": "track", "tracks": ["threat"], "target": "party" },
+    { "id": "momentum", "label": "momentum", "kind": "track", "tracks": ["momentum"], "target": "party" },
+    { "id": "complication", "label": "a complication", "kind": "event", "target": "any", "byob": true },
+    { "id": "stress", "label": "stress", "kind": "effect", "target": "character" },
+    { "id": "injury", "label": "an injury", "kind": "effect", "target": "character" },
+    { "id": "check", "label": "a task to roll", "kind": "check", "target": "character" }
+  ],
+  "byob": [
+    { "slot": "characters", "what": "Species, talents, values, focuses, roles and their rules." },
+    { "slot": "vessels", "what": "Ship and station classes, systems, departments and their rules." },
+    { "slot": "setting", "what": "The setting's names, places, organisations and dating." }
+  ]
+}

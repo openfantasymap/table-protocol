@@ -1,0 +1,56 @@
+{
+  "model": "mothership",
+  "format": "foundry:mosh",
+  "name": "Mika Saarinen",
+  "role": "Scientist",
+  "level": {
+    "kind": "level",
+    "value": 1
+  },
+  "currencies": {
+    "credits": 250
+  },
+  "inventory": [
+    {
+      "id": "Ms1aaaaaaaaaaaaa",
+      "name": "Sample case",
+      "qty": 1,
+      "kind": "item"
+    },
+    {
+      "id": "Ms2bbbbbbbbbbbbb",
+      "name": "Stim injector",
+      "qty": 3,
+      "kind": "item"
+    },
+    {
+      "id": "Ms3ccccccccccccc",
+      "name": "Flare gun",
+      "qty": 1,
+      "kind": "weapon"
+    }
+  ],
+  "tracks": {
+    "stress": {
+      "value": 5,
+      "max": 20
+    },
+    "health": {
+      "value": 9,
+      "max": 12
+    },
+    "wounds": {
+      "value": 0,
+      "max": 2
+    }
+  },
+  "conditions": [
+    {
+      "id": "Nightmares",
+      "value": 1
+    }
+  ],
+  "experience": {
+    "value": 3
+  }
+}

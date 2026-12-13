@@ -1,6 +1,6 @@
 {
-  "model": "fitd",
-  "sample": "models/fitd/samples/foundry-blades.json",
+  "model": "blades",
+  "sample": "models/blades/samples/foundry-blades.json",
   "format": "foundry:blades-in-the-dark",
   "self": false,
   "ops": [

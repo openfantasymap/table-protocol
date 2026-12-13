@@ -81,11 +81,11 @@ test('seeded dice are reproducible and checkable; reads', () => {
 });
 
 test('calendars: units, bases, phases, elapsed ticks', () => {
-  const { model } = loadModel('srd52');
+  const { model } = loadModel('dnd-5.2');
   const t = advanceTime(model, model.calendar.start, { by: [{ unit: 'week', n: 2 }, { unit: 'day', n: 3 }], phase: 'downtime' });
   assert.deepEqual(t, { t: { day: 17 }, phase: 'downtime' });
   assert.equal(elapsed(model, model.calendar.start, t, 'week'), 2);
-  const f = loadModel('fitd').model;
+  const f = loadModel('blades').model;
   const after = advanceTime(f, f.calendar.start, { by: [{ unit: 'score', n: 1 }] });
   assert.equal(after.phase, 'downtime');
   assert.equal(advanceTime(f, after, { by: [{ unit: 'downtime', n: 1 }] }).phase, 'free-play');

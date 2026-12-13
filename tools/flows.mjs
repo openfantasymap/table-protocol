@@ -14,7 +14,7 @@ import { clone } from '../reference/canonical.js';
 import { stores } from '../reference/holding.js';
 
 export const SCENARIOS = {
-  srd52: {
+  'dnd-5.2': {
     ruleset: 'dnd5e',
     world: 'toril',
     sheets: ['foundry-dnd5e.json', 'roll20-5e-legacy.json'],
@@ -31,9 +31,10 @@ export const SCENARIOS = {
     ],
     transfer: { item: { kind: 'item', id: 'srd:potion-of-healing', name: 'Potion of Healing', qty: 2 }, seat: 's2' },
     event: { event: 'reward', text: 'The temple pays for the escort.', effects: [{ op: 'adjust', target: { seat: 's1' }, field: 'currencies.gp', delta: 30 }] },
+    external: { source: 'roll20', set: { hp: '14' } },
     handout: { seat: 's2', title: 'A note under the door', content: { text: 'The smith knows who you really are. Meet me at the well at midnight. - R.' } },
   },
-  fitd: {
+  blades: {
     ruleset: 'bitd',
     sheets: ['foundry-blades.json', 'roll20-blades.json'],
     holding: {
@@ -51,9 +52,10 @@ export const SCENARIOS = {
     ],
     close: { by: [{ unit: 'downtime', n: 1 }], reason: 'Downtime is over.' },
     transfer: { item: { kind: 'item', id: 'fitd:fine-tools', name: 'Fine tools', qty: 1 }, seat: 's1' },
+    external: { source: 'roll20', set: { stress: '3' } },
     handout: { seat: 's1', title: 'From your purveyor', content: { text: 'Old Tobb says the Bluecoats asked about you by name.' } },
   },
-  'fitd-space': {
+  'scum-and-villainy': {
     ruleset: 'snv',
     sheets: ['foundry-scum-and-villainy.json', 'roll20-scum-and-villainy.json'],
     holding: {
@@ -70,9 +72,10 @@ export const SCENARIOS = {
     ],
     close: { by: [{ unit: 'downtime', n: 1 }] },
     transfer: { item: { kind: 'item', id: 'space:med-kit', name: 'Med kit', qty: 1 }, seat: 's2' },
+    external: { source: 'roll20', set: { stress: '7' } },
     handout: { seat: 's1', title: 'Encrypted burst', content: { text: 'Your old captain is alive, and she is hunting the Gull.' } },
   },
-  '2d20-crew': {
+  sta: {
     ruleset: 'sta1e',
     sheets: ['foundry-sta.json', 'roll20-sta.json'],
     holding: {
@@ -89,9 +92,10 @@ export const SCENARIOS = {
       { seat: 's2', said: "I'd like to research the samples in the lab and run the numbers.", params: { target: 11, clock: 'anomaly', size: 6 } },
     ],
     transfer: { item: { kind: 'item', id: 'vessel:medkit', name: 'Medical kit', qty: 1 }, seat: 's1' },
+    external: { source: 'roll20', set: { stress: '8' } },
     handout: { seat: 's2', title: 'Eyes only', content: { text: 'The samples are not natural. Tell no one until we know who made them.' } },
   },
-  'd100-horror': {
+  mothership: {
     ruleset: 'mothership1e',
     sheets: ['aotm-mothership.json', 'roll20-mothership.json'],
     holding: {
@@ -107,6 +111,7 @@ export const SCENARIOS = {
       { seat: 's2', said: "First thing, shore leave: I need to unwind at the bar.", params: { cost: 100 }, outcome: 'relieved', effects: [{ op: 'adjust', target: { character: '$s2' }, field: 'currencies.credits', delta: -100 }, { op: 'adjust', target: { character: '$s2' }, field: 'tracks.stress', delta: -2 }] },
     ],
     transfer: { item: { kind: 'item', id: 'hauler:oxygen-tank', name: 'Oxygen tank', qty: 2 }, seat: 's2' },
+    external: { source: 'roll20', set: { stress: '5' } },
     handout: { seat: 's1', title: 'Message on your personal terminal', content: { text: 'Do not open the third container. Whatever they offer you.' } },
   },
 };
@@ -239,6 +244,19 @@ export async function runDowntime(modelId, { fixed = false } = {}) {
   const tCid = cids[Number(sc.transfer.seat.slice(1)) - 1];
   steps.transfer = await master.send('resource.transfer', { from: { holding: h.id }, to: { character: tCid }, items: [sc.transfer.item], reason: 'Taken from the holding\'s stores.' }, { to: ['table'] });
   steps.transferPatches = await master.patchFor([{ op: sc.transfer.item.kind === 'currency' ? 'adjust' : 'item.add', target: { character: tCid }, ...(sc.transfer.item.kind === 'currency' ? { field: `currencies.${sc.transfer.item.id}`, delta: sc.transfer.item.qty } : { item: sc.transfer.item }) }], steps.transfer);
+
+  // Bo edits his sheet in Roll20 and AOTM re-imports it: the diff is logged (SPEC §12.5).
+  if (sc.external) {
+    const cur = clone(aotm.characters.get(cids[1]).data);
+    for (const [k, v] of Object.entries(sc.external.set)) {
+      const a = cur.attribs.find((x) => x.name === k);
+      if (a) a.current = v; else cur.attribs.push({ name: k, current: v, max: '' });
+    }
+    const res = await aotm.request('PUT', `/characters/${cids[1]}`, { user: 'bo', body: { data: cur, source: sc.external.source } });
+    if (res.status !== 200) throw new Error(`external edit: ${JSON.stringify(res.body)}`);
+    steps.external = aotm.logOf(pid).find((e) => e.seq === res.body.recorded[0]);
+    await master.refresh();
+  }
 
   // A sealed handout for one seat.
   const hSeat = seats[Number(sc.handout.seat.slice(1)) - 1];

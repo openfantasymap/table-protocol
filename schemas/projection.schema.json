@@ -6,7 +6,7 @@
   "type": "object",
   "required": ["model", "format", "name"],
   "properties": {
-    "model": { "$ref": "common.schema.json#/$defs/slug" },
+    "model": { "$ref": "common.schema.json#/$defs/modelId" },
     "format": { "type": "string", "maxLength": 120 },
     "name": { "type": "string", "maxLength": 300 },
     "role": { "type": ["string", "null"], "maxLength": 200, "description": "Class, playbook, assignment: the model says which." },

@@ -3,29 +3,29 @@
   "entry": "e-mira-042",
   "sender": {
     "kid": "mira-k1",
-    "ecdh": "BO4Czj7xvemB2Nr3cRgqgZJD0lDzUqwFBhNyrTLtcIdOL/C8nn7a+p5rWTPi0fNUKsKOc/DSy1WPDvD1JFoRDVo=",
-    "ecdsa": "BIJ0Sl5DrHwOklreDk3+bNjvAaCmbDUFqxUXwA1HviPGuIQpkeW2SkMsd1We3Jvo5LTX38jj5NOWVitb90imNQA="
+    "ecdh": "BEs8f8vw+/ojmf2usfauZH+29lBQvirrRUfel6IXezUTmRNqPvKvDmp5y39UlGBRDaCgWIzpxkEPMI7cD+vGmrs=",
+    "ecdsa": "BMF+ZIRw1sGeBJjepymwLx+d01Y9WA01nAbpyVCHAgICQC97IJM+32o5b/C+FheHjNMpaiBFxw5D+dWqpsEM10I="
   },
   "sealed": {
     "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
     "from": "mira-k1",
-    "iv": "SF3ShqH/XsYNz8/o",
-    "ct": "jWYqVCYu3Jyl0IcEPxCyI37F/evM5qFpdJrQ0LODekSskxBZZ2GMvWdcboCyA2I1bHe8x+YYjC+AcZwThMz6nMr5WyiaF6jO/IFxGnqK9zZPr1m3ESk9bVHezUn+QQGGWfcwXklwHhe0e64wvxDrGFclGxKNW/2M7Qdw1GnURHSyMcrYLaAhcITdyswmbxE=",
+    "iv": "Szj/pMYUH99XVLbd",
+    "ct": "90yJOtjolnvQbVpGAxRps0VxEgW1Fe435Q4TQh8gk0Qo64m8PfYrdWieIGUWq4Q8xzkVwyYnQmkQpazD0nMTRCnnEjkbd+yJi89zz3Ej6SnNDGInCdWm2MKbPZwpJM21ltLqNRNd3QOErU1+OXoZtwmrkgM1GgMUgbdcHAIuifFSk5EDUctnMFXkpDBUEbc=",
     "keys": [
       {
         "to": "master",
         "kid": "mira-k1",
-        "iv": "70JtA1pwiDwAl0RR",
-        "wrap": "kOSf4m67DT5CqJp5J4mOp4rk9oNlbbIyPz6JjPdZUGPth5E0qKXH1Sj/vqCENcbx"
+        "iv": "qexJF3ESCTBn/MFm",
+        "wrap": "cZxU985QJDzzNWPSWDvs5XtSbvEYFuXvhHQDj0qK4q8ViaABcT61nH5GNeC3rKYp"
       },
       {
         "to": "seat:s1",
         "kid": "ana-k1",
-        "iv": "vX924UgP+igBJkw/",
-        "wrap": "7oNA9Aagkaf+vbySpGab70o/CWIgu1U28Ndf+orSnEAv2DHQIEUcOGjgi4IDnF0Z"
+        "iv": "lDKV0C78hzg9vrAx",
+        "wrap": "2XpiDgIsGwvcYDHk1T1SH+rYlIQnigVdO1o0OPO7ePjh2KXRPLCoqAL8XV4a85NI"
       }
     ],
-    "commit": "ce841e795554b14c72a05b53d1b58f5c9dbbe64cbb2e2c24ec043bd23f3afa41"
+    "commit": "f8bcc0fc49c76b8dfba45be9a71aedf611121d90d6c2d305472562524e4a5fe2"
   },
   "recipient": {
     "jwk": {
@@ -37,10 +37,10 @@
         ],
         "ext": true,
         "kty": "EC",
-        "x": "Ki93jDC_EmKn-IFvrRCy9hLqTczTNSkib5XM9icZUaw",
-        "y": "quMsnvX5ms5pS2B4T1zhHtrFqcazH0smOTVKRbLfq1s",
+        "x": "6ve8kIPunI0jU9xn4YsFwXmy5b2Hdt1tb1QTnDQCyiw",
+        "y": "H040ZbfSgBmeh-Yx0NWL5MvZJCFROC8k2Ps-8mdCBt8",
         "crv": "P-256",
-        "d": "dKl9uHUm-h-uO6Olh0mnA-UIMUsCQPmdT4PPNnnEq0s"
+        "d": "51VRR1lk9Gzhf-P199XcK_m1qRa1yQtU96fO4o_s4Cs"
       },
       "ecdsa": {
         "key_ops": [
@@ -48,10 +48,10 @@
         ],
         "ext": true,
         "kty": "EC",
-        "x": "24Jgh3adjxP60DPzjhAO167QWPMvfL9BQ9IlOgscgx0",
-        "y": "-rkZN9OSUcosZjuOS0tFIGvhOPGOdmkYzR5SI0aBFbo",
+        "x": "VtIXe0imbgZrb8rWw_9JtgQGUHVfOXIcsB3Xck_EWjo",
+        "y": "O5Nz6wU0Iiw32l6bkwdgyJBYTi2UOvTqkBQwOZqoxZ8",
         "crv": "P-256",
-        "d": "EbGFC2e6fDyFEouU4aqmq_D2UHwZXh2eb65UAb5eP28"
+        "d": "xnMVEMllrI9bF-S3TeXGkcD8TvK2ItnQNStEdLlJxq8"
       }
     }
   },
@@ -65,10 +65,10 @@
         ],
         "ext": true,
         "kty": "EC",
-        "x": "0LPtortde8VeH905Fvj3N7VNO-G0vS7ghU1VApHI4g0",
-        "y": "2ynKSm5PX4hx8npaRJDD_DDOQaxZ1P398i7f3W2JJ5s",
+        "x": "s1S_NrUGiL9DVvvptkVniN_qFmxVOesqM8rZS8kiUZE",
+        "y": "BJ4pu16UFGpy8Pf6cQOdmgJ5SJmJi8g6GiQXYs7th84",
         "crv": "P-256",
-        "d": "V50ICTCGeyYQ242xaKtkN4KkLOWTc4eR5VKTdkigRz4"
+        "d": "pI9UYsLiHJatQ3ho8DbfDYXRsPG97Kve6ENr4GYVeSs"
       },
       "ecdsa": {
         "key_ops": [
@@ -76,10 +76,10 @@
         ],
         "ext": true,
         "kty": "EC",
-        "x": "Eb_6QH5Voj1WGgnU4Kb0_JdofGR_ajVAn53ti1Fpf28",
-        "y": "LTvLO38dANmo5RKjJsxSPwbNIhIBhirKl0M34cu6EZA",
+        "x": "mJfmTPtSndUHNJO4YCbyVTPbX33ONP6TnN94dThdeHE",
+        "y": "PvSqp8DVox_JCFPZXmy02uExQQGphwB5SBpjQYa8uwY",
         "crv": "P-256",
-        "d": "FWKuhrbHfJZMMNKR-u3u2rP3IfmtYccXye2twMZKJLA"
+        "d": "X4BlbCNygDF2Nl_YoSK_gaOh-L9YaYl_0la_RgAouIM"
       }
     }
   },
@@ -88,7 +88,7 @@
       "text": "The ferryman has not been seen for a week, but his boat still crosses."
     },
     "reveal": {
-      "salt": "434uZSDbr7dB+DV7zHPLpg==",
+      "salt": "wuS6yAn7fmeGLiVGmIZSPw==",
       "content": {
         "text": "The ferryman has not been seen for a week, but his boat still crosses."
       }

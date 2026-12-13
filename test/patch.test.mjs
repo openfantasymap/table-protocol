@@ -34,8 +34,8 @@ test('pointer patterns', () => {
 });
 
 test('a patch may not touch what the format does not let it', () => {
-  const { model } = loadModel('srd52');
-  const s = sheet('srd52', 'foundry-dnd5e.json');
+  const { model } = loadModel('dnd-5.2');
+  const s = sheet('dnd-5.2', 'foundry-dnd5e.json');
   const deny = (ops, who) => {
     const r = checkPatch(model, s, { character: 'c1', format: 'foundry:dnd5e', base: { rev: 0 }, ops }, who);
     assert.equal(r.ok, false, JSON.stringify(ops));
@@ -51,8 +51,8 @@ test('a patch may not touch what the format does not let it', () => {
 });
 
 test('after a patch the sheet is still a sheet of its format, within bounds', () => {
-  const { model } = loadModel('srd52');
-  const s = sheet('srd52', 'foundry-dnd5e.json');
+  const { model } = loadModel('dnd-5.2');
+  const s = sheet('dnd-5.2', 'foundry-dnd5e.json');
   const body = (ops) => ({ character: 'c1', format: 'foundry:dnd5e', base: { rev: 0 }, ops });
   let r = checkPatch(model, s, body([{ op: 'replace', path: '/system/currency/gp', value: -5 }]));
   assert.equal(r.errors[0].code, 'bounds');
@@ -66,7 +66,7 @@ test('after a patch the sheet is still a sheet of its format, within bounds', ()
   assert.ok(r.ok);
   assert.equal(r.projection.currencies.gp, 100);
   // Roll20: no renaming attributes, no adding attributes outside the list.
-  const r20 = sheet('srd52', 'roll20-5e-legacy.json');
+  const r20 = sheet('dnd-5.2', 'roll20-5e-legacy.json');
   const rb = (ops) => ({ character: 'c2', format: 'roll20:5th Edition Legacy', base: { rev: 0 }, ops });
   assert.equal(checkPatch(model, r20, rb([{ op: 'replace', path: '/attribs/0/name', value: 'gp' }])).errors[0].code, 'not-writable');
   assert.equal(checkPatch(model, r20, rb([{ op: 'add', path: '/attribs/-', value: { name: 'strength', current: '20', max: '' } }])).errors[0].code, 'not-writable');
@@ -119,8 +119,8 @@ for (const id of modelIds()) {
 }
 
 test('lowering refuses to spend money that is not there, and clamps tracks', () => {
-  const { model } = loadModel('d100-horror');
-  const s = sheet('d100-horror', 'aotm-mothership.json');
+  const { model } = loadModel('mothership');
+  const s = sheet('mothership', 'aotm-mothership.json');
   const ops = lower(model, 'aotm:mothership1e', s, { op: 'adjust', target: { character: 'c' }, field: 'currencies.credits', delta: -1000 });
   const r = checkPatch(model, s, { character: 'c', format: 'aotm:mothership1e', base: { rev: 0 }, ops });
   assert.equal(r.ok, false);

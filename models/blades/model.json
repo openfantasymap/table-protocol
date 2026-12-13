@@ -1,0 +1,317 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "tabula": "0.1",
+  "id": "blades",
+  "version": "0.1.0",
+  "name": "Forged in the Dark (Blades SRD)",
+  "compatibility": "Compatible with Blades in the Dark. Not affiliated with or endorsed by One Seven Design.",
+  "family": "fitd",
+  "rulesets": ["bitd"],
+  "content": [
+    {
+      "what": "The downtime activities (acquire asset, long-term project, recover, reduce heat, train, indulge vice), their dice and results; heat (9, rolling over into wanted level), wanted level (4), rep, Tier, hold; stress, trauma, harm levels, healing clock, coin and stash, xp tracks: the Blades in the Dark SRD's mechanics, in this model's own words.",
+      "licence": "CC-BY-3.0",
+      "source": "Blades in the Dark SRD, https://bladesinthedark.com/srd (markdown: github.com/amazingrando/blades-in-the-dark-srd-content)",
+      "attribution": "This work is based on Blades in the Dark (found at http://www.bladesinthedark.com/), product of One Seven Design, developed and authored by John Harper, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/)."
+    },
+    { "what": "The structure (projections, calendar units) and the tabula-hideout holding package.", "licence": "CC-BY-4.0 / GPL-3.0-or-later (holding rules)" }
+  ],
+  "canonical": {
+    "level": { "kind": "none" },
+    "role": { "label": "playbook" },
+    "currencies": [ { "id": "coin", "label": "coin", "min": 0 } ],
+    "stash": [ { "id": "coin", "label": "stash", "min": 0 } ],
+    "tracks": [
+      { "id": "stress", "label": "stress", "min": 0, "max": 9 },
+      { "id": "trauma", "label": "trauma", "min": 0, "max": 4 },
+      { "id": "healing", "label": "healing clock", "min": 0, "max": 4 }
+    ],
+    "conditions": [
+      { "id": "harm-lesser", "label": "lesser harm (level 1)" },
+      { "id": "harm-moderate", "label": "moderate harm (level 2)" },
+      { "id": "harm-severe", "label": "severe harm (level 3)" },
+      { "id": "harm-fatal", "label": "fatal harm (level 4)" }
+    ],
+    "experience": {
+      "label": "playbook xp",
+      "tracks": [ { "id": "insight", "label": "insight xp" }, { "id": "prowess", "label": "prowess xp" }, { "id": "resolve", "label": "resolve xp" } ]
+    },
+    "visibility": { "tracks": "table", "conditions": "table", "currencies": "table" }
+  },
+  "formats": [
+    {
+      "id": "foundry:blades-in-the-dark",
+      "label": "Foundry VTT actor, Blades in the Dark system (megastruktur); AOTM stores it with `game: bitd`",
+      "source": "megastruktur/foundryvtt-blades-in-the-dark template.json @1838f29 (v4.8), checked against a real export (system 5.3.0, core 12.330): system.coins, coins_stashed, stress, trauma.list, harm.{light,medium,heavy,deadly}.{one,two}, healing_clock, experience, attributes.<a>.exp, acquaintances[{name, standing, description_short}]; items of type item with system.num_available.",
+      "detect": { "path": "_stats.systemId", "equals": "blades-in-the-dark" },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "first": [ { "path": "system.playbook" }, { "path": "items[?type=class].name" } ] },
+        "currencies": { "coin": { "path": "system.coins", "as": "int" } },
+        "stash": { "coin": { "path": "system.coins_stashed", "as": "int" } },
+        "inventory": { "each": "items[?type=item]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.num_available", "as": "int", "default": 1 }, "kind": { "const": "item" } } },
+        "tracks": {
+          "stress": { "value": { "path": "system.stress.value", "as": "int" }, "max": { "path": "system.stress.max", "as": "int" } },
+          "trauma": { "value": { "path": "system.trauma.value", "as": "int" }, "max": { "path": "system.trauma.max", "as": "int" } },
+          "healing": { "value": { "path": "system.healing_clock.value", "as": "int" }, "max": { "path": "system.healing_clock.max", "as": "int" } }
+        },
+        "conditions": { "concat": [
+          { "nonEmpty": ["harm-lesser=system.harm.light.one", "harm-lesser=system.harm.light.two", "harm-moderate=system.harm.medium.one", "harm-moderate=system.harm.medium.two", "harm-severe=system.harm.heavy.one", "harm-fatal=system.harm.deadly.one"] },
+          { "keysWhere": "system.trauma.list", "equals": true, "prefix": "trauma-" }
+        ] },
+        "experience": {
+          "value": { "path": "system.experience", "as": "int" },
+          "max": { "path": "system.experience_max", "as": "int" },
+          "tracks": {
+            "insight": { "path": "system.attributes.insight.exp", "as": "int" },
+            "prowess": { "path": "system.attributes.prowess.exp", "as": "int" },
+            "resolve": { "path": "system.attributes.resolve.exp", "as": "int" }
+          }
+        },
+        "relationships": { "each": "system.acquaintances[]", "map": { "name": { "path": "name" }, "stance": { "path": "standing", "lookup": { "friend": "friend", "rival": "rival", "*": "contact" } }, "note": { "path": "description_short" } } }
+      },
+      "write": {
+        "currencies.coin": { "pointer": "/system/coins", "as": "string" },
+        "stash.coin": { "pointer": "/system/coins_stashed", "as": "string" },
+        "tracks.stress": { "pointer": "/system/stress/value", "as": "string" },
+        "tracks.trauma": { "pointer": "/system/trauma/value", "as": "string" },
+        "tracks.healing": { "pointer": "/system/healing_clock/value", "as": "string" },
+        "experience": { "pointer": "/system/experience", "as": "string" },
+        "experience.playbook": { "pointer": "/system/experience", "as": "string" },
+        "experience.insight": { "pointer": "/system/attributes/insight/exp", "as": "string" },
+        "experience.prowess": { "pointer": "/system/attributes/prowess/exp", "as": "string" },
+        "experience.resolve": { "pointer": "/system/attributes/resolve/exp", "as": "string" },
+        "inventory.add": { "array": "/items", "template": { "_id": "${id16}", "name": "${name}", "type": "item", "system": { "description": "", "load": "0", "uses": 1, "equipped": false, "num_available": "${qty}" } }, "match": { "path": "name" }, "qty": "system.num_available" },
+        "inventory.remove": { "array": "/items", "template": {}, "match": { "path": "name" }, "qty": "system.num_available" }
+      },
+      "writable": ["/system/coins", "/system/coins_stashed", "/system/stress/value", "/system/trauma/value", "/system/trauma/list/*", "/system/healing_clock/value", "/system/harm/*/*", "/system/experience", "/system/attributes/*/exp", "/items/-", "/items/*", "/items/*/system/num_available"],
+      "selfService": ["/system/stress/value", "/system/harm/*/*"],
+      "required": ["name", "system.stress", "system.coins"]
+    },
+    {
+      "id": "foundry:bitd",
+      "label": "Foundry VTT actor, the community Blades system (GMonlineua fork, system id bitd)",
+      "source": "GMonlineua/blades-in-the-dark-fvtt main @3f76cf1 (v0.9.8), module/data/scoundrel-data.mjs: stress, trauma (array), coins.value, stash.value, exp.value/max, attributes.<a>.exp.value, harm.lesser[], harm.moderate[], harm.severe, healing.value, contacts[{name, relationship 0-3}]. The meaning of relationship 0-3 is not verified: read as contact.",
+      "detect": { "path": "_stats.systemId", "equals": "bitd" },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "path": "items[?type=playbook].name" },
+        "currencies": { "coin": { "path": "system.coins.value", "as": "int" } },
+        "stash": { "coin": { "path": "system.stash.value", "as": "int" } },
+        "inventory": { "each": "items[?type=tool]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "tool" } } },
+        "tracks": {
+          "stress": { "value": { "path": "system.stress.value", "as": "int" }, "max": { "path": "system.stress.max", "as": "int" } },
+          "trauma": { "value": { "count": "system.trauma[]" } },
+          "healing": { "value": { "path": "system.healing.value", "as": "int" } }
+        },
+        "conditions": { "concat": [
+          { "each": "system.harm.lesser[]", "map": { "id": { "const": "harm-lesser" }, "label": { "path": "" } } },
+          { "each": "system.harm.moderate[]", "map": { "id": { "const": "harm-moderate" }, "label": { "path": "" } } },
+          { "nonEmpty": ["harm-severe=system.harm.severe"] },
+          { "path": "system.trauma[]", "all": true, "prefix": "trauma-" }
+        ] },
+        "experience": {
+          "value": { "path": "system.exp.value", "as": "int" },
+          "max": { "path": "system.exp.max", "as": "int" },
+          "tracks": {
+            "insight": { "path": "system.attributes.insight.exp.value", "as": "int" },
+            "prowess": { "path": "system.attributes.prowess.exp.value", "as": "int" },
+            "resolve": { "path": "system.attributes.resolve.exp.value", "as": "int" }
+          }
+        },
+        "relationships": { "each": "system.contacts[]", "map": { "name": { "path": "name" }, "stance": { "path": "relationship", "lookup": { "*": "contact" } } } }
+      },
+      "write": {
+        "currencies.coin": { "pointer": "/system/coins/value", "as": "int" },
+        "stash.coin": { "pointer": "/system/stash/value", "as": "int" },
+        "tracks.stress": { "pointer": "/system/stress/value", "as": "int" },
+        "tracks.healing": { "pointer": "/system/healing/value", "as": "int" },
+        "experience": { "pointer": "/system/exp/value", "as": "int" },
+        "experience.insight": { "pointer": "/system/attributes/insight/exp/value", "as": "int" },
+        "experience.prowess": { "pointer": "/system/attributes/prowess/exp/value", "as": "int" },
+        "experience.resolve": { "pointer": "/system/attributes/resolve/exp/value", "as": "int" },
+        "inventory.add": { "array": "/items", "template": { "_id": "${id16}", "name": "${name}", "type": "tool", "system": { "equipped": false } }, "match": { "path": "name" } }
+      },
+      "writable": ["/system/coins/value", "/system/stash/value", "/system/stress/value", "/system/healing/value", "/system/exp/value", "/system/attributes/*/exp/value", "/system/harm/**", "/system/trauma/-", "/items/-", "/items/*"],
+      "selfService": ["/system/stress/value", "/system/harm/**"],
+      "required": ["name", "system.stress", "system.coins"]
+    },
+    {
+      "id": "roll20:Blades in the Dark",
+      "label": "Roll20 character on the official Blades in the Dark sheet (attribs export), in AOTM with `game: bitd`",
+      "source": "Roll20/roll20-character-sheets @d26b9ed7, Blades in the Dark/blades.html: name L343, playbook L787, stress, trauma and trauma_<name> L437-460, harm1_1/harm1_2/harm2_1/harm2_2/harm3 L552, coin L599, stash L612, playbook_xp L681, insight_xp/prowess_xp/resolve_xp, crew_tier L1403, repeating_item (name), repeating_friend (name, status up/down, description).",
+      "detect": { "all": [ { "path": "game", "equals": "bitd" }, { "r20has": ["playbook_xp", "harm1_1", "crew_tier"] } ] },
+      "project": {
+        "name": { "first": [ { "r20": "name" }, { "r20": "character_name" }, { "path": "name" } ] },
+        "role": { "r20": "playbook" },
+        "currencies": { "coin": { "r20": "coin", "as": "int" } },
+        "stash": { "coin": { "r20": "stash", "as": "int" } },
+        "inventory": { "r20rep": "item", "map": { "id": { "path": "_row" }, "name": { "r20f": "name" }, "kind": { "const": "item" } } },
+        "tracks": {
+          "stress": { "value": { "r20": "stress", "as": "int" }, "max": { "r20": "stress", "field": "max", "as": "int" } },
+          "trauma": { "value": { "r20": "trauma", "as": "int" }, "max": { "r20": "trauma", "field": "max", "as": "int" } }
+        },
+        "conditions": { "concat": [
+          { "nonEmpty": ["harm-lesser=r20:harm1_1", "harm-lesser=r20:harm1_2", "harm-moderate=r20:harm2_1", "harm-moderate=r20:harm2_2", "harm-severe=r20:harm3"] },
+          { "r20keys": ["trauma_cold", "trauma_haunted", "trauma_obsessed", "trauma_paranoid", "trauma_reckless", "trauma_soft", "trauma_unstable", "trauma_vicious"], "strip": "trauma_", "prefix": "trauma-" }
+        ] },
+        "experience": {
+          "value": { "r20": "playbook_xp", "as": "int" },
+          "tracks": { "insight": { "r20": "insight_xp", "as": "int" }, "prowess": { "r20": "prowess_xp", "as": "int" }, "resolve": { "r20": "resolve_xp", "as": "int" } }
+        },
+        "relationships": { "r20rep": "friend", "map": { "name": { "r20f": "name" }, "stance": { "r20f": "status", "lookup": { "up": "friend", "down": "rival", "*": "contact" } }, "note": { "r20f": "description" } } }
+      },
+      "write": {
+        "currencies.coin": { "r20": "coin", "as": "string" },
+        "stash.coin": { "r20": "stash", "as": "string" },
+        "tracks.stress": { "r20": "stress", "as": "string" },
+        "tracks.trauma": { "r20": "trauma", "as": "string" },
+        "experience": { "r20": "playbook_xp", "as": "string" },
+        "experience.playbook": { "r20": "playbook_xp", "as": "string" },
+        "experience.insight": { "r20": "insight_xp", "as": "string" },
+        "experience.prowess": { "r20": "prowess_xp", "as": "string" },
+        "experience.resolve": { "r20": "resolve_xp", "as": "string" },
+        "inventory.add": { "r20rep": "item", "template": { "name": "${name}" }, "match": { "field": "name" } }
+      },
+      "writable": ["r20:coin", "r20:stash", "r20:stress", "r20:trauma", "r20:trauma_*", "r20:harm1_1", "r20:harm1_2", "r20:harm2_1", "r20:harm2_2", "r20:harm3", "r20:*_xp", "r20:repeating_item_*_name"],
+      "selfService": ["r20:stress", "r20:harm1_1", "r20:harm1_2", "r20:harm2_1", "r20:harm2_2", "r20:harm3"],
+      "required": ["attribs"]
+    }
+  ],
+  "calendar": {
+    "units": [
+      { "id": "score", "label": "score", "phase": "downtime" },
+      { "id": "downtime", "label": "downtime phase", "phase": "free-play" },
+      { "id": "day", "label": "day" }
+    ],
+    "phases": [
+      { "id": "free-play", "label": "free play" },
+      { "id": "score", "label": "the score" },
+      { "id": "downtime", "label": "downtime" }
+    ],
+    "start": { "t": { "score": 0, "downtime": 0, "day": 0 }, "phase": "free-play" },
+    "byob": "Dates in the setting's own calendar are the group's."
+  },
+  "tableTracks": [
+    { "id": "heat", "label": "heat", "scope": "party", "min": 0, "max": 9, "overflow": { "into": "wanted", "rollover": true } },
+    { "id": "wanted", "label": "wanted level", "scope": "party", "min": 0, "max": 4 },
+    { "id": "rep", "label": "rep", "scope": "party", "min": 0, "max": 12 },
+    { "id": "tier", "label": "Tier", "scope": "party", "min": 0, "max": 4 },
+    { "id": "hold", "label": "hold (0 weak, 1 strong)", "scope": "party", "min": 0, "max": 1, "start": 1 }
+  ],
+  "activities": [
+    {
+      "id": "acquire-asset",
+      "label": "acquire an asset",
+      "phase": "downtime",
+      "text": "Roll the crew's Tier: the result is the asset's quality, from the Tier: 1-3 Tier -1, 4/5 Tier, 6 Tier +1, critical Tier +2. Coin spent after the roll raises the result (the master applies it). Restricted items: +2 heat.",
+      "cues": ["acquire", "get hold of", "find me", "hire a", "rent a", "get a"],
+      "params": { "tier": { "type": "integer", "default": 1, "label": "the crew's Tier (dice)" }, "asset": { "type": "string", "label": "what" } },
+      "resolve": {
+        "kind": "roll", "dice": "{=$param.tier}d6", "read": "fitd",
+        "bands": [ { "outcome": "critical", "critical": true }, { "outcome": "full", "min": 6, "max": 6 }, { "outcome": "partial", "min": 4, "max": 5 }, { "outcome": "poor", "min": 0, "max": 3 } ],
+        "effects": {
+          "critical": [ { "op": "note", "text": "${param.asset}: quality {=$param.tier+2}." } ],
+          "full": [ { "op": "note", "text": "${param.asset}: quality {=$param.tier+1}." } ],
+          "partial": [ { "op": "note", "text": "${param.asset}: quality {=$param.tier}." } ],
+          "poor": [ { "op": "note", "text": "${param.asset}: quality {=max($param.tier-1,0)}." } ]
+        }
+      }
+    },
+    {
+      "id": "long-term-project",
+      "label": "work on a long-term project",
+      "phase": "downtime",
+      "text": "Roll an action; mark the project's clock: 1-3 one segment, 4/5 two, 6 three, critical five. A basic project is an 8-segment clock.",
+      "cues": ["project", "work on", "research", "study the", "investigate"],
+      "params": { "dice": { "type": "integer", "default": 1, "label": "action rating (dice)" }, "clock": { "type": "string", "default": "project", "label": "clock id" }, "size": { "type": "integer", "default": 8 } },
+      "resolve": {
+        "kind": "roll", "dice": "{=$param.dice}d6", "read": "fitd",
+        "bands": [ { "outcome": "critical", "critical": true }, { "outcome": "full", "min": 6, "max": 6 }, { "outcome": "partial", "min": 4, "max": 5 }, { "outcome": "poor", "min": 0, "max": 3 } ],
+        "effects": {
+          "critical": [ { "op": "clock", "clock": "${param.clock}", "size": "=$param.size", "ticks": 5 } ],
+          "full": [ { "op": "clock", "clock": "${param.clock}", "size": "=$param.size", "ticks": 3 } ],
+          "partial": [ { "op": "clock", "clock": "${param.clock}", "size": "=$param.size", "ticks": 2 } ],
+          "poor": [ { "op": "clock", "clock": "${param.clock}", "size": "=$param.size", "ticks": 1 } ]
+        }
+      }
+    },
+    {
+      "id": "recover",
+      "label": "recover",
+      "phase": "downtime",
+      "text": "The healer rolls (an NPC's quality, or a PC's action); mark the healing clock: 1-3 one, 4/5 two, 6 three, critical five. A full clock reduces each harm one level (the master writes it).",
+      "cues": ["recover", "heal", "physicker", "patch me up", "rest up"],
+      "params": { "quality": { "type": "integer", "default": 1, "label": "the healer's dice" } },
+      "resolve": {
+        "kind": "roll", "dice": "{=$param.quality}d6", "read": "fitd",
+        "bands": [ { "outcome": "critical", "critical": true }, { "outcome": "full", "min": 6, "max": 6 }, { "outcome": "partial", "min": 4, "max": 5 }, { "outcome": "poor", "min": 0, "max": 3 } ],
+        "effects": {
+          "critical": [ { "op": "adjust", "target": "$character", "field": "tracks.healing", "delta": 5 } ],
+          "full": [ { "op": "adjust", "target": "$character", "field": "tracks.healing", "delta": 3 } ],
+          "partial": [ { "op": "adjust", "target": "$character", "field": "tracks.healing", "delta": 2 } ],
+          "poor": [ { "op": "adjust", "target": "$character", "field": "tracks.healing", "delta": 1 } ]
+        }
+      }
+    },
+    {
+      "id": "reduce-heat",
+      "label": "reduce heat",
+      "phase": "downtime",
+      "text": "Roll an action; reduce the crew's heat: 1-3 one, 4/5 two, 6 three, critical five.",
+      "cues": ["reduce heat", "lie low", "lay low", "bribe", "cover our tracks", "make it disappear"],
+      "params": { "dice": { "type": "integer", "default": 1, "label": "action rating (dice)" } },
+      "resolve": {
+        "kind": "roll", "dice": "{=$param.dice}d6", "read": "fitd",
+        "bands": [ { "outcome": "critical", "critical": true }, { "outcome": "full", "min": 6, "max": 6 }, { "outcome": "partial", "min": 4, "max": 5 }, { "outcome": "poor", "min": 0, "max": 3 } ],
+        "effects": {
+          "critical": [ { "op": "track", "track": "heat", "delta": -5 } ],
+          "full": [ { "op": "track", "track": "heat", "delta": -3 } ],
+          "partial": [ { "op": "track", "track": "heat", "delta": -2 } ],
+          "poor": [ { "op": "track", "track": "heat", "delta": -1 } ]
+        }
+      }
+    },
+    {
+      "id": "train",
+      "label": "train",
+      "phase": "downtime",
+      "text": "Mark 1 xp on an attribute's or the playbook's track (2 with the crew's training upgrade). Each track once per downtime.",
+      "cues": ["train", "practice", "drill", "spar"],
+      "params": { "track": { "type": "string", "default": "playbook", "label": "playbook, insight, prowess or resolve" }, "xp": { "type": "integer", "default": 1 } },
+      "resolve": { "kind": "fixed", "effects": { "*": [ { "op": "adjust", "target": "$character", "field": "experience.${param.track}", "delta": "=$param.xp" } ] } }
+    },
+    {
+      "id": "indulge-vice",
+      "label": "indulge a vice",
+      "phase": "downtime",
+      "text": "Roll the lowest attribute rating; clear stress equal to the highest die. Clearing more than is marked is overindulging (the master picks a consequence).",
+      "cues": ["vice", "indulge", "drink", "gamble", "pray", "carouse", "unwind"],
+      "params": { "dice": { "type": "integer", "default": 1, "label": "lowest attribute rating (dice)" } },
+      "resolve": {
+        "kind": "roll", "dice": "{=$param.dice}d6", "read": "fitd",
+        "bands": [ { "outcome": "relief", "min": 0, "max": 6 }, { "outcome": "relief", "critical": true } ],
+        "effects": { "*": [ { "op": "adjust", "target": "$character", "field": "tracks.stress", "delta": "=-$roll" } ] }
+      }
+    },
+    { "id": "custom", "label": "another activity", "phase": "downtime", "text": "An activity from the group's book or a crew ability: the master resolves it.", "byob": true, "resolve": { "kind": "master" } }
+  ],
+  "holdings": [
+    { "type": "lair", "label": "the crew's lair", "engine": "tabula-glassbox/1", "package": "hideout.json", "text": "A small original holding: vault, fence and workshop, stepped once per downtime phase." }
+  ],
+  "masterSends": [
+    { "id": "heat", "label": "heat", "kind": "track", "tracks": ["heat"], "target": "party", "text": "0 smooth, 2 contained, 4 loud, 6 wild; +1 high-profile target, +1 hostile turf, +1 at war, +2 killing." },
+    { "id": "wanted", "label": "wanted level", "kind": "track", "tracks": ["wanted"], "target": "party" },
+    { "id": "payoff", "label": "payoff", "kind": "effect", "target": "party", "text": "rep (2 per score, ±1 per Tier of difference) and coin (2 to 10+)." },
+    { "id": "entanglement", "label": "an entanglement", "kind": "event", "target": "party", "text": "Rolled on the SRD's lists by heat and wanted level (dice = wanted level; at 0, two dice keeping the lowest)." },
+    { "id": "harm", "label": "harm", "kind": "effect", "target": "character" },
+    { "id": "stress", "label": "stress", "kind": "effect", "target": "character" },
+    { "id": "clock", "label": "a clock (a faction's, a project's)", "kind": "clock", "target": "any" },
+    { "id": "tier", "label": "Tier and hold", "kind": "track", "tracks": ["tier", "hold"], "target": "party" }
+  ],
+  "byob": [
+    { "slot": "playbooks", "what": "The playbooks' special abilities, items and xp triggers (the SRD has only blank templates)." },
+    { "slot": "crews", "what": "Crew types, their upgrades, claims and lairs' features." },
+    { "slot": "setting", "what": "The city, its districts, factions and people (not in the SRD)." }
+  ]
+}

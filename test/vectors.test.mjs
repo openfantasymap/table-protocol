@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, loadValidator, loadModel, SCHEMA } from '../reference/node.js';
-import { replay, tableFingerprint } from '../reference/table.js';
+import { replay, tableFingerprint, coreFingerprint } from '../reference/table.js';
 import { verifyChain } from '../reference/envelope.js';
-import { checkPatch } from '../reference/patch.js';
+import { checkPatch, diff, applyPatch } from '../reference/patch.js';
 import { deviceFromJwk, openHandout, checkReveal } from '../reference/seal.js';
 import { select } from '../reference/projection.js';
 import { bodySchemas } from '../tools/schemas.mjs';
@@ -42,6 +42,17 @@ test('patch vectors', () => {
   }
 });
 
+test('diff vectors: edits made outside the log', () => {
+  const fs = files('vectors/diff');
+  assert.ok(fs.length >= 5);
+  for (const f of fs) {
+    const c = json(`vectors/diff/${f}`);
+    assert.deepEqual(diff(c.before, c.after), c.ops, f);
+    assert.deepEqual(applyPatch(c.before, c.ops), c.after, f);
+    assert.throws(() => applyPatch(c.after, c.ops.filter((o) => o.op === 'test').length ? c.ops : [{ op: 'test', path: '', value: c.before }]), `${f}: the tests guard the old values`);
+  }
+});
+
 test('the sealed handout vector', async () => {
   const c = json('vectors/seal/handout.json');
   const ana = await deviceFromJwk(c.recipient.jwk);
@@ -66,6 +77,9 @@ test('every example entry is valid and every example replays to its vector', () 
     assert.deepEqual(st.errors, c.expect.errors);
     assert.equal(tableFingerprint(st), c.expect.fingerprint, f);
     for (const [h, fp] of Object.entries(c.expect.holdings)) assert.equal(st.holdings[h].report?.fingerprint ?? null, fp);
+    for (const [cid, s] of Object.entries(c.expect.sheets)) assert.equal(st.sheets[cid].rev, s.rev);
+    assert.equal(coreFingerprint(replay(e.entries, { model, packages: {} }, { party: e.party, sheets: e.sheets })), c.expect.coreFingerprint, `${f}: core`);
+    assert.ok(e.entries.some((x) => x.type === 'character.patch' && x.body.origin === 'external'), `${f}: an external edit`);
   }
 });
 

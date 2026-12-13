@@ -29,7 +29,7 @@
       "type": "object",
       "required": ["model", "ruleset"],
       "properties": {
-        "model": { "$ref": "common.schema.json#/$defs/slug" },
+        "model": { "$ref": "common.schema.json#/$defs/modelId" },
         "version": { "type": "string" },
         "ruleset": { "$ref": "common.schema.json#/$defs/slug", "description": "AOTM's Ruleset.slug." }
       },

@@ -6,7 +6,7 @@ import { loadModel, modelIds, samples, loadValidator, SCHEMA } from '../referenc
 import { project, detectFormat, visibleProjection, select, evalRule } from '../reference/projection.js';
 
 const v = loadValidator();
-const MODELS = ['2d20-crew', 'd100-horror', 'fitd', 'fitd-space', 'srd52'];
+const MODELS = ['blades', 'dnd-5.2', 'mothership', 'scum-and-villainy', 'sta'];
 
 test('the five system models are there and valid', () => {
   assert.deepEqual(modelIds(), MODELS);
@@ -57,8 +57,8 @@ test('paths: filters, wildcards, indices', () => {
 });
 
 test('pre-v10 Foundry exports (data instead of system) are read', () => {
-  const { model } = loadModel('2d20-crew');
-  const s = samples('2d20-crew').find((x) => x.file === 'foundry-sta.json').sheet;
+  const { model } = loadModel('sta');
+  const s = samples('sta').find((x) => x.file === 'foundry-sta.json').sheet;
   const old = { ...s, data: s.system, flags: { exportSource: { system: 'sta' } } };
   delete old.system;
   delete old._stats;
@@ -68,12 +68,12 @@ test('pre-v10 Foundry exports (data instead of system) are read', () => {
 });
 
 test('visibility: the master sees all, a player the table fields of others, an observer the name', () => {
-  const { model } = loadModel('fitd');
-  const p = project(model, samples('fitd')[1].sheet);
+  const { model } = loadModel('blades');
+  const p = project(model, samples('blades')[1].sheet);
   assert.deepEqual(visibleProjection(model, p, { role: 'master' }), p);
   assert.deepEqual(visibleProjection(model, p, { role: 'player', own: true }), p);
   const other = visibleProjection(model, p, { role: 'player', own: false });
-  assert.ok(other.tracks && other.conditions && other.currencies, 'fitd shows stress, harm and coin at the table');
+  assert.ok(other.tracks && other.conditions && other.currencies, 'blades shows stress, harm and coin at the table');
   assert.equal(other.stash, undefined);
   assert.equal(other.inventory, undefined);
   assert.equal(other.relationships, undefined);

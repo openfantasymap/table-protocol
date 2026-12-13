@@ -1,0 +1,205 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "tabula": "0.1",
+  "id": "mothership",
+  "version": "0.1.0",
+  "name": "d100 science-fiction horror (structure)",
+  "compatibility": "Compatible with the Mothership Sci-Fi Horror Role Playing Game (Tuesday Knight Games). Not affiliated with, licensed or endorsed by Tuesday Knight Games. Ships field slots and generic words only; rules, tables and text are entered by the group from its own book.",
+  "family": "d100",
+  "rulesets": ["mothership1e"],
+  "content": [
+    { "what": "Structure only: field slots read from AOTM's own Mothership JSON, the open-source Foundry system and the Roll20 sheets (field names, not text); generic words (stress, panic, wounds, health, credits, shore leave); the tabula-hauler holding package (original).", "licence": "CC-BY-4.0 / GPL-3.0-or-later (holding rules)" }
+  ],
+  "canonical": {
+    "level": { "kind": "level", "label": "level" },
+    "role": { "label": "class" },
+    "currencies": [ { "id": "credits", "label": "credits", "min": 0 } ],
+    "tracks": [
+      { "id": "stress", "label": "stress", "min": 0, "max": 20 },
+      { "id": "health", "label": "health", "min": 0 },
+      { "id": "wounds", "label": "wounds", "min": 0 }
+    ],
+    "conditions": [],
+    "experience": { "label": "experience" },
+    "visibility": { "tracks": "table", "conditions": "table" }
+  },
+  "formats": [
+    {
+      "id": "aotm:mothership1e",
+      "label": "AOTM's own Mothership character JSON (`game: mothership1e`)",
+      "source": "The charsheet's Mothership characters (openfantasymap/charsheet src/assets/character, 2024): characterClass, credits, stress, minStress, health/maxHealth, wounds/maxWounds, equipment[{id, name, quantity, ...}], weapons[], armor[], conditions[], contractors[], skills[].",
+      "detect": { "all": [ { "path": "game", "equals": "mothership1e" }, { "path": "stress" }, { "path": "credits" } ] },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "path": "characterClass" },
+        "currencies": { "credits": { "path": "credits", "as": "number" } },
+        "inventory": { "concat": [
+          { "each": "equipment[]", "map": { "id": { "path": "id" }, "name": { "path": "name" }, "qty": { "path": "quantity", "as": "number", "default": 1 }, "kind": { "const": "equipment" } } },
+          { "each": "weapons[]", "map": { "id": { "path": "id" }, "name": { "first": [ { "path": "name" }, { "path": "weaponType" } ] }, "kind": { "const": "weapon" } } },
+          { "each": "armor[]", "map": { "id": { "path": "id" }, "name": { "path": "name" }, "kind": { "const": "armor" } } }
+        ] },
+        "tracks": {
+          "stress": { "value": { "path": "stress", "as": "number" }, "max": { "const": 20 } },
+          "health": { "value": { "path": "health", "as": "number" }, "max": { "path": "maxHealth", "as": "number" } },
+          "wounds": { "value": { "path": "wounds", "as": "number" }, "max": { "path": "maxWounds", "as": "number" } }
+        },
+        "conditions": { "each": "conditions[]", "map": { "id": { "first": [ { "path": "id" }, { "path": "name" }, { "path": "" } ] } } },
+        "relationships": { "each": "contractors[]", "map": { "name": { "first": [ { "path": "name" }, { "path": "" } ] }, "stance": { "const": "contact" } } }
+      },
+      "write": {
+        "currencies.credits": { "pointer": "/credits", "as": "number" },
+        "tracks.stress": { "pointer": "/stress", "as": "number" },
+        "tracks.health": { "pointer": "/health", "as": "number" },
+        "tracks.wounds": { "pointer": "/wounds", "as": "number" },
+        "inventory.add": { "array": "/equipment", "template": { "id": "${id16}", "name": "${name}", "description": "", "equipped": false, "quantity": "${qty}", "cost": 0, "baseType": "${id}" }, "match": { "path": "name" }, "qty": "quantity" },
+        "inventory.remove": { "array": "/equipment", "template": {}, "match": { "path": "name" }, "qty": "quantity" },
+        "conditions.add": { "array": "/conditions", "template": "${id}" },
+        "conditions.remove": { "array": "/conditions" }
+      },
+      "writable": ["/credits", "/stress", "/health", "/wounds", "/equipment/-", "/equipment/*", "/equipment/*/quantity", "/conditions/-", "/conditions/*"],
+      "selfService": ["/stress", "/health", "/wounds"],
+      "required": ["name", "stress", "credits", "health"]
+    },
+    {
+      "id": "foundry:mosh",
+      "label": "Foundry VTT actor, the Mothership system (Futil/foundry-mothership, system id mosh)",
+      "source": "Futil/foundry-mothership template.json @e70d25b (v0.6.1): system.class.value, attributes.level.value, xp.value, credits.value (string), other.stress.value, health.value/max, hits.value/max (wounds); item types item (system.quantity), weapon, armor, condition (system.severity).",
+      "detect": { "path": "_stats.systemId", "equals": "mosh" },
+      "project": {
+        "name": { "path": "name" },
+        "role": { "path": "system.class.value" },
+        "level": { "path": "system.attributes.level.value", "as": "int" },
+        "currencies": { "credits": { "path": "system.credits.value", "as": "number" } },
+        "inventory": { "concat": [
+          { "each": "items[?type=item]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "qty": { "path": "system.quantity", "as": "number", "default": 1 }, "kind": { "const": "item" } } },
+          { "each": "items[?type=weapon]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "weapon" } } },
+          { "each": "items[?type=armor]", "map": { "id": { "path": "_id" }, "name": { "path": "name" }, "kind": { "const": "armor" } } }
+        ] },
+        "tracks": {
+          "stress": { "value": { "path": "system.other.stress.value", "as": "number" }, "max": { "const": 20 } },
+          "health": { "value": { "path": "system.health.value", "as": "number" }, "max": { "path": "system.health.max", "as": "number" } },
+          "wounds": { "value": { "path": "system.hits.value", "as": "number" }, "max": { "path": "system.hits.max", "as": "number" } }
+        },
+        "conditions": { "each": "items[?type=condition]", "map": { "id": { "path": "name" }, "value": { "path": "system.severity" } } },
+        "experience": { "value": { "path": "system.xp.value", "as": "number" } }
+      },
+      "write": {
+        "currencies.credits": { "pointer": "/system/credits/value", "as": "string" },
+        "tracks.stress": { "pointer": "/system/other/stress/value", "as": "number" },
+        "tracks.health": { "pointer": "/system/health/value", "as": "number" },
+        "tracks.wounds": { "pointer": "/system/hits/value", "as": "number" },
+        "experience": { "pointer": "/system/xp/value", "as": "number" },
+        "inventory.add": { "array": "/items", "template": { "_id": "${id16}", "name": "${name}", "type": "item", "system": { "quantity": "${qty}" } }, "match": { "path": "name" }, "qty": "system.quantity" },
+        "inventory.remove": { "array": "/items", "template": {}, "match": { "path": "name" }, "qty": "system.quantity" }
+      },
+      "writable": ["/system/credits/value", "/system/other/stress/value", "/system/health/value", "/system/hits/value", "/system/xp/value", "/items/-", "/items/*", "/items/*/system/quantity"],
+      "selfService": ["/system/other/stress/value", "/system/health/value", "/system/hits/value"],
+      "required": ["name", "system.other.stress", "system.health"]
+    },
+    {
+      "id": "roll20:Mothership",
+      "label": "Roll20 character on the community Mothership sheet (attribs export), in AOTM with `game: mothership1e`",
+      "source": "Roll20/roll20-character-sheets @d26b9ed7, Mothership/Mothership.html: character_name, class, level, xp, stress, resolve, currenthealth/currenthealth_max, credits L1524, sanity, fear, body, armor, repeating_equipment (equipname, equipdesc, equipqty).",
+      "detect": { "all": [ { "path": "game", "equals": "mothership1e" }, { "r20has": ["currenthealth", "credits", "stress"] } ] },
+      "project": {
+        "name": { "first": [ { "r20": "character_name" }, { "path": "name" } ] },
+        "role": { "r20": "class" },
+        "level": { "r20": "level", "as": "int" },
+        "currencies": { "credits": { "r20": "credits", "as": "number" } },
+        "inventory": { "r20rep": "equipment", "map": { "id": { "path": "_row" }, "name": { "r20f": "equipname" }, "qty": { "r20f": "equipqty", "as": "number" }, "kind": { "const": "equipment" } } },
+        "tracks": {
+          "stress": { "value": { "r20": "stress", "as": "number" }, "max": { "const": 20 } },
+          "health": { "value": { "r20": "currenthealth", "as": "number" }, "max": { "r20": "currenthealth", "field": "max", "as": "number" } }
+        },
+        "experience": { "value": { "r20": "xp", "as": "number" } }
+      },
+      "write": {
+        "currencies.credits": { "r20": "credits", "as": "string" },
+        "tracks.stress": { "r20": "stress", "as": "string" },
+        "tracks.health": { "r20": "currenthealth", "as": "string" },
+        "experience": { "r20": "xp", "as": "string" },
+        "inventory.add": { "r20rep": "equipment", "template": { "equipname": "${name}", "equipqty": "${qty}" }, "match": { "field": "equipname" }, "qty": "equipqty" },
+        "inventory.remove": { "r20rep": "equipment", "template": { "equipname": "${name}", "equipqty": "${qty}" }, "match": { "field": "equipname" }, "qty": "equipqty" }
+      },
+      "writable": ["r20:credits", "r20:stress", "r20:currenthealth", "r20:xp", "r20:repeating_equipment_*_equipname", "r20:repeating_equipment_*_equipqty"],
+      "selfService": ["r20:stress", "r20:currenthealth"],
+      "required": ["attribs"]
+    }
+  ],
+  "calendar": {
+    "units": [
+      { "id": "day", "label": "day" },
+      { "id": "week", "label": "week", "base": { "unit": "day", "n": 7 } },
+      { "id": "job", "label": "job", "phase": "shore-leave" },
+      { "id": "leave", "label": "shore leave", "phase": "job" }
+    ],
+    "phases": [ { "id": "job", "label": "on the job" }, { "id": "shore-leave", "label": "shore leave" } ],
+    "start": { "t": { "day": 0, "job": 0, "leave": 0 }, "phase": "job" },
+    "byob": "The campaign's own dating is the group's."
+  },
+  "tableTracks": [],
+  "activities": [
+    {
+      "id": "relieve-stress",
+      "label": "relieve stress on shore leave",
+      "phase": "shore-leave",
+      "text": "Spend credits in port to bring stress down; how much and what it risks is the group's book's (the master resolves it).",
+      "cues": ["shore leave", "unwind", "drink", "relax", "blow off steam", "spa", "bar"],
+      "params": { "cost": { "type": "number", "default": 0, "label": "credits spent" } },
+      "byob": true,
+      "resolve": { "kind": "master" }
+    },
+    {
+      "id": "buy",
+      "label": "buy equipment",
+      "phase": "shore-leave",
+      "text": "Pay credits for an item; it goes to the character's equipment.",
+      "cues": ["buy", "purchase", "pick up a", "shop"],
+      "params": { "item": { "type": "string" }, "name": { "type": "string" }, "price": { "type": "number" }, "qty": { "type": "integer", "default": 1 } },
+      "resolve": {
+        "kind": "fixed",
+        "effects": { "*": [
+          { "op": "adjust", "target": "$character", "field": "currencies.credits", "delta": "=-$param.price*$param.qty" },
+          { "op": "item.add", "target": "$character", "item": { "kind": "item", "id": "${param.item}", "name": "${param.name}", "qty": "=$param.qty" } }
+        ] }
+      }
+    },
+    {
+      "id": "medical",
+      "label": "medical care",
+      "phase": "shore-leave",
+      "text": "Pay for treatment; the master restores health or wounds by the group's book.",
+      "cues": ["medbay", "hospital", "doctor", "patch up", "treatment"],
+      "params": { "cost": { "type": "number", "default": 0 } },
+      "resolve": { "kind": "master" }
+    },
+    {
+      "id": "train",
+      "label": "train a skill",
+      "phase": "shore-leave",
+      "text": "Time and credits towards a new skill; the master marks it when done.",
+      "cues": ["train", "course", "learn", "study"],
+      "params": { "skill": { "type": "string" }, "days": { "type": "integer", "default": 7 } },
+      "byob": true,
+      "resolve": { "kind": "master" }
+    },
+    { "id": "custom", "label": "another activity", "phase": "shore-leave", "byob": true, "resolve": { "kind": "master" } }
+  ],
+  "holdings": [
+    { "type": "ship", "label": "the crew's ship", "engine": "tabula-glassbox/1", "package": "hauler.json", "text": "A small original holding: cargo, workshop and galley, stepped once a day. Ship rules and costs from the book are the group's." }
+  ],
+  "masterSends": [
+    { "id": "stress", "label": "stress", "kind": "effect", "target": "character" },
+    { "id": "panic", "label": "a panic check", "kind": "check", "target": "character", "byob": true, "text": "Ask for the check; its table is the group's book's." },
+    { "id": "wound", "label": "a wound", "kind": "effect", "target": "character" },
+    { "id": "condition", "label": "a condition", "kind": "effect", "target": "character" },
+    { "id": "pay", "label": "pay or a bill", "kind": "effect", "target": "any" },
+    { "id": "event", "label": "something happens", "kind": "event", "target": "any", "byob": true }
+  ],
+  "byob": [
+    { "slot": "classes", "what": "Classes, skills, saves and their rules." },
+    { "slot": "panic", "what": "The panic and stress rules and tables." },
+    { "slot": "shore-leave", "what": "Shore-leave stress relief, prices and their risks." },
+    { "slot": "ships", "what": "Ship rules, repairs, fuel and costs." }
+  ]
+}

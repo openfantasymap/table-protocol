@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runDowntime, SCENARIOS } from '../tools/flows.mjs';
 import { SCHEMA } from '../reference/node.js';
-import { replay, tableFingerprint, contextFor } from '../reference/table.js';
+import { replay, tableFingerprint, coreFingerprint } from '../reference/table.js';
+import { hashOf } from '../reference/canonical.js';
 import { project } from '../reference/projection.js';
 import { checkRoll } from '../reference/dice.js';
 
@@ -69,6 +70,22 @@ for (const id of Object.keys(SCENARIOS)) {
     assert.ok(got >= want.qty, `${want.name} on the sheet (${got})`);
     assert.ok(c.rev >= 1);
 
+    // An edit made in Roll20 is in the log, authored by its editor, and replays exactly.
+    const x = steps.external;
+    assert.equal(x.type, 'character.patch');
+    assert.equal(x.body.origin, 'external');
+    assert.equal(x.body.source, 'roll20');
+    assert.equal(x.from.user, 'bo');
+    assert.equal(x.from.role, 'player');
+    assert.equal(x.auth.by, 'aotm');
+    assert.equal(x.body.result.rev, x.body.base.rev + 1);
+    const c2 = aotm.characters.get(r.cids[1]);
+    assert.equal(hashOf(c2.data), again.sheets[r.cids[1]] ? hashOf(again.sheets[r.cids[1]].data) : null);
+    assert.equal(c2.rev, again.sheets[r.cids[1]].rev);
+    assert.equal(master.st.sheets[r.cids[1]].rev, c2.rev, 'the master folded it too');
+    // A fold without holding engines (AOTM's core) agrees on everything else.
+    assert.equal(coreFingerprint(replay(log, { model, packages: {} }, { party: pid, sheets: r.initialSheets })), coreFingerprint(table));
+
     // What players see of each other, through AOTM's context.
     const ctx1 = (await aotm.request('GET', `/parties/${pid}/context`, { user: 'ana' })).body;
     assert.deepEqual(validator.validate(SCHEMA('context'), ctx1), []);
@@ -102,7 +119,7 @@ for (const id of Object.keys(SCENARIOS)) {
 }
 
 test('players cannot do what only the master does', async () => {
-  const r = await runDowntime('fitd');
+  const r = await runDowntime('blades');
   const { p1, aotm, pid, master } = r;
   const fails = async (fn, code) => { await assert.rejects(fn, (e) => e.body?.code === code); };
   await fails(() => p1.send('time.advance', { by: [{ unit: 'day', n: 1 }] }), 'propose');
@@ -123,6 +140,10 @@ test('players cannot do what only the master does', async () => {
   await fails(() => master.send('character.patch', { character: cid, format: 'foundry:blades-in-the-dark', base: { rev }, ops: [{ op: 'replace', path: '/system/coins', value: '4' }] }), 'conflict');
   // A transfer from an empty store is refused.
   await fails(() => master.send('resource.transfer', { from: { holding: 'h-lair' }, to: { character: cid }, items: [{ kind: 'item', id: 'fitd:fine-tools', name: 'Fine tools', qty: 5 }] }), 'invalid');
+  // Only AOTM records edits made outside the log.
+  await fails(() => p1.send('character.patch', { character: cid, format: 'foundry:blades-in-the-dark', base: { rev: rev + 1 }, ops: [{ op: 'replace', path: '/system/coins', value: '4' }], origin: 'external', source: 'foundry', result: { rev: rev + 2, hash: 'a'.repeat(64) } }), 'forbidden');
+  // Someone who cannot edit the character cannot PUT it either.
+  assert.equal((await aotm.request('PUT', `/characters/${cid}`, { user: 'bo', body: { data: aotm.characters.get(cid).data } })).status, 403);
   // An app token writes transcripts only.
   await fails(() => r.ttt.send('time.advance', { by: [{ unit: 'day', n: 1 }] }), 'forbidden');
   // The master moves the party; a hidden place is the master's alone.

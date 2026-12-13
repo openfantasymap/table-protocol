@@ -45,6 +45,17 @@ export function newTable(partyId, model = null) {
 /** A table's fingerprint: SHA-256 of its canonical JSON (sheets and holding states included). */
 export const tableFingerprint = (st) => hashOf(st);
 
+/**
+ * The core of a table: everything but the holding engines' own state (`state`, `last`). A fold
+ * that runs no engine (AOTM's Python core fold) reaches the same core as one that does.
+ */
+export function coreOf(st) {
+  const c = clone(st);
+  for (const h of Object.values(c.holdings)) { h.state = null; delete h.last; }
+  return c;
+}
+export const coreFingerprint = (st) => hashOf(coreOf(st));
+
 /** Gives the table the characters' sheets: { [cid]: { format, rev, data } }. */
 export function withSheets(st, sheets) {
   for (const [cid, s] of Object.entries(sheets)) st.sheets[cid] = { format: s.format, rev: s.rev, data: clone(s.data) };
@@ -147,7 +158,9 @@ function effect(st, e, env, acc) {
       if (!sh) break; // a reader without sheets
       if (b.base.rev !== sh.rev) { err(`patch on rev ${b.base.rev} of ${b.character}, which is at ${sh.rev}`); break; }
       try {
-        sh.data = applyPatch(sh.data, b.ops);
+        const data = applyPatch(sh.data, b.ops);
+        if (b.result && (b.result.rev !== sh.rev + 1 || b.result.hash !== hashOf(data))) { err(`patch of ${b.character} does not give its stated result`); break; }
+        sh.data = data;
         sh.rev += 1;
       } catch (x) { err(`patch of ${b.character} failed: ${x.message}`); }
       break;

@@ -13,6 +13,11 @@
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
     },
+    "modelId": {
+      "description": "A system model id: lower-case words with dashes and dots (dnd-5.2, blades, sta).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+    },
     "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "b64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$", "maxLength": 1048576 },
     "user": {
