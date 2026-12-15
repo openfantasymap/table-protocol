@@ -124,6 +124,15 @@ export class MockAOTM {
       if (c.owner !== user && !seatedWith) return no(403, 'forbidden', 'can_read_character');
       return ok({ ...clone(c.data), _rev: c.rev });
     }
+    if ((m = /^\/parties\/([^/]+)$/.exec(path)) && method === 'GET') {
+      // The party as the caller sees it (what LiliensternTable reads first; AOTM's party view).
+      const p = this.parties.get(m[1]);
+      if (!p) return no(404, 'missing', 'no such party');
+      const caller = this.callerOf(user, token, p.id);
+      const who = caller ? roleOf(p.table, caller) : { role: 'none' };
+      if (who.role === 'none') return no(403, 'forbidden', 'not at this table');
+      return ok({ id: p.id, name: p.name, model: p.model, ruleset: p.ruleset, master: p.master, seats: clone(p.table.seats), rev: p.table.rev, head: p.table.head, sequencer: 'aotm', you: { user: who.user, role: who.role, seats: who.seats || [] } });
+    }
     m = /^\/parties\/([^/]+)\/(context|log|log\/batch|tokens)$/.exec(path);
     if (!m) return no(404, 'missing', `no route ${method} ${path}`);
     const p = this.parties.get(m[1]);

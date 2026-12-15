@@ -13,3 +13,4 @@ export { newTable, fold, replay, withSheets, contextFor, tableFingerprint, coreO
 export { roleOf, mayAppend, mayRead } from './authority.js';
 export { resolveDeclaration, suggestDowntime, activityOf, evaluate } from './activities.js';
 export { TableClient } from './client.js';
+export { LiliensternTable, LiliensternHTTP, LiliensternRoom, createParty, invite, takeSeat, partyOf, roomUrl } from './lilienstern.js';

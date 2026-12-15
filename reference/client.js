@@ -18,8 +18,10 @@ export const ROOM = { entry: 'tabula', provisional: 'tabula-prov', hello: 'tabul
 const INLINE = 1800; // bytes of an entry carried inline in a room event (the room's limit is 2 KB)
 
 export class TableClient {
-  constructor({ aotm, pid, user = null, token = null, who, model, packages = {}, keys = null, app = null, now = () => new Date().toISOString(), idgen = null }) {
+  constructor({ aotm, pid, user = null, token = null, who, model, packages = {}, keys = null, app = null, now = () => new Date().toISOString(), idgen = null, announce = true }) {
     Object.assign(this, { aotm, pid, user, token, who, model, packages, keys, app, now, idgen });
+    /** Whether this client tells the room about its entries (false where the sequencer does, as a Lilienstern server does). */
+    this.announcing = announce;
     /** True while this client cannot reach AOTM (its network, not AOTM's fault). */
     this.offline = false;
     this.st = newTable(pid, model);
@@ -47,8 +49,10 @@ export class TableClient {
 
   /** Folds every entry after the last one this client has (one refresh at a time). */
   refresh() {
-    this._lock = (this._lock || Promise.resolve()).then(() => this._refresh());
-    return this._lock;
+    const run = (this._lock || Promise.resolve()).then(() => this._refresh());
+    // A failed refresh (out of reach, say) does not stop the ones after it.
+    this._lock = run.catch(() => {});
+    return run;
   }
 
   async _refresh() {
@@ -94,11 +98,14 @@ export class TableClient {
     return makeEntry({ party: this.pid, type, body, mode, to, causes, id: id || (this.idgen ? this.idgen(type) : null), from: this.from(), game: this.st.calendar.now, real: this.now() });
   }
 
-  /** Sends an entry: AOTM sequences it, this client folds it and tells the room. */
+  /**
+   * Sends an entry: the sequencer sequences it, this client folds it and tells the room.
+   * `opts.ifHead`: only if the log is still at this client's head (otherwise a 409 error).
+   */
   async send(type, body, opts = {}) {
     const e = this.draft(type, body, opts);
     try {
-      const r = await this.call('POST', `/parties/${this.pid}/log`, { entry: e });
+      const r = await this.call('POST', `/parties/${this.pid}/log`, { entry: e, ...(opts.ifHead ? { ifHead: this.st.head } : {}) });
       await this.refresh();
       this.announce(r.entry);
       return r.entry;
@@ -108,11 +115,15 @@ export class TableClient {
     }
   }
 
-  /** Tells the live room about a sequenced entry (inline when small, else a pointer). */
+  /**
+   * Tells the live room about a sequenced entry: inline when it is small and addressed to the
+   * whole table, otherwise a pointer (readers fetch it, and the sequencer gives each its view).
+   */
   announce(s) {
-    if (!this.rt) return;
+    if (!this.rt || !this.announcing) return;
     const text = JSON.stringify(s);
-    this.rt.send(ROOM.entry, { seq: s.seq, id: s.id, hash: s.hash, ...(text.length <= INLINE ? { entry: s } : {}) });
+    const open = (s.to || []).some((t) => t === '*' || t === 'table');
+    this.rt.send(ROOM.entry, { seq: s.seq, id: s.id, hash: s.hash, ...(open && text.length <= INLINE ? { entry: s } : {}) });
   }
 
   attachRoom(rt) {
@@ -188,7 +199,13 @@ export class TableClient {
     const draft = this.draft('handout.send', {}, { to: ['master', ...seats.map((s) => `seat:${s}`)], id });
     const { sealed, salt } = await sealHandout(this.keys, draft.id, content, recipients.filter((r) => r.keys.length));
     draft.body = { title, sealed };
-    const r = await this.call('POST', `/parties/${this.pid}/log`, { entry: draft });
+    let r;
+    try {
+      r = await this.call('POST', `/parties/${this.pid}/log`, { entry: draft });
+    } catch (x) {
+      if (x.code !== 'net') throw x;
+      return { entry: await this.provisional(draft), salt };
+    }
     await this.refresh();
     this.announce(r.entry);
     return { entry: r.entry, salt };

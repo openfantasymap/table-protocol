@@ -1,7 +1,8 @@
 # AOTM: the party log, the context and the sheets
 
 Design notes for adding Tabula to AOTM (`/srv/aotm/aotm`, Django 5.2, django-ninja-extra, Zitadel
-OIDC). Nothing here is implemented in AOTM yet. Everything goes in `core/` (the only active app),
+OIDC). Nothing here is implemented in AOTM yet; a Lilienstern server is a sequencer already
+(see "Parties kept by a Lilienstern server" below), and AOTM can mirror its logs or take over. Everything goes in `core/` (the only active app),
 next to the existing `Party`, `PartyJoin`, `Character` and `Ruleset`, and every endpoint keeps the
 existing access checks (`is_party_master`, `can_read_character`, `can_edit_character`,
 `parties_visible_to`).
@@ -265,6 +266,30 @@ It MUST pass, in `core/tests.py`:
 
 An alternative, if AOTM ever needs to check holding stores itself, is to run the reference fold
 (`reference/table.js` with the GlassBox port) as a small Node sidecar; the Python core comes first.
+
+## Parties kept by a Lilienstern server
+
+A party may start on a Lilienstern server (SPEC §9.1: `lilienstern-server` with `LIL_TABULA=on`,
+its docs/TABULA.md), which is then its sequencer: same envelope, same checks, same chain, entries
+with `auth.by: "lilienstern"`, and the roster stated by the server's own `party.sync` entries
+(`from.role: "aotm"`, the sequencer's voice). It verifies the same Zitadel tokens AOTM does, so a
+user is the same `preferred_username` on both. AOTM can join in two ways, neither of which
+changes a byte of the log:
+
+1. **Mirror.** AOTM reads the party's log from the server (`GET /tabula/parties/{pid}/log?after=N`
+   with the master's token, or a server-to-server token added for it), checks the chain, and keeps
+   the entries as `TableEntry` rows with their own `seq` and `hash`, read-only. AOTM can then serve
+   the context and the sheets' projections for that party while the server stays the sequencer.
+2. **Take over.** The master moves the party: AOTM imports the log as above, the server stops
+   taking appends for it (a `moved` state that points at AOTM: not built yet), and AOTM appends from
+   the server's head with `auth.by: "aotm"`, beginning with a `party.sync` of its own `Party` and
+   accepted `PartyJoin`s (whose `seat` ids keep the server's, so seats keep their names). Sheets'
+   revisions continue from the last `party.sync` and patches in the log.
+
+The server keeps no sheets: on a party it sequences, the patches it accepted were checked for
+revision and authority, not for the format's paths; AOTM SHOULD run `check_and_apply` over them as
+it imports (a failing one is the server's acceptance of something AOTM would refuse: it is logged
+as is, and flagged).
 
 ## Tests
 

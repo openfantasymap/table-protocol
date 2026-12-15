@@ -58,7 +58,7 @@ Terms:
 | **holding** | Something the party owns that works on its own between sessions: a bastion, a ship, a lair. |
 | **system model** | A file that tells Tabula how one game system works: sheets, calendar, activities, holdings. |
 | **entry** | One message in the party log. |
-| **sequencer** | Whoever gives entries their place in the log: AOTM, or the master's client while offline. |
+| **sequencer** | Whoever gives entries their place in the log: AOTM or a Lilienstern server (§9.1), or the master's client while offline. |
 | **fold** | Applying entries in order to the table state. The context is a fold of the log. |
 
 ## 2. Overview
@@ -109,7 +109,7 @@ At a table every caller has one **role**:
 | `app` | an app acting for the table without a user session, such as TTT on a phone | a context token the master made (§9.3) |
 | `holding` | a service that runs one holding, such as a headless OpenBastion | a holding token the master made |
 | `observer` | someone who may watch: a stream overlay, a spectator | an observer token the master made |
-| `aotm` | AOTM itself, stating the party (`party.sync`) and recording conflicts | — |
+| `aotm` | the sequencer itself (AOTM, or the Lilienstern server that keeps the log), stating the party (`party.sync`) and recording conflicts | — |
 
 A **seat** has an id (`s1`, `s2`... stable for the life of the `PartyJoin`), a user and a
 character. A user MAY hold more than one seat (troupe play); the master holds no seat.
@@ -412,7 +412,7 @@ The **sequencer** adds:
 |---|---|
 | `seq` | The entry's place: 1, 2, 3... with no gaps. |
 | `prev` | The `hash` of the entry before it (`null` for the first). |
-| `auth` | Who the sequencer authenticated: `by` (`aotm`), `user`, `role`, `seat`, `at`, and `provisional: true` for entries uploaded after offline play. |
+| `auth` | Who the sequencer authenticated: `by` (`aotm` or `lilienstern`: which sequencer), `user`, `role`, `seat`, `at`, and `provisional: true` for entries uploaded after offline play. |
 | `hash` | SHA-256 (hex) of the canonical JSON of the whole entry without `hash`. |
 
 ### 5.2 Hashes
@@ -679,9 +679,13 @@ only its own holding.
 
 ## 9. Transports
 
-### 9.1 AOTM: the log, between sessions and during them
+### 9.1 The sequencer: AOTM or a Lilienstern server
 
-AOTM is the **sequencer** and the store: it keeps the party log (append-only, hash-chained) next
+A party's log has one **sequencer**, which gives entries their place (§5.3) and keeps the log.
+It may be **AOTM** or a **Lilienstern server**; every client speaks to either the same way (the
+same envelope, the same checks, the same chain), and `auth.by` says which one sequenced an entry.
+
+**AOTM** is the sequencer and the store: it keeps the party log (append-only, hash-chained) next
 to `Party` and `Character`, applies `character.patch` to `Character.data`, and serves the context.
 Its endpoints are designed in [integrations/aotm.md](integrations/aotm.md):
 
@@ -698,18 +702,55 @@ Its endpoints are designed in [integrations/aotm.md](integrations/aotm.md):
 Clients authenticate with AOTM's OIDC bearer tokens, as for every other AOTM endpoint; apps with
 the tokens above.
 
+**A Lilienstern server** (`lilienstern-server` with `LIL_TABULA=on`; its docs/TABULA.md) is a
+sequencer and a home for parties that AOTM does not keep yet, and the live channel too:
+
+| | |
+|---|---|
+| `POST /tabula/parties` | `{name, model, ruleset, world?, id?}`: a new party; the caller is its master (first come) |
+| `GET /tabula/parties/{pid}` | the roster, `rev`, `head`, the caller's role and seats |
+| `GET /tabula/parties/{pid}/log?after=N&limit=L` | as AOTM's (stubs by §8) |
+| `GET /tabula/parties/{pid}/entries/{seq}` | one entry: what a room event's pointer names |
+| `POST /tabula/parties/{pid}/log`, `.../log/batch` | as AOTM's (§5.3, §9.4) |
+| `POST /tabula/parties/{pid}/invites` | (master) `{seat?, ttl?}` → a one-time invitation `<pid>~<secret>` |
+| `POST /tabula/parties/{pid}/seats` | `{invite, character {id, format, rev, name}}`: take the seat |
+| `PUT`, `DELETE /tabula/parties/{pid}/seats/{seat}` | the seat's character; leave it (or the master frees it) |
+| `GET /tabula/parties/{pid}/room` | the party's realtime room (§9.2), which the server holds |
+
+* **Identity**: the same OIDC bearer tokens as AOTM's (Zitadel), verified against the issuer's
+  JWKS (`iss`, `aud`, `exp`); the user is the token's `preferred_username`.
+* **The roster** is the master's: the party's creator is its master; seats are given by
+  invitations the master makes and players redeem with their character. The server states every
+  change of the roster in the log as a `party.sync` in its own voice (`from.role: aotm`,
+  `auth.by: lilienstern`), so clients take the seats from the log as everywhere else. A party can
+  later move to AOTM (its `Party` and accepted `PartyJoin`s state the same roster) or be read
+  from AOTM's `/parties/{id}` by a server given the user's token.
+* **Checks**: the envelope against the schemas, the chain, and the authority of §7.1 (master
+  and players, proposals and accepts, withdrawals, players' own seats and characters,
+  self-service paths from the models' `selfService`), plus what needs no system model: an accept
+  names an open proposal, a resolution an accepted declaration, an order or report an attached
+  holding, a patch the sheet's current revision, a reveal its handout's commitment. It runs no
+  model and no holding engine, and holds no sheets: a player's patch on a Roll20 sheet (whose
+  attributes only a holder of the sheet can name) is proposed, and readers that hold sheets check
+  the paths and bounds when they fold.
+* **No plaintext secrets**: a `handout.send` addressed to some readers only (not `*` or `table`)
+  MUST be sealed there.
+
 ### 9.2 Live: Lilienstern realtime rooms
 
 During a session the table also shares a **Lilienstern realtime room**
 (`wss://lilienstern.fantasymaps.org/rt`, game `tabula`): presence, an ordered event stream, and
 first-come claims, relayed by a server that runs no game and keeps a room in memory for a day at
-most. The room is a fast path and a presence channel; **the log stays in AOTM.**
+most. The room is a fast path and a presence channel; **the log stays with the sequencer.** When
+the sequencer is the Lilienstern server itself, it holds the party's room (no peer is its host),
+announces every entry it appends in it as a `tabula` event from the server (`from` 0), and opens
+a new room when the last one has ended; clients do not send `tabula` events there.
 
 | Room feature | Tabula's use |
 |---|---|
 | open / join | the master opens the room at `session.start` and puts its URL and code in the entry; others join with the code |
-| `meta` (host) | `{party, master: <peer id>, rev}` |
-| event `tabula` | `{seq, id, hash, entry?}`: a sequenced entry, inline when its JSON is at most 1,800 bytes, otherwise without `entry` (readers fetch it from AOTM) |
+| `meta` (host) | `{party, master: <peer id>, rev}`; in a room the server holds, `{party, sequencer: "lilienstern", rev}` |
+| event `tabula` | `{seq, id, hash, entry?}`: a sequenced entry, inline when it is addressed to `*` or `table` and its JSON is at most 1,800 bytes, otherwise without `entry` (a pointer: readers fetch it from the sequencer, which gives each reader its view, §8) |
 | event `tabula-prov` | `{entry}`: a signed provisional entry (§9.4) |
 | claim `seat:<id>` | the device that speaks for a seat at the table (one per seat; TTT maps it to a speaker) |
 | claim `scribe` | the one device that uploads provisional entries (the master's) |
@@ -717,11 +758,16 @@ most. The room is a fast path and a presence channel; **the log stays in AOTM.**
 
 Rules:
 
-* A client that appends an entry SHOULD announce it in the room as a `tabula` event.
+* A client that appends an entry SHOULD announce it in the room as a `tabula` event, unless the
+  sequencer announces it (a Lilienstern server does).
+* An entry is inlined only when it is addressed to `*` or `table`: anyone in the room may read
+  it. Others go as pointers.
 * A reader receiving a `tabula` event whose `seq` is the next one, whose `prev` is its head and
-  whose hash checks MAY fold it at once; otherwise it MUST fetch from AOTM (`after=` its rev).
+  whose hash checks MAY fold it at once; otherwise it MUST fetch from the sequencer (`after=` its
+  rev).
 * A reader MUST NOT fold anything it did not verify against the chain, and MUST NOT trust a room
-  event's `from` for authority: authority comes from AOTM's `auth` (or a signature, offline).
+  event's `from` for authority: authority comes from the sequencer's `auth` (or a signature,
+  offline).
 * Room events are at most 2 KB: sealed handouts, sheet patches with whole items and snapshots go
   as pointers.
 
@@ -823,8 +869,9 @@ sequenceDiagram
 ```
 
 **Catch-up** is always the same: `GET /log?after=<rev>`, verify the chain from the local head,
-fold. A late joiner of a room gets the room's events but MUST still verify them against AOTM's
-chain.
+fold. A late joiner of a room gets the room's events but MUST still verify them against the
+sequencer's chain. A Lilienstern sequencer takes the upload at `POST
+/tabula/parties/{pid}/log/batch` and does exactly what is said here of AOTM.
 
 ## 10. Secrets
 
@@ -850,8 +897,8 @@ Rules:
 * The additional data binds the ciphertext to its entry and each wrap to its recipient: moving a
   sealed body into another entry, or a wrap to another recipient, makes it undecryptable.
 
-The relay and AOTM only ever handle ciphertext; the reference tests check that neither saw the
-plaintext of any handout.
+The relay and the sequencer only ever handle ciphertext; the reference tests check that neither
+saw the plaintext of any handout.
 
 ### 10.2 Reveals
 
@@ -1967,8 +2014,9 @@ to Abel's Roll20 sheet.
 
 ## 19. Security considerations
 
-* **Authentication** is AOTM's (OIDC, verified signatures, issuer, audience, expiry). Tokens for
-  apps, holdings and observers are scoped to one party, short-lived, and SHOULD be revocable.
+* **Authentication** is AOTM's (OIDC, verified signatures, issuer, audience, expiry); a
+  Lilienstern sequencer verifies the same tokens against the issuer's keys. Tokens for apps,
+  holdings and observers are scoped to one party, short-lived, and SHOULD be revocable.
 * **The relay is untrusted.** It sees who is in a room and the (inline) entries, which carry no
   secret content; authority never comes from it.
 * **Metadata.** A stub reveals that an entry exists, its position and its hash, not its content or

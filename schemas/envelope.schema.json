@@ -122,8 +122,10 @@
         "by": {
           "enum": [
             "aotm",
+            "lilienstern",
             "master-offline"
-          ]
+          ],
+          "description": "The sequencer that gave the entry its place: AOTM, or a Lilienstern server (SPEC.md, Transports)."
         },
         "user": {
           "$ref": "common.schema.json#/$defs/user"
