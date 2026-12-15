@@ -1,9 +1,10 @@
 # OpenBastion as a holding
 
 Design notes for OpenBastion (`/srv/games/openbastion`, openfantasymap/openbastion) as the first
-real holding engine, `openbastion/1`. Nothing here changes OpenBastion yet; another piece of work
-is adding a book-shaped bastion rules model and editor to it (`js/book.js`), and these notes are
-meant to fit it.
+real holding engine, `openbastion/1`, and the first Tabula client. **Built** (December 2026), on a
+Lilienstern server as the sequencer: OpenBastion's `js/tabula.js`, with this repository's
+reference library vendored; see "As built" at the end for what it does and where it differs from
+the notes below.
 
 ## Why it fits
 
@@ -95,3 +96,43 @@ CC-BY-4.0, with its attribution) can be named in a `holding.attach` as shipped p
 book-shaped package (the 2024 bastion rules, entered with the editor) is a group package: Tabula
 references it by id and hash, AOTM may keep it as a `TablePackage` private to the party, and it is
 never published.
+
+## As built
+
+OpenBastion joins a table from Menu › Party › Connect to a Tabula table (a Lilienstern server,
+SPEC §9.1; OIDC sign-in, or a pasted token until OpenBastion has a client id at the provider):
+
+* **Attach.** The master brings a **new** bastion to the table: `holding.attach` with
+  `init: {seed, params: {id, preset, toggles, params, turnDays, characters, location, site,
+  style, rules}, stores}`, where `characters` are the table's seats (`id` the seat's character id,
+  `name`, `player` the user) and `rules` the rules record (its hash: a player whose rules differ
+  is told). A bastion that already has a history is not attached (its history names characters
+  the table does not have); the master starts a fresh one with the same preset and switches.
+* **Replay.** Every OpenBastion at the table builds the bastion from the attach and folds the log:
+  committed or accepted `holding.order`s are commands (a player's `by` is their seat's
+  character, whatever the order says); `time.advance` runs `{op: 'advance', days}` for the days
+  that passed (the model's calendar: a week is seven); a `resource.transfer` out of the bastion is
+  `take` for items (`srd:<id>` is OpenBastion's `srd.<id>`) or an `adjust` of Coin for gp, into
+  it a `deposit`. Orders that fail are skipped by everyone alike.
+* **The master's OpenBastion** sends its own commands as orders (after a trial on a copy), the
+  time buttons as the table's `time.advance`, "Take…" as a transfer to a chosen character, and
+  "Pay gold" as a transfer in. After each advance it reports (`through` the advance, `tick` the
+  bastion's day, OpenBastion's 16-digit fingerprint, the stores, their change, the turns' lines).
+  It adds new seats' characters (a `character` order), accepts players' orders after a trial
+  (unless the bastion's `approve` switch is on: then the master decides in the Party tab), and
+  accepts the `character.patch` proposals that follow its own transfers (switchable).
+* **A player's OpenBastion** proposes orders for its character's facilities; time and goods are
+  the master's (a player's "Take…" asks the master instead). If it holds the character's sheet
+  (loaded when taking the seat, or later: the seat's format is updated), it lowers each transfer
+  to its character into a `character.patch` (`causes` the transfer) and proposes it, so the goods
+  reach the sheet; the projection is shown in the Party tab.
+* **Handouts**: the master can seal a note for one seat; each device has its own keys (published
+  on joining) and shows the notes it can open.
+
+Its tests run a whole downtime (the master's week, a player's brew order, the bastion's potions
+and report, a potion to the player's sheet projection, a sealed note) over this repository's
+mocks and against a real lilienstern-server. Not built yet: the bridge to OpenBastion's own
+realtime room (step 1 under "Live play": the table's room carries the log instead), holding
+tokens for a headless OpenBastion, group packages at the table, and `answer` and event orders
+from the Party tab (they go through as orders like any command).
+
