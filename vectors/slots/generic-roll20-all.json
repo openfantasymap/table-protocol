@@ -1,0 +1,152 @@
+{
+  "name": "generic-roll20-all",
+  "table": "generic",
+  "sheet": {
+    "name": "Fen",
+    "game": "testsys",
+    "attribs": [
+      {
+        "name": "hp",
+        "current": "7",
+        "max": "10"
+      },
+      {
+        "name": "gold",
+        "current": "5",
+        "max": ""
+      },
+      {
+        "name": "armor",
+        "current": "1",
+        "max": ""
+      },
+      {
+        "name": "repeating_gear_-Mabc_itemname",
+        "current": "Rope",
+        "max": ""
+      },
+      {
+        "name": "repeating_gear_-Mabc_itemcount",
+        "current": "1",
+        "max": ""
+      }
+    ]
+  },
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "tracks.hp",
+      "delta": -3
+    },
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.gold",
+      "delta": 2
+    },
+    {
+      "op": "condition.add",
+      "target": {
+        "character": "c1"
+      },
+      "condition": "prone"
+    },
+    {
+      "op": "set",
+      "target": {
+        "character": "c1"
+      },
+      "field": "values.armor",
+      "value": 3
+    },
+    {
+      "op": "item.add",
+      "target": {
+        "character": "c1"
+      },
+      "item": {
+        "kind": "item",
+        "id": "rope",
+        "name": "Rope",
+        "qty": 2
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "roll20:testsys",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/attribs/0/name",
+        "value": "hp"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/0/current",
+        "value": "4"
+      },
+      {
+        "op": "test",
+        "path": "/attribs/1/name",
+        "value": "gold"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/1/current",
+        "value": "7"
+      },
+      {
+        "op": "add",
+        "path": "/attribs/-",
+        "value": {
+          "name": "prone",
+          "current": "on",
+          "max": ""
+        }
+      },
+      {
+        "op": "test",
+        "path": "/attribs/2/name",
+        "value": "armor"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/2/current",
+        "value": "3"
+      },
+      {
+        "op": "test",
+        "path": "/attribs/4/name",
+        "value": "repeating_gear_-Mabc_itemcount"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/4/current",
+        "value": "3"
+      }
+    ],
+    "slots": {
+      "tracks.hp": {
+        "value": 4,
+        "max": 10
+      },
+      "currencies.gold": 7,
+      "conditions.prone": true,
+      "values.armor": 3,
+      "inventory": [
+        {
+          "id": "Rope",
+          "name": "Rope",
+          "qty": 3,
+          "kind": null
+        }
+      ]
+    }
+  }
+}

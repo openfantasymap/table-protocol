@@ -1,0 +1,20 @@
+{
+  "name": "blades-roll20-coin-short",
+  "table": "blades",
+  "sample": "models/blades/samples/roll20-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.coin",
+      "delta": -50
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "bounds",
+    "message": "currencies.coin = -47 is outside 0..Infinity"
+  }
+}

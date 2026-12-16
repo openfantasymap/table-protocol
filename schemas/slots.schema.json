@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/slots.schema.json",
+  "title": "Tabula: a slot table",
+  "description": "The named things of a system's character sheets that a table talks about, and where each lives in each sheet format (SPEC §13.3). For a system with a Tabula model its slots are the model's canonical fields (plus rollables); for one without, it derives a model (reference/slots.js: modelFromSlots).",
+  "type": "object",
+  "required": ["ruleset", "slots"],
+  "properties": {
+    "ruleset": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "description": "AOTM's Ruleset.slug." },
+    "label": { "type": "string", "maxLength": 200 },
+    "tabula": {
+      "type": "object",
+      "properties": {
+        "model": { "$ref": "common.schema.json#/$defs/modelId", "description": "The Tabula model of this system, when there is one." },
+        "foundry": { "type": "string", "maxLength": 80, "description": "The Foundry VTT system id (`_stats.systemId`) of this system's actors." },
+        "roll20": { "type": "string", "maxLength": 120, "description": "The Roll20 sheet's name (the format id is roll20:<name>)." }
+      },
+      "additionalProperties": false
+    },
+    "slots": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/slot" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "path": {
+      "description": "Dotted keys (system.stress.value) in a Foundry actor or AOTM JSON, with array steps matching elements by type (items.class.system.levels) or by name (@Rope); @name (@name.max) for a Roll20 attribute.",
+      "type": "string", "minLength": 1, "maxLength": 300
+    },
+    "listPath": {
+      "description": "Where a list (inventory) lives: an array of a JSON sheet (`array`, its elements' `type`, `name` and `qty` fields), or a Roll20 repeating section (`section`, its `name` and `qty` fields).",
+      "type": "object",
+      "properties": {
+        "array": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 120 },
+        "qty": { "type": "string", "maxLength": 120 },
+        "section": { "type": "string", "maxLength": 80 },
+        "template": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "at": {
+      "type": "object",
+      "properties": {
+        "foundry": { "oneOf": [{ "$ref": "#/$defs/path" }, { "$ref": "#/$defs/listPath" }] },
+        "roll20": { "oneOf": [{ "$ref": "#/$defs/path" }, { "$ref": "#/$defs/listPath" }] },
+        "aotm": { "oneOf": [{ "$ref": "#/$defs/path" }, { "$ref": "#/$defs/listPath" }] }
+      },
+      "additionalProperties": false
+    },
+    "slot": {
+      "type": "object",
+      "required": ["id", "label", "kind", "at"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slotId" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "kind": { "enum": ["counter", "track", "value", "flag", "list", "rollable"] },
+        "group": { "type": "string", "maxLength": 80, "description": "Where a picker shows it (Insight, Saves, Harm...)." },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "maxAt": { "$ref": "#/$defs/at", "description": "Where a track's maximum is, when the sheet has it (hit points)." },
+        "overflow": { "type": "object", "required": ["into"], "properties": { "into": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" }, "rollover": { "type": "boolean" } }, "additionalProperties": false },
+        "control": { "enum": ["master", "player"], "description": "master: a player's change of it is a proposal; player: the player's own to change." },
+        "type": { "enum": ["number", "text"], "description": "A value's type (default number)." },
+        "as": { "enum": ["number", "int", "string", "bool"], "description": "How it is written in the sheet, when not as the sheet's origin writes numbers." },
+        "dice": { "type": "string", "maxLength": 40, "description": "A rollable's dice: notation (1d20, 2d20), or `pool:d6` for as many dice as its value." },
+        "at": { "$ref": "#/$defs/at" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

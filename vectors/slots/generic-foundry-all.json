@@ -1,0 +1,150 @@
+{
+  "name": "generic-foundry-all",
+  "table": "generic",
+  "sheet": {
+    "name": "Fen",
+    "game": "testsys",
+    "_stats": {
+      "systemId": "testsys"
+    },
+    "system": {
+      "hp": {
+        "value": 7,
+        "max": 10
+      },
+      "gold": 5,
+      "conditions": {
+        "prone": false
+      },
+      "armor": 1
+    },
+    "items": [
+      {
+        "_id": "a1",
+        "name": "Rope",
+        "type": "gear",
+        "system": {
+          "quantity": 1
+        }
+      }
+    ]
+  },
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "tracks.hp",
+      "delta": -3
+    },
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.gold",
+      "delta": 2
+    },
+    {
+      "op": "condition.add",
+      "target": {
+        "character": "c1"
+      },
+      "condition": "prone"
+    },
+    {
+      "op": "set",
+      "target": {
+        "character": "c1"
+      },
+      "field": "values.armor",
+      "value": 3
+    },
+    {
+      "op": "item.add",
+      "target": {
+        "character": "c1"
+      },
+      "item": {
+        "kind": "item",
+        "id": "rope",
+        "name": "Rope",
+        "qty": 2
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "foundry:testsys",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/system/hp/value",
+        "value": 7
+      },
+      {
+        "op": "replace",
+        "path": "/system/hp/value",
+        "value": 4
+      },
+      {
+        "op": "test",
+        "path": "/system/gold",
+        "value": 5
+      },
+      {
+        "op": "replace",
+        "path": "/system/gold",
+        "value": 7
+      },
+      {
+        "op": "test",
+        "path": "/system/conditions/prone",
+        "value": false
+      },
+      {
+        "op": "replace",
+        "path": "/system/conditions/prone",
+        "value": true
+      },
+      {
+        "op": "test",
+        "path": "/system/armor",
+        "value": 1
+      },
+      {
+        "op": "replace",
+        "path": "/system/armor",
+        "value": 3
+      },
+      {
+        "op": "test",
+        "path": "/items/0/name",
+        "value": "Rope"
+      },
+      {
+        "op": "replace",
+        "path": "/items/0/system/quantity",
+        "value": 3
+      }
+    ],
+    "slots": {
+      "tracks.hp": {
+        "value": 4,
+        "max": 10
+      },
+      "currencies.gold": 7,
+      "conditions.prone": true,
+      "values.armor": 3,
+      "inventory": [
+        {
+          "id": "a1",
+          "name": "Rope",
+          "qty": 3,
+          "kind": "gear"
+        }
+      ]
+    }
+  }
+}

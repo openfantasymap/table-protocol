@@ -1,0 +1,91 @@
+{
+  "name": "blades-foundry-coin-and-item",
+  "table": "blades",
+  "sample": "models/blades/samples/foundry-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.coin",
+      "delta": -1
+    },
+    {
+      "op": "item.add",
+      "target": {
+        "character": "c1"
+      },
+      "item": {
+        "kind": "item",
+        "id": "potion",
+        "name": "Potion",
+        "qty": 1
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "foundry:blades-in-the-dark",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/system/coins",
+        "value": "2"
+      },
+      {
+        "op": "replace",
+        "path": "/system/coins",
+        "value": "1"
+      },
+      {
+        "op": "add",
+        "path": "/items/-",
+        "value": {
+          "_id": "2HEwsjan0CA1F3Ni",
+          "name": "Potion",
+          "type": "item",
+          "system": {
+            "description": "",
+            "load": "0",
+            "uses": 1,
+            "equipped": false,
+            "num_available": 1
+          }
+        }
+      }
+    ],
+    "slots": {
+      "tracks.stress": {
+        "value": 5,
+        "max": 9
+      },
+      "tracks.trauma": {
+        "value": 1,
+        "max": 4
+      },
+      "currencies.coin": 1,
+      "experience.prowess": 4,
+      "inventory": [
+        {
+          "id": "It2bbbbbbbbbbbbb",
+          "name": "Fine lockpicks",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "It3ccccccccccccc",
+          "name": "A blade or two",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "2HEwsjan0CA1F3Ni",
+          "name": "Potion",
+          "qty": 1,
+          "kind": "item"
+        }
+      ]
+    }
+  }
+}

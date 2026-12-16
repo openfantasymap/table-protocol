@@ -1,0 +1,67 @@
+{
+  "name": "blades-foundry-stress-overflow",
+  "table": "blades",
+  "sample": "models/blades/samples/foundry-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "tracks.stress",
+      "delta": 7
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "foundry:blades-in-the-dark",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/system/stress/value",
+        "value": "5"
+      },
+      {
+        "op": "replace",
+        "path": "/system/stress/value",
+        "value": "0"
+      },
+      {
+        "op": "test",
+        "path": "/system/trauma/value",
+        "value": "1"
+      },
+      {
+        "op": "replace",
+        "path": "/system/trauma/value",
+        "value": "2"
+      }
+    ],
+    "slots": {
+      "tracks.stress": {
+        "value": 0,
+        "max": 9
+      },
+      "tracks.trauma": {
+        "value": 2,
+        "max": 4
+      },
+      "currencies.coin": 2,
+      "experience.prowess": 4,
+      "inventory": [
+        {
+          "id": "It2bbbbbbbbbbbbb",
+          "name": "Fine lockpicks",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "It3ccccccccccccc",
+          "name": "A blade or two",
+          "qty": 1,
+          "kind": "item"
+        }
+      ]
+    }
+  }
+}

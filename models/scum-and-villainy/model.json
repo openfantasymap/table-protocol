@@ -47,7 +47,10 @@
         "id": "stress",
         "label": "stress",
         "min": 0,
-        "max": 9
+        "max": 9,
+        "overflow": {
+          "into": "trauma"
+        }
       },
       {
         "id": "trauma",

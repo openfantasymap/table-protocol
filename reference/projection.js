@@ -259,6 +259,7 @@ export function project(model, raw, formatId = null) {
     if (p.experience.max) out.experience.max = num(ev(p.experience.max));
     if (p.experience.tracks) out.experience.tracks = Object.fromEntries(Object.entries(p.experience.tracks).map(([k, r]) => [k, num(ev(r))]));
   }
+  if (p.values) out.values = Object.fromEntries(Object.entries(p.values).map(([k, r]) => [k, num(ev(r))]));
   if (p.relationships) {
     out.relationships = (ev(p.relationships) || []).filter((x) => x && x.name).map((x) => ({
       name: String(x.name),

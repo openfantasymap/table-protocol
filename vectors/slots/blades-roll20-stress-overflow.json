@@ -1,0 +1,67 @@
+{
+  "name": "blades-roll20-stress-overflow",
+  "table": "blades",
+  "sample": "models/blades/samples/roll20-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "tracks.stress",
+      "delta": 7
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "roll20:Blades in the Dark",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/attribs/4/name",
+        "value": "stress"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/4/current",
+        "value": "0"
+      },
+      {
+        "op": "test",
+        "path": "/attribs/5/name",
+        "value": "trauma"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/5/current",
+        "value": "1"
+      }
+    ],
+    "slots": {
+      "tracks.stress": {
+        "value": 0,
+        "max": 9
+      },
+      "tracks.trauma": {
+        "value": 1,
+        "max": 4
+      },
+      "currencies.coin": 3,
+      "experience.prowess": 2,
+      "inventory": [
+        {
+          "id": "-Nq1aB2cD3eF4gH5iJ6",
+          "name": "Heavy weapon",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "-Nq7kL8mN9oP0qR1sT2",
+          "name": "Burglary gear",
+          "qty": 1,
+          "kind": "item"
+        }
+      ]
+    }
+  }
+}

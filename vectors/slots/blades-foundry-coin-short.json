@@ -1,0 +1,20 @@
+{
+  "name": "blades-foundry-coin-short",
+  "table": "blades",
+  "sample": "models/blades/samples/foundry-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.coin",
+      "delta": -50
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "bounds",
+    "message": "currencies.coin = -48 is outside 0..Infinity"
+  }
+}

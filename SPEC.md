@@ -471,6 +471,10 @@ The catalogue is small and system-agnostic; what is particular to a game lives i
 | `session.end` | `number`, `summary`, `xp[]` | master | session over |
 | `transcript.segment` | `session`, `segment`, `speaker` {label, index, seat, character, role}, `text`, `t0`, `t1`, `lang`, `confidence` | app (TTT or its backend) | transcript count |
 | `transcript.suggest` | `session`, `segments[]`, `for` (master or a seat), `draft` {type, mode, body}, `confidence`, `why` | app | an open suggestion |
+| `roll.request` | `check` {slot, label}, `seats[]` (absent: everyone), `dc`, `difficulty`, `dice`, `text` | master | an open roll |
+| `roll.result` | `request`, `seat`, `character`, `check`, `roll`, `total`, `dc`, `outcome`, `text` | player for their own seat; master | the roll's result for that seat |
+| `chat.message` | `text`, `re` (the entry it answers) | master, players | nothing (it is kept in the log) |
+| `receipt` | `refs[]`, `state` (seen, applied, refused, disputed), `character`, `why`, `sheet` {seq, hash} | player for their own seat; master | each entry's state for that seat |
 
 Notes on each, beyond their schemas:
 
@@ -505,6 +509,31 @@ a holding `target`, the holding): `{"event": "travel", "location": {"world": "to
 "Waterdeep"}}`.
 
 **`handout.send`** is §10. **`holding.*`** is §14. **`transcript.*`** is §9.3.
+
+**`event.raise` from a player** is a proposal of a change to their own character, in canonical
+effects: a slot the master controls that they changed on their sheet ("stress -1: I indulged my
+vice"), an item they want. Every effect MUST target the player's own character; the proposal
+carries no table tracks, clocks, location or roll. Accepted, it takes effect at the accept like
+any proposal, and its effects are written to the sheet (§12.4, §12.6).
+
+**`roll.request`** asks for a roll of a **slot** (§13.3): a skill, a save, an attribute, from the
+seats in `seats` or, without it, from every seat; `dc` (a number to reach) or `difficulty` (how
+many successes, the 2d20 games' way) and `dice` when the slot does not say them. Each seat answers
+with a **`roll.result`** naming the request in `request` and in `causes`; a result without a
+request is a roll a player made of their own accord, shown to the table. The dice of a result are
+`declared` (the player's app rolled them) unless the request asked for seeded dice.
+
+**`chat.message`** is table talk, kept: to `table`, to `master` or to seats. `re` names the entry
+it answers, which is how a player says "that's wrong" about a change the master made (and a
+`receipt` with `disputed` marks the entry itself).
+
+**`receipt`** tells the sender of entries what a seat did with them, so that every message has a
+visible state: **sent** (in the log), **seen** (`seen`: the seat's app showed it), **applied**
+(`applied`: the change is on the sheet, and `sheet` is the sheet's stamp, §12.6), **refused**
+(`refused`: the sheet or the rules cannot take it, `why` says what: not enough coin, a format that
+cannot write the slot) or **disputed** (`disputed`: the player says it is wrong). A proposal's
+state is its `accept` or `reject`. Receipts are addressed to `master` and the seat; a reader folds
+the latest state per entry and seat.
 
 Two example entries: the master lets a score end, and AOTM records the master accepting a player's
 proposal (both from §17.2).
@@ -638,6 +667,11 @@ be pure and seeded (no clock, no unseeded randomness).
 | `holding.report` | commit | — | — | commit, own holding |
 | `session.start`, `session.end` | commit | — | — | — |
 | `transcript.segment`, `transcript.suggest` | commit | commit from an app (`from.app`) | commit, with `transcript:write` | — |
+| `event.raise` from a player | — | propose, effects on their own character only (§6) | — | — |
+| `roll.request` | commit | — | — | — |
+| `roll.result` | commit | commit, own seat | — | — |
+| `chat.message` | commit | commit | — | — |
+| `receipt` | commit | commit, own seat | — | — |
 
 Every check also requires that `from.role` is the caller's role, `from.user` the caller's user,
 and `from.seat` one of the caller's seats. `party.sync` is written by AOTM alone.
@@ -1024,6 +1058,13 @@ stacking on an element of the same name where the format has a quantity. Tracks 
 bounds; money does not (it is refused instead). Ids of new elements are derived from the causing
 entry, so the same lowering gives the same patch everywhere.
 
+A canonical track with `overflow` (`{"into": "trauma"}`) that an `adjust` takes to its max adds 1
+to the other track and clears (keeping the excess with `rollover`), as table tracks do: Blades'
+stress past 9 is a trauma and stress back to 0, written as both values. A condition the format
+keeps as its own flag (a checkbox, a Roll20 attribute) has its own write, `conditions.<id>`;
+`values.<id>` writes a plain value (`set` only). `vectors/slots/` has the same effects lowered on
+Foundry, Roll20 and AOTM sheets.
+
 ### 12.5 Edits made outside the log
 
 Players and masters keep editing characters where they always have: in the sheet app, in Foundry
@@ -1053,6 +1094,34 @@ A client MUST NOT send a `character.patch` with `origin: external`; the sequence
 does not come from its own write path. A patch the table makes and an edit made outside meet at the
 revision: whichever is second finds `base.rev` stale (409, or an offline conflict) and is made again
 against the new sheet.
+
+### 12.6 Sheets held by their players
+
+A sequencer that keeps no sheets (a Lilienstern server, §9.1) cannot record edits made outside the
+log, and cannot write effects to sheets. There the **holder of a sheet** — the player's sheet app,
+which reads and saves the character in AOTM — does it, and the log keeps the meaning:
+
+1. **Effects are applied by the holder.** When the holder folds a committed (or accepted) entry
+   with effects on its character (`event.raise`, `downtime.resolve`, `resource.transfer` to or
+   from it), it lowers them on the sheet it holds (§12.4, with the model or the slot table of
+   §13.3), saves the sheet, and appends a `receipt` `applied` with the sheet's new stamp; if the
+   sheet cannot take them (not enough coin, a slot the format cannot write) it appends a `receipt`
+   `refused` with the reason instead, and changes nothing.
+2. **The stamp.** The saved sheet carries `_tabula: {"<party>": {"seq": N, "hash": H}}`: the
+   last entry of that party's log it reflects. A holder applies only entries after its stamp, so
+   a reload, a second device or a player who was offline catches up from the log
+   (`GET .../log?after=`) without applying anything twice; anyone who reads the stored sheet knows
+   which entries are on it.
+3. **A player's own edits.** A change the player makes on a slot the master controls (§13.3
+   `control`) is not saved: it becomes a proposal (`event.raise`, §6), applied when accepted.
+   Slots that are the player's (`control: player`, the model's `selfService`) and fields no slot
+   names (notes, a portrait) are saved as edits outside the log; the master's app reads them from
+   the stored sheet.
+4. **No `character.patch` is needed** in such a log; a holder MAY still append the patches it
+   applied (self-service paths commit, the rest propose) for a reader that replays raw sheets.
+
+AOTM, when it is the sequencer, keeps doing §12.3–§12.5 itself; a party can move there (§9.1)
+with its stamps as its sheets' starting point.
 
 ## 13. System models
 
@@ -1094,6 +1163,31 @@ Mothership panic table — as its own **group package**: a model extension or a 
 the party (or in an app's local library, as OpenBastion keeps them), are referenced by id and hash
 from entries (`holding.attach.package`), and are never published with the models. Apps MUST say,
 wherever such rules are named, that they are the group's own.
+
+### 13.3 Slot tables
+
+A **slot table** (`schemas/slots.schema.json`) names the things of a system's sheets that a table
+talks about, for the apps that show and change them, and says where each lives in each sheet
+origin:
+
+| | |
+|---|---|
+| `id` | a canonical field (`tracks.stress`, `currencies.coin`, `stash.coin`, `experience`, `experience.insight`, `conditions.prone`, `values.armor`, `inventory`) or a rollable (`roll.hunt`, `roll.save-wis`) |
+| `kind` | `counter`, `track` (with `min`, `max` or `maxAt`), `value`, `flag`, `list`, `rollable` |
+| `control` | `master` (a player's change is a proposal, §12.6) or `player` |
+| `at` | per origin, a path: `foundry` and `aotm` dotted keys (`system.stress.value`), `roll20` an attribute (`@stress`, `@hp.max`); a list's place (`{array, type, name, qty}`, Roll20 `{section, name, qty}`) |
+
+* **With a model**, the slots are the model's canonical names, and the model's rules apply: its
+  formats, bounds and overflow. The table adds the rollables, and writes for slots the model's
+  formats do not write (`modelForSlots`: the model's own writes win).
+* **Without one**, the table derives a model (`modelFromSlots`, id `slots.<ruleset>`): its
+  canonical fields are the slots, and it has one format per origin the slots have paths for
+  (`foundry:<systemId>` when the table names the Foundry system, `roll20:<sheet>`, `aotm:<ruleset>`),
+  whose projections, writes, writable and self-service paths come from the paths. Every canonical
+  effect then lowers the same way on any of them. It ships structure only, like the models of
+  §13.1, and has no calendar, activities or holdings beyond a day.
+
+AOTM's charsheet keeps a slot table for each of its systems in its `rules.json` (`slots`).
 
 ## 14. Holdings
 

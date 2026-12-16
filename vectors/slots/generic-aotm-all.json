@@ -1,0 +1,138 @@
+{
+  "name": "generic-aotm-all",
+  "table": "generic",
+  "sheet": {
+    "name": "Fen",
+    "game": "testsys",
+    "hp": 7,
+    "hpMax": 10,
+    "gold": 5,
+    "prone": false,
+    "armor": 1,
+    "gear": [
+      {
+        "id": "g1",
+        "name": "Rope",
+        "qty": 1
+      }
+    ]
+  },
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "tracks.hp",
+      "delta": -3
+    },
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.gold",
+      "delta": 2
+    },
+    {
+      "op": "condition.add",
+      "target": {
+        "character": "c1"
+      },
+      "condition": "prone"
+    },
+    {
+      "op": "set",
+      "target": {
+        "character": "c1"
+      },
+      "field": "values.armor",
+      "value": 3
+    },
+    {
+      "op": "item.add",
+      "target": {
+        "character": "c1"
+      },
+      "item": {
+        "kind": "item",
+        "id": "rope",
+        "name": "Rope",
+        "qty": 2
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "aotm:testsys",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/hp",
+        "value": 7
+      },
+      {
+        "op": "replace",
+        "path": "/hp",
+        "value": 4
+      },
+      {
+        "op": "test",
+        "path": "/gold",
+        "value": 5
+      },
+      {
+        "op": "replace",
+        "path": "/gold",
+        "value": 7
+      },
+      {
+        "op": "test",
+        "path": "/prone",
+        "value": false
+      },
+      {
+        "op": "replace",
+        "path": "/prone",
+        "value": true
+      },
+      {
+        "op": "test",
+        "path": "/armor",
+        "value": 1
+      },
+      {
+        "op": "replace",
+        "path": "/armor",
+        "value": 3
+      },
+      {
+        "op": "test",
+        "path": "/gear/0/name",
+        "value": "Rope"
+      },
+      {
+        "op": "replace",
+        "path": "/gear/0/qty",
+        "value": 3
+      }
+    ],
+    "slots": {
+      "tracks.hp": {
+        "value": 4,
+        "max": 10
+      },
+      "currencies.gold": 7,
+      "conditions.prone": true,
+      "values.armor": 3,
+      "inventory": [
+        {
+          "id": "g1",
+          "name": "Rope",
+          "qty": 3,
+          "kind": "item"
+        }
+      ]
+    }
+  }
+}

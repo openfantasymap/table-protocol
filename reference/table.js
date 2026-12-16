@@ -224,6 +224,23 @@ function effect(st, e, env, acc) {
     case 'transcript.suggest':
       st.suggestions[e.id] = { id: e.id, for: b.for, type: b.draft.type, state: 'open', seq: e.seq };
       break;
+    // Kept only once a log has them, so that older logs keep their fingerprints.
+    case 'roll.request':
+      (st.rolls ||= {})[e.id] = { id: e.id, check: clone(b.check), seats: b.seats ? b.seats.slice() : null, ...(b.dc !== undefined ? { dc: b.dc } : {}), ...(b.difficulty !== undefined ? { difficulty: b.difficulty } : {}), results: {}, seq: e.seq };
+      break;
+    case 'roll.result': {
+      const r = b.request && st.rolls?.[b.request];
+      if (b.request && !r) { err(`result for unknown roll request ${b.request}`); break; }
+      if (r) r.results[b.seat] = { id: e.id, seq: e.seq, ...(b.total !== undefined ? { total: b.total } : {}), ...(b.roll.value !== undefined ? { value: b.roll.value } : {}), ...(b.outcome ? { outcome: b.outcome } : {}) };
+      break;
+    }
+    case 'receipt': {
+      const by = e.from.seat ? `seat:${e.from.seat}` : e.from.role;
+      for (const ref of b.refs) ((st.receipts ||= {})[ref] ||= {})[by] = b.state;
+      break;
+    }
+    case 'chat.message':
+      break;
     default:
       break;
   }

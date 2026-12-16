@@ -14,3 +14,5 @@ export { roleOf, mayAppend, mayRead } from './authority.js';
 export { resolveDeclaration, suggestDowntime, activityOf, evaluate } from './activities.js';
 export { TableClient } from './client.js';
 export { LiliensternTable, LiliensternHTTP, LiliensternRoom, createParty, invite, takeSeat, partyOf, roomUrl } from './lilienstern.js';
+export { modelFromSlots, modelForSlots, readSlot, readPath, pointerOf, originOf, formatOf, effectFor, lowerOnSheet, derivedModelId, groupOf, slugify } from './slots.js';
+export { ownCharacterEvent } from './authority.js';

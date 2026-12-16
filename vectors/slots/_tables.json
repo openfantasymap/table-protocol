@@ -1,0 +1,157 @@
+{
+  "blades": {
+    "ruleset": "bitd",
+    "label": "Blades in the Dark",
+    "tabula": {
+      "model": "blades",
+      "foundry": "blades-in-the-dark",
+      "roll20": "Blades in the Dark"
+    },
+    "slots": [
+      {
+        "id": "tracks.stress",
+        "label": "Stress",
+        "kind": "track",
+        "min": 0,
+        "max": 9,
+        "control": "player",
+        "at": {
+          "foundry": "system.stress.value",
+          "roll20": "@stress"
+        }
+      },
+      {
+        "id": "tracks.trauma",
+        "label": "Trauma",
+        "kind": "track",
+        "min": 0,
+        "max": 4,
+        "control": "master",
+        "at": {
+          "foundry": "system.trauma.value",
+          "roll20": "@trauma"
+        }
+      },
+      {
+        "id": "currencies.coin",
+        "label": "Coin",
+        "kind": "counter",
+        "min": 0,
+        "control": "master",
+        "at": {
+          "foundry": "system.coins",
+          "roll20": "@coin"
+        }
+      },
+      {
+        "id": "experience.prowess",
+        "label": "Prowess xp",
+        "kind": "counter",
+        "control": "master",
+        "at": {
+          "foundry": "system.attributes.prowess.exp",
+          "roll20": "@prowess_xp"
+        }
+      },
+      {
+        "id": "inventory",
+        "label": "Items",
+        "kind": "list",
+        "control": "master",
+        "at": {}
+      },
+      {
+        "id": "roll.skirmish",
+        "label": "Skirmish",
+        "kind": "rollable",
+        "group": "Prowess",
+        "at": {
+          "foundry": "system.attributes.prowess.skills.skirmish.value",
+          "roll20": "@skirmish"
+        }
+      }
+    ]
+  },
+  "generic": {
+    "ruleset": "testsys",
+    "label": "A test system",
+    "tabula": {
+      "foundry": "testsys"
+    },
+    "slots": [
+      {
+        "id": "tracks.hp",
+        "label": "Hit points",
+        "kind": "track",
+        "min": 0,
+        "control": "player",
+        "at": {
+          "foundry": "system.hp.value",
+          "roll20": "@hp",
+          "aotm": "hp"
+        },
+        "maxAt": {
+          "foundry": "system.hp.max",
+          "roll20": "@hp.max",
+          "aotm": "hpMax"
+        }
+      },
+      {
+        "id": "currencies.gold",
+        "label": "Gold",
+        "kind": "counter",
+        "min": 0,
+        "control": "master",
+        "at": {
+          "foundry": "system.gold",
+          "roll20": "@gold",
+          "aotm": "gold"
+        }
+      },
+      {
+        "id": "conditions.prone",
+        "label": "Prone",
+        "kind": "flag",
+        "control": "master",
+        "at": {
+          "foundry": "system.conditions.prone",
+          "roll20": "@prone",
+          "aotm": "prone"
+        }
+      },
+      {
+        "id": "values.armor",
+        "label": "Armour",
+        "kind": "value",
+        "control": "master",
+        "at": {
+          "foundry": "system.armor",
+          "roll20": "@armor",
+          "aotm": "armor"
+        }
+      },
+      {
+        "id": "inventory",
+        "label": "Gear",
+        "kind": "list",
+        "control": "master",
+        "at": {
+          "foundry": {
+            "array": "items",
+            "type": "gear",
+            "qty": "system.quantity"
+          },
+          "roll20": {
+            "section": "gear",
+            "name": "itemname",
+            "qty": "itemcount"
+          },
+          "aotm": {
+            "array": "gear",
+            "qty": "qty"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "name": "blades-roll20-coin-and-item",
+  "table": "blades",
+  "sample": "models/blades/samples/roll20-blades.json",
+  "effects": [
+    {
+      "op": "adjust",
+      "target": {
+        "character": "c1"
+      },
+      "field": "currencies.coin",
+      "delta": -1
+    },
+    {
+      "op": "item.add",
+      "target": {
+        "character": "c1"
+      },
+      "item": {
+        "kind": "item",
+        "id": "potion",
+        "name": "Potion",
+        "qty": 1
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "format": "roll20:Blades in the Dark",
+    "ops": [
+      {
+        "op": "test",
+        "path": "/attribs/12/name",
+        "value": "coin"
+      },
+      {
+        "op": "replace",
+        "path": "/attribs/12/current",
+        "value": "2"
+      },
+      {
+        "op": "add",
+        "path": "/attribs/-",
+        "value": {
+          "name": "repeating_item_-ewqlh92l1i3sgbfcf95_name",
+          "current": "Potion",
+          "max": ""
+        }
+      }
+    ],
+    "slots": {
+      "tracks.stress": {
+        "value": 2,
+        "max": 9
+      },
+      "tracks.trauma": {
+        "value": 0,
+        "max": 4
+      },
+      "currencies.coin": 2,
+      "experience.prowess": 2,
+      "inventory": [
+        {
+          "id": "-Nq1aB2cD3eF4gH5iJ6",
+          "name": "Heavy weapon",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "-Nq7kL8mN9oP0qR1sT2",
+          "name": "Burglary gear",
+          "qty": 1,
+          "kind": "item"
+        },
+        {
+          "id": "-ewqlh92l1i3sgbfcf95",
+          "name": "Potion",
+          "qty": 1,
+          "kind": "item"
+        }
+      ]
+    }
+  }
+}

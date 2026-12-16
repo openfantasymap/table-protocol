@@ -149,6 +149,36 @@ export const BODIES = {
       confidence: { type: 'number', minimum: 0, maximum: 1 }, why: ref('text'),
     }),
   },
+  'roll.request': {
+    description: 'The master asks for a roll: a check on a slot of the sheet (a skill, a save, an attribute), from some seats or from everyone at the table, against a difficulty or DC.',
+    ...obj(['check'], {
+      check: ref('check'),
+      seats: arr(ref('seat'), { minItems: 1, maxItems: 64, uniqueItems: true, description: 'Who rolls; absent: every seat at the table.' }),
+      dc: int({ minimum: -100, maximum: 1000 }), difficulty: int({ minimum: 0, maximum: 100 }),
+      dice: { type: 'string', pattern: '^[0-9]{0,2}d[0-9]{1,3}([+-][0-9]{1,3})?$' },
+      text: ref('text'),
+    }),
+  },
+  'roll.result': {
+    description: 'A roll as it came out: the answer to a roll.request (named in `request` and `causes`), or a roll a player made of their own accord.',
+    ...obj(['seat', 'check', 'roll'], {
+      request: ref('id'), seat: ref('seat'), character: ref('id'), check: ref('check'), roll: ref('roll'),
+      total: int(), dc: int({ minimum: -100, maximum: 1000 }), outcome: str(80), text: ref('text'),
+    }),
+  },
+  'chat.message': {
+    description: 'A line of table talk: to the table, to the master, or to some seats. `re` names the entry it answers.',
+    ...obj(['text'], { text: { type: 'string', minLength: 1, maxLength: 2000 }, re: ref('id') }),
+  },
+  receipt: {
+    description: 'What a seat did with entries addressed to it: seen them, applied them to its sheet, refused them (the sheet or the rules cannot take them), or disputes them ("that is wrong").',
+    ...obj(['refs', 'state'], {
+      refs: arr(ref('id'), { minItems: 1, maxItems: 64, uniqueItems: true }),
+      state: { enum: ['seen', 'applied', 'refused', 'disputed'] },
+      character: ref('id'), why: ref('text'),
+      sheet: obj(['seq'], { seq: int({ minimum: 0 }), hash: ref('hash') }, { description: 'applied: the stamp the saved sheet now carries (SPEC §12.6).' }),
+    }),
+  },
 };
 
 export function bodySchemas() {

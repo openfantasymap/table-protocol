@@ -248,7 +248,7 @@ function fill(template, vars) {
   return template;
 }
 
-const asType = (v, as) => (as === 'string' ? String(v) : as === 'int' ? Math.trunc(Number(v)) : Number(v));
+const asType = (v, as) => (as === 'any' ? v : as === 'bool' ? !!v : as === 'string' ? String(v) : as === 'int' ? Math.trunc(Number(v)) : Number(v));
 const idFrom = (seed, n, alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789') => {
   const h = sha256(seed);
   let s = '';
@@ -260,6 +260,7 @@ function currentOf(proj, field) {
   const [group, key] = field.split('.');
   if (group === 'experience') return (key && proj.experience?.tracks?.[key] !== undefined ? proj.experience.tracks[key] : proj.experience?.value) ?? 0;
   if (group === 'tracks') return proj.tracks?.[key]?.value ?? 0;
+  if (group === 'values') return proj.values?.[key] ?? null;
   return proj[group]?.[key] ?? 0;
 }
 
@@ -300,12 +301,30 @@ export function lower(model, formatId, raw, effect, seed = '') {
       const w0 = W[effect.field] || W[group];
       if (!w0) throw new Error(`format ${fmt.id} cannot write ${effect.field}`);
       const w = { ...w0, ...(w0.pointer ? { pointer: w0.pointer.replace('${key}', key) } : {}), ...(w0.r20 ? { r20: w0.r20.replace('${key}', key) } : {}) };
-      let value = effect.op === 'set' ? effect.value : currentOf(proj, effect.field) + effect.delta;
+      let value = effect.op === 'set' ? effect.value : Number(currentOf(proj, effect.field)) + effect.delta;
       if (group === 'tracks') {
-        // Tracks stop at their bounds (stress cleared below zero is zero); money does not.
+        // Tracks stop at their bounds (stress cleared below zero is zero); money does not. A track
+        // with `overflow` that reaches its max adds 1 to another track and clears (Blades: stress
+        // into trauma), as table tracks do (SPEC §12.4).
         const slot = (model.canonical.tracks || []).find((t) => t.id === key) || {};
         const max = slot.max ?? proj.tracks?.[key]?.max ?? Infinity;
-        value = Math.max(slot.min ?? 0, Math.min(max ?? Infinity, value));
+        const min = slot.min ?? 0;
+        let spill = 0;
+        while (slot.overflow && Number.isFinite(max) && value >= max && effect.op === 'adjust') {
+          spill += 1;
+          value = slot.overflow.rollover ? value - max : min;
+        }
+        value = Math.max(min, Math.min(max ?? Infinity, value));
+        const ops = writeScalar(sheet, w, value);
+        if (spill) {
+          const into = slot.overflow.into;
+          const other = (model.canonical.tracks || []).find((t) => t.id === into) || {};
+          const wi = W[`tracks.${into}`];
+          if (!wi) throw new Error(`format ${fmt.id} cannot write tracks.${into}, where ${key} overflows`);
+          const omax = other.max ?? proj.tracks?.[into]?.max ?? Infinity;
+          ops.push(...writeScalar(sheet, wi, Math.max(other.min ?? 0, Math.min(omax ?? Infinity, Number(currentOf(proj, `tracks.${into}`)) + spill))));
+        }
+        return prefix(ops);
       }
       return prefix(writeScalar(sheet, w, value));
     }
@@ -366,6 +385,13 @@ export function lower(model, formatId, raw, effect, seed = '') {
     }
     case 'condition.add':
     case 'condition.remove': {
+      // A condition kept as its own flag (a checkbox, a Roll20 attribute) is written there.
+      const flag = W[`conditions.${effect.condition}`];
+      if (flag && (flag.pointer || flag.r20)) {
+        const on = effect.op === 'condition.add';
+        const v = flag.as === 'string' || (flag.r20 && !flag.as) ? (on ? 'on' : '0') : flag.as === 'int' || flag.as === 'number' ? (on ? 1 : 0) : on;
+        return prefix(writeScalar(sheet, { ...flag, as: 'any' }, v));
+      }
       const w = W[effect.op === 'condition.add' ? 'conditions.add' : 'conditions.remove'];
       if (!w) throw new Error(`format ${fmt.id} cannot write conditions`);
       if (w.pointer || w.r20) return prefix(writeScalar(sheet, w, effect.op === 'condition.add' ? (w.as === 'string' ? 'on' : 1) : (w.as === 'string' ? '0' : 0)));
@@ -385,7 +411,7 @@ export function lowerEffects(model, sheets, effects, seed) {
   effects.forEach((e, i) => {
     const cid = e.target?.character;
     if (!cid || !['adjust', 'set', 'item.add', 'item.remove', 'condition.add', 'condition.remove'].includes(e.op)) return;
-    if (e.field && !/^(currencies|stash|tracks|experience)/.test(e.field)) return;
+    if (e.field && !/^(currencies|stash|tracks|experience|values)/.test(e.field)) return;
     const s = sheets[cid];
     if (!s) throw new Error(`no sheet for ${cid}`);
     let entry = byChar.get(cid);

@@ -20,6 +20,19 @@ export function roleOf(st, caller) {
 const ownSeat = (e, who) => !!e.from.seat && (who.seats || []).includes(e.from.seat);
 const ownCharacter = (st, who, cid) => st.seats.some((s) => s.character?.id === cid && (who.seats || []).includes(s.seat));
 
+// A player's own proposal of a change to their character, in canonical effects (a master-
+// controlled slot they changed on their sheet, an item they want): every effect on their own
+// character, nothing on the table (SPEC §7.1).
+const SHEET_OPS = ['adjust', 'set', 'item.add', 'item.remove', 'condition.add', 'condition.remove'];
+export function ownCharacterEvent(e, who, st) {
+  const b = e.body || {};
+  const cid = b.target?.character;
+  if (!cid || !ownCharacter(st, who, cid)) return false;
+  if (b.tracks || b.clocks || b.location || b.roll) return false;
+  const fx = b.effects || [];
+  return fx.length > 0 && fx.every((x) => SHEET_OPS.includes(x.op) && x.target?.character === cid);
+}
+
 const PLAYER = {
   'key.publish': 'commit',
   'time.advance': 'propose',
@@ -37,6 +50,10 @@ const PLAYER = {
   'transcript.segment': (e) => (e.from.app ? 'commit' : null),
   'transcript.suggest': (e) => (e.from.app ? 'commit' : null),
   reject: 'withdraw',
+  'event.raise': (e, who, st) => (ownSeat(e, who) && ownCharacterEvent(e, who, st) ? 'propose' : null),
+  'roll.result': (e, who) => (ownSeat(e, who) && e.body.seat === e.from.seat ? 'commit' : null),
+  'chat.message': 'commit',
+  receipt: (e, who) => (ownSeat(e, who) ? 'commit' : null),
 };
 
 /**

@@ -22,7 +22,7 @@
     "currencies": [ { "id": "coin", "label": "coin", "min": 0 } ],
     "stash": [ { "id": "coin", "label": "stash", "min": 0 } ],
     "tracks": [
-      { "id": "stress", "label": "stress", "min": 0, "max": 9 },
+      { "id": "stress", "label": "stress", "min": 0, "max": 9, "overflow": { "into": "trauma" } },
       { "id": "trauma", "label": "trauma", "min": 0, "max": 4 },
       { "id": "healing", "label": "healing clock", "min": 0, "max": 4 }
     ],
