@@ -272,9 +272,12 @@ export class LiliensternTable {
   async joinRoom() {
     let rt = this.o.room;
     if (!rt) {
-      const { room } = ok(await this.http.request('GET', `/parties/${this.pid}/room`));
+      const { room, ticket } = ok(await this.http.request('GET', `/parties/${this.pid}/room`));
       const peerToken = this.o.peerToken || Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)), (b) => (b % 36).toString(36)).join('');
-      rt = new LiliensternRoom(roomUrl(this.http.url), { token: peerToken, name: this.o.name || this.client.user || '', WebSocket: this.o.WebSocket });
+      // A page whose origin the server does not list joins with the room's ticket (a server
+      // with LIL_TABULA_ANY_ORIGIN=on gives one; a listed page needs none). SPEC §9.2.
+      const url = ticket ? `${roomUrl(this.http.url)}?ticket=${encodeURIComponent(ticket)}` : roomUrl(this.http.url);
+      rt = new LiliensternRoom(url, { token: peerToken, name: this.o.name || this.client.user || '', WebSocket: this.o.WebSocket });
       await rt.join(room);
       rt.on('back', () => this.sync().catch((e) => this.onLog(e)));
       rt.on('gap', () => this.client.refresh().catch((e) => this.onLog(e)));

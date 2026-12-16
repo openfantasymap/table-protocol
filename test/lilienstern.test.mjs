@@ -182,7 +182,7 @@ const devToken = (user) => `${b64url({ alg: 'none', typ: 'JWT' })}.${b64url({ su
 
 async function startServer(bin, port, data) {
   const child = spawn(bin, [], {
-    env: { ...process.env, LIL_ADDR: `127.0.0.1:${port}`, LIL_DATA: data, LIL_ORIGINS: 'http://127.0.0.1', LIL_TABULA: 'on', LIL_TABULA_DEV_UNSIGNED: '1' },
+    env: { ...process.env, LIL_ADDR: `127.0.0.1:${port}`, LIL_DATA: data, LIL_ORIGINS: 'http://127.0.0.1', LIL_TABULA: 'on', LIL_TABULA_DEV_UNSIGNED: '1', LIL_TABULA_ANY_ORIGIN: 'on' },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
   const pid = child.pid;

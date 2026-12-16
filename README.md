@@ -16,8 +16,8 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
   models, holdings, dice, calendars, and a worked downtime for each system.
 * **[LICENSING.md](LICENSING.md)** — what is shipped under which licence, the SRD attributions,
   and what each group brings from its own books.
-* **[integrations/](integrations/)** — design notes for AOTM, TTT, OpenBastion and the
-  OpenFantasyMap VTT.
+* **[integrations/](integrations/)** — design notes for AOTM, TTT, OpenBastion, the
+  OpenFantasyMap VTT and Foundry VTT (Tabula for Foundry VTT, built).
 
 ## In short
 
@@ -56,7 +56,7 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 | `reference/vendor/glassbox/` | GlassBox's JavaScript port, from OpenStrata |
 | `vectors/` | conformance vectors: envelopes, patches, a sealed handout, replays |
 | `examples/` | one downtime log per model (the worked examples of SPEC §17) |
-| `integrations/` | AOTM, TTT, OpenBastion, VTT |
+| `integrations/` | AOTM, TTT, OpenBastion, VTT, Foundry VTT (Tabula for Foundry VTT) |
 | `tools/` | schema generation, the example flows, example and vector generation |
 | `test/` | `node:test` suites |
 

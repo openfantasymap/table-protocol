@@ -533,7 +533,9 @@ visible state: **sent** (in the log), **seen** (`seen`: the seat's app showed it
 (`refused`: the sheet or the rules cannot take it, `why` says what: not enough coin, a format that
 cannot write the slot) or **disputed** (`disputed`: the player says it is wrong). A proposal's
 state is its `accept` or `reject`. Receipts are addressed to `master` and the seat; a reader folds
-the latest state per entry and seat.
+the latest state per entry and seat. When the master's own app holds a seat's sheet (a VTT,
+integrations/foundry.md), its receipts come from the master and name the `character`: a reader
+that shows states per seat takes such a receipt as the state of the seat that character sits in.
 
 Two example entries: the master lets a score end, and AOTM records the master accepting a player's
 proposal (both from §17.2).
@@ -749,7 +751,7 @@ sequencer and a home for parties that AOTM does not keep yet, and the live chann
 | `POST /tabula/parties/{pid}/invites` | (master) `{seat?, ttl?}` → a one-time invitation `<pid>~<secret>` |
 | `POST /tabula/parties/{pid}/seats` | `{invite, character {id, format, rev, name}}`: take the seat |
 | `PUT`, `DELETE /tabula/parties/{pid}/seats/{seat}` | the seat's character; leave it (or the master frees it) |
-| `GET /tabula/parties/{pid}/room` | the party's realtime room (§9.2), which the server holds |
+| `GET /tabula/parties/{pid}/room` | the party's realtime room (§9.2), which the server holds; with a `ticket` when the server takes pages from any origin (below) |
 
 * **Identity**: the same OIDC bearer tokens as AOTM's (Zitadel), verified against the issuer's
   JWKS (`iss`, `aud`, `exp`); the user is the token's `preferred_username`.
@@ -769,6 +771,12 @@ sequencer and a home for parties that AOTM does not keep yet, and the live chann
   the paths and bounds when they fold.
 * **No plaintext secrets**: a `handout.send` addressed to some readers only (not `*` or `table`)
   MUST be sealed there.
+* **Pages from anywhere** (a server's choice, `LIL_TABULA_ANY_ORIGIN`): a client whose page has
+  an origin nobody could list in advance (a self-hosted VTT, integrations/foundry.md) calls
+  `/tabula/` with its bearer token like any other (tokens, not cookies: there is no ambient
+  authority to forge), and joins the party's room at `/rt?ticket=<ticket>` with the ticket
+  `GET .../room` gave it: a ticket names one room for a day, and a connection let in by it joins
+  that room only. Clients SHOULD use the ticket when one is given (`reference/lilienstern.js`).
 
 ### 9.2 Live: Lilienstern realtime rooms
 
