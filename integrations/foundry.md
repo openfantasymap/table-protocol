@@ -172,6 +172,11 @@ the master's.
   wrap is for a recipient in `to`.
 * Sealing needs WebCrypto's `subtle`, so it needs a secure page. Over plain http the module
   offers public handouts only.
+* Inside Foundry, a handout's secrecy is Foundry's own: the journal entry's permissions (only
+  the addressed players observe it), as for any GM-secret journal entry. Foundry's server still
+  sends world documents to every client, so a player with the browser's developer tools could
+  read it. Sealing protects the handout on the table's server, in the log and on other apps'
+  devices.
 
 ## Transport
 
