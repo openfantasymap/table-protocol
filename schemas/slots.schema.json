@@ -62,7 +62,8 @@
         "control": { "enum": ["master", "player"], "description": "master: a player's change of it is a proposal; player: the player's own to change." },
         "type": { "enum": ["number", "text"], "description": "A value's type (default number)." },
         "as": { "enum": ["number", "int", "string", "bool"], "description": "How it is written in the sheet, when not as the sheet's origin writes numbers." },
-        "dice": { "type": "string", "maxLength": 40, "description": "A rollable's dice: notation (1d20, 2d20), or `pool:d6` for as many dice as its value." },
+        "dice": { "type": "string", "maxLength": 40, "description": "A rollable's dice: `pool:d6` (as many dice as its value, the highest counts), `1d20+` (a d20 plus its value), `2d20<=` (successes at or under its value), `1d100<=` (roll under), or plain notation." },
+        "bonus": { "enum": ["ability"], "description": "ability: the value is an ability score, and the roll adds its modifier (floor((score - 10) / 2))." },
         "at": { "$ref": "#/$defs/at" }
       },
       "additionalProperties": false

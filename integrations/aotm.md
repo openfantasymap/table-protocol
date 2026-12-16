@@ -291,6 +291,33 @@ revision and authority, not for the format's paths; AOTM SHOULD run `check_and_a
 it imports (a failing one is the server's acceptance of something AOTM would refuse: it is logged
 as is, and flagged).
 
+## AOTM's charsheet on a Lilienstern table (built)
+
+AOTM's character-sheet app (openfantasymap/charsheet) talks to the master over a party log on a
+Lilienstern server, before AOTM is a sequencer itself. What it does, and the small part of AOTM it
+needs:
+
+* **Linking without hijacking.** A Lilienstern party belongs to whoever creates it, and its seats
+  to whoever redeems the master's one-time invites. So the AOTM master's app creates the Tabula
+  party (the server makes its random id) and stores, in AOTM, the link and each seat's invite:
+  `TableLink` (party, `transport`: `mqtt` | `tabula`, `server`, `tabula_party`) and `TableSeat`
+  (the `PartyJoin`, `seat`, `invite`), behind `GET/PUT /parties/{pid}/table` and
+  `PUT/DELETE /parties/{pid}/table/seats/{cid}`. Only the master writes them; the master reads all
+  seats, a seated player only their own seat's invite. The player's sheet takes the seat with it
+  (`POST /tabula/parties/{pid}/seats`). Nobody else learns the id before it exists, nor an invite
+  that is not theirs. (The alternative, Lilienstern reading the roster from AOTM, would need the
+  server to call AOTM with the user's token: not built.)
+* **The sheets are held by the players' apps** (SPEC §12.6): the master's committed entries
+  (`event.raise` with canonical effects, `resource.transfer`) are lowered on the sheet by its
+  slot table (§13.3) and saved through `PUT /characters/{cid}` with the `_tabula` stamp; the sheet
+  app answers with `receipt`s. A player's change to a slot the master controls is an `event.raise`
+  proposal; rolls are `roll.request` and `roll.result`; table talk `chat.message`.
+* **The transport is per party**: `mqtt` keeps the old broker (changes, rolls and messages, nothing
+  kept) until the master switches.
+
+When AOTM becomes a sequencer, such a party moves there (above, "Take over"), the stamps giving
+each sheet's place in the log.
+
 ## Tests
 
 The mock in `reference/mock/aotm.js` is the behaviour to match; AOTM's `core/tests.py` SHOULD run
