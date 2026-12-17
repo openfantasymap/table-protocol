@@ -139,7 +139,7 @@ How each part works:
 | an item or money moved between linked actors | `resource.transfer` {from: character, to: character} |
 | a roll on a linked actor | `roll.result`: the module's own Roll button carries the request, slot, DC and outcome in its message flags; a system's roll (D&D 5e's skill, save and ability flags; other systems by the rollable's label) answers the newest open request for that seat and slot, or is a free roll (`check.slot` `roll.free` when no slot fits) |
 | **Ask a roll** (or `/tabula ask`) | `roll.request` to `table`, with `seats` unless everyone is asked |
-| a journal entry shown to players (`Journal.show`), or **Send a handout** | `handout.send`: public to `table` when shown to everyone; otherwise sealed (`to` = master and the seats of the users it is shown to) |
+| a journal entry shown to players (`Journal.show`), or **Send a handout** | `handout.send`: public to `table` only when the GM shows it to **All Players** (AOTM seats included, by that choice); shown to chosen users, it is sealed for exactly their seats (`to` = master and those seats), however many of the world's players they are; with neither, sealed for the seats of the players who can open it. A world's own handouts also become journal entries for their Foundry recipients (module 0.1.2) |
 | **Advance time** | `time.advance` in the model's units and phases |
 | the GM's chat (off by default) | `chat.message` to `table`, or to the seats of a whisper's players |
 
