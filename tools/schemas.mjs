@@ -124,7 +124,10 @@ export const BODIES = {
     ...obj(['number'], {
       number: int({ minimum: 1 }),
       room: obj(['url', 'game', 'code'], { url: { type: 'string', format: 'uri' }, game: str(24), code: str(16) }),
-      transcript: obj(['whip'], { whip: { type: 'string', format: 'uri' } }),
+      transcript: obj(['whip'], {
+        whip: { type: 'string', format: 'uri', description: "The scribe's WHIP endpoint for the central microphone (no secret in it)." },
+        listen: { type: 'string', format: 'uri', description: "The scribe's WebSocket for the players' listening devices (integrations/ttt.md §4); each device brings its own credential." },
+      }),
     }),
   },
   'session.end': {
@@ -132,12 +135,18 @@ export const BODIES = {
     ...obj(['number'], { number: int({ minimum: 1 }), summary: ref('text'), xp: arr(obj(['seat', 'amount'], { seat: ref('seat'), amount: int() }), { maxItems: 64 }) }),
   },
   'transcript.segment': {
-    description: 'A transcribed stretch of speech (from TTT), its speaker mapped to a seat and character.',
+    description: 'A transcribed stretch of speech (from the scribe behind TTT or a Discord voice channel), its speaker mapped to a seat and character. A later entry with the same `segment` replaces an earlier one (a correction).',
     ...obj(['session', 'segment', 'speaker', 'text', 't0'], {
       session: int({ minimum: 1 }), segment: ref('id'),
-      speaker: obj(['label', 'index'], { label: str(80), index: int({ minimum: 0 }), seat: ref('seat'), character: ref('id'), role: { enum: ['master', 'player', 'other'] } }),
+      speaker: obj(['label', 'index'], {
+        label: str(80), index: int({ minimum: 0 }), seat: ref('seat'), character: ref('id'), role: { enum: ['master', 'player', 'other'] },
+        attribution: { enum: ['device', 'discord', 'diarization', 'manual', 'hint', 'none'], description: "How the speaker was found: the seats' listening devices, a per-user Discord stream, voice clustering, a person's correction, the transcriber's speaker bar, or not at all (integrations/ttt.md §5)." },
+        confidence: { type: 'number', minimum: 0, maximum: 1, description: 'How sure the attribution is (the text has its own `confidence`).' },
+      }),
       text: { type: 'string', maxLength: 4000 }, t0: { type: 'string', format: 'date-time' }, t1: { type: 'string', format: 'date-time' },
-      lang: str(16), confidence: { type: 'number', minimum: 0, maximum: 1 },
+      lang: str(16), confidence: { type: 'number', minimum: 0, maximum: 1, description: "The speech recogniser's confidence in the text." },
+      source: { enum: ['central', 'discord-user', 'discord-room'], description: 'Where the audio came from: the table\'s central microphone, one Discord user, or a Discord user that is a room microphone.' },
+      overlap: { type: 'boolean', description: 'Someone else spoke during part of this segment.' },
     }),
   },
   'transcript.suggest': {

@@ -15,7 +15,7 @@ import { createServer } from 'node:net';
 import { loadModel, loadValidator, samples } from '../reference/node.js';
 import { MockAOTM } from '../reference/mock/aotm.js';
 import { MockRelay } from '../reference/mock/relay.js';
-import { LiliensternTable, createParty, invite, takeSeat, partyOf } from '../reference/lilienstern.js';
+import { LiliensternTable, createParty, invite, takeSeat, partyOf, appToken, revokeApp } from '../reference/lilienstern.js';
 import { makeDeviceKeys } from '../reference/seal.js';
 import { verifyChain } from '../reference/envelope.js';
 import { lowerEffects } from '../reference/patch.js';
@@ -224,6 +224,38 @@ test('Lilienstern client against a real lilienstern-server', { skip: !BIN && !UR
       });
       return { pid, cid, table, restart };
     }, { server: true });
+  } finally {
+    if (srv) { process.kill(srv.pid, 'SIGTERM'); await srv.exited; }
+    rmSync(data, { recursive: true, force: true });
+  }
+});
+
+test('an app token for the scribe (integrations/ttt.md) against a real lilienstern-server', { skip: !BIN && !URL_ && 'set LIL_BIN (a built lilienstern-server) or LIL_URL' }, async () => {
+  const port = URL_ ? 0 : await freePort();
+  const data = mkdtempSync(join(tmpdir(), 'lil-tabula-'));
+  const srv = BIN && !URL_ ? await startServer(BIN, port, data) : null;
+  const url = URL_ || `http://127.0.0.1:${port}`;
+  try {
+    const pid = (await createParty({ url, token: devToken('mira'), name: 'Ashvale', model: MODEL, ruleset: 'dnd5e' })).id;
+    const inv = await invite({ url, token: devToken('mira'), pid });
+    const cid = 'c-brannoc';
+    await takeSeat({ url, token: devToken('ana'), invite: inv.invite, character: { id: cid, format: 'foundry:dnd5e', rev: 0, name: 'Brannoc Ashvale' } });
+    // The scribe's app token: transcript entries for this party, in the app's own name.
+    await assert.rejects(appToken({ url, token: devToken('ana'), pid }), /403/);
+    const app = await appToken({ url, token: devToken('mira'), pid, ttl: 600, label: 'test' });
+    assert.match(app.token, new RegExp(`^lilapp\\.${pid}\\.`));
+    assert.equal((await partyOf({ url, token: app.token, pid })).you.role, 'app');
+    const seg = { v: 'tabula/0.1', id: `scribe-${pid}-1`, party: pid, type: 'transcript.segment', mode: 'commit', from: { role: 'app', app: 'scribe' },
+      to: ['master', 'seat:s1'], at: { real: new Date().toISOString() },
+      body: { session: 1, segment: `scribe-${pid}-1`, text: 'I search the cellar.', t0: new Date().toISOString(), source: 'central',
+        speaker: { label: 'Brannoc Ashvale', index: 1, seat: 's1', character: cid, role: 'player', attribution: 'device', confidence: 0.8 } } };
+    const post = (token, entry) => fetch(`${url}/tabula/parties/${pid}/log`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ entry }) });
+    const r = await post(app.token, seg);
+    assert.equal(r.status, 201);
+    assert.equal((await r.json()).entry.auth.role, 'app');
+    assert.equal((await post(app.token, { ...seg, id: 'scribe-chat', type: 'chat.message', body: { text: 'hi' } })).status, 403);
+    await revokeApp({ url, token: devToken('mira'), pid, id: app.id });
+    assert.equal((await post(app.token, { ...seg, id: 'scribe-2' })).status, 401);
   } finally {
     if (srv) { process.kill(srv.pid, 'SIGTERM'); await srv.exited; }
     rmSync(data, { recursive: true, force: true });

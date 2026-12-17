@@ -71,7 +71,7 @@ flowchart LR
   end
   M[master's client] -- REST: append, read --> L
   A[player apps: sheet, VTT] -- REST --> L
-  T[TTT on a phone] -- context token --> L
+  T[TTT and the scribe] -- app token --> L
   B[OpenBastion: a holding] -- REST or via the master --> L
   M <-. "live: Lilienstern realtime room" .-> A
   M <-. room .-> B
@@ -106,7 +106,7 @@ At a table every caller has one **role**:
 |---|---|---|
 | `master` | the party's master (or owner) | AOTM: `is_party_master` |
 | `player` | a user with an accepted seat | AOTM: an accepted `PartyJoin` |
-| `app` | an app acting for the table without a user session, such as TTT on a phone | a context token the master made (§9.3) |
+| `app` | an app acting for the table without a user session, such as the scribe that transcribes the table | an app token the master made (§9.1, §9.3) |
 | `holding` | a service that runs one holding, such as a headless OpenBastion | a holding token the master made |
 | `observer` | someone who may watch: a stream overlay, a spectator | an observer token the master made |
 | `aotm` | the sequencer itself (AOTM, or the Lilienstern server that keeps the log), stating the party (`party.sync`) and recording conflicts | — |
@@ -467,9 +467,9 @@ The catalogue is small and system-agnostic; what is particular to a game lives i
 | `holding.attach` | `holding` {id, type, name, engine, package, owners, location, init} | master (players propose) | a new holding (and its engine state) |
 | `holding.order` | `holding`, `order` (the engine's own command) | master; owners propose | the engine applies it |
 | `holding.report` | `holding`, `through`, `tick`, `fingerprint`, `stores`, `delta`, `notes` | master or the holding's service | the holding's last report |
-| `session.start` | `number`, `room` {url, game, code}, `transcript` {whip} | master | session live |
+| `session.start` | `number`, `room` {url, game, code}, `transcript` {whip, listen} | master | session live |
 | `session.end` | `number`, `summary`, `xp[]` | master | session over |
-| `transcript.segment` | `session`, `segment`, `speaker` {label, index, seat, character, role}, `text`, `t0`, `t1`, `lang`, `confidence` | app (TTT or its backend) | transcript count |
+| `transcript.segment` | `session`, `segment`, `speaker` {label, index, seat, character, role, attribution, confidence}, `text`, `t0`, `t1`, `lang`, `confidence`, `source`, `overlap` | app (the scribe) | transcript count; a later entry for the same `segment` replaces it |
 | `transcript.suggest` | `session`, `segments[]`, `for` (master or a seat), `draft` {type, mode, body}, `confidence`, `why` | app | an open suggestion |
 | `roll.request` | `check` {slot, label}, `seats[]` (absent: everyone), `dc`, `difficulty`, `dice`, `text` | master | an open roll |
 | `roll.result` | `request`, `seat`, `character`, `check`, `roll`, `total`, `dc`, `outcome`, `text` | player for their own seat; master | the roll's result for that seat |
@@ -649,7 +649,7 @@ be pure and seeded (no clock, no unseeded randomness).
 
 ### 7.1 Who may append what
 
-| Type | master | player | app (context token) | holding (token) |
+| Type | master | player | app (app token) | holding (token) |
 |---|---|---|---|---|
 | `party.sync` | — | — | — | — |
 | `key.publish` | commit | commit | — | — |
@@ -752,6 +752,7 @@ sequencer and a home for parties that AOTM does not keep yet, and the live chann
 | `POST /tabula/parties/{pid}/seats` | `{invite, character {id, format, rev, name}}`: take the seat |
 | `PUT`, `DELETE /tabula/parties/{pid}/seats/{seat}` | the seat's character; leave it (or the master frees it) |
 | `GET /tabula/parties/{pid}/room` | the party's realtime room (§9.2), which the server holds; with a `ticket` when the server takes pages from any origin (below) |
+| `POST /tabula/parties/{pid}/apps`, `DELETE .../apps/{id}` | (master) an app token for one app of the party (`{app, scope, ttl}` → `lilapp.<party>.<id>.<secret>`, shown once), and its revocation (§9.3) |
 
 * **Identity**: the same OIDC bearer tokens as AOTM's (Zitadel), verified against the issuer's
   JWKS (`iss`, `aud`, `exp`); the user is the token's `preferred_username`.
@@ -830,23 +831,36 @@ sequenceDiagram
   R-->>P: ev tabula (seq 24)
 ```
 
-### 9.3 TTT: transcripts that know who speaks
+### 9.3 TTT and the scribe: transcripts that know who speaks
 
-TTT joins a table with a **context token** that the master's app makes (`POST /tokens` with
-`role: app`, `scope: ["context:read", "transcript:write"]`) and shows as a QR code. The QR holds a
-JSON object that today's TTT already reads, plus one member:
+A table's talk reaches the log through a **scribe**, a transcription service the master's app
+starts a session on (integrations/ttt.md has the whole protocol):
 
-```json
-{ "url": "https://gm.example/whip/7f3a", "context": "https://aotm.example/api/table/context?token=…", "speakers": ["GM", "Isra Kell", "Pell Orrin"] }
-```
-
-* TTT MUST fetch `context` and build its speakers from it: index 0 is the master, then one per
-  seat, labelled with the character's name; `speakers` stays as a fallback for older backends.
-* Each segment's speaker MUST carry the seat and character the index maps to.
-* Segments reach the log as `transcript.segment` entries written with the token, either by TTT or
-  (RECOMMENDED) by the transcription backend behind the WHIP URL, which already produces them. The
-  WHIP request carries the token as its bearer.
-* A **suggester** (the backend, a rule matcher like `suggestDowntime`, or a language model) MAY
+* The master's app makes an **app token** for the scribe at the sequencer (Lilienstern: `POST
+  /tabula/parties/{pid}/apps {app: "scribe", scope: ["transcript:write", "context:read"], ttl}`;
+  AOTM: `POST /tokens` with `role: app` and the same scope). The scribe appends with it as
+  `from: {role: "app", app: "scribe"}` and reads the roster; it MUST NOT be given the master's own
+  token.
+* The scribe's session gives a **QR code** for TTT, the central microphone: a JSON object today's
+  TTT already reads (`url`, the WHIP endpoint with its token; `speakers`), plus `whip`, `token`,
+  `seats` (index 0 the master, then one per seat, labelled with the character's name, with seat
+  and character), `listen`, `party` and `lang`. The master announces the session with
+  `session.start` {`transcript`: {`whip`, `listen`}}, without secrets.
+* **Who speaks** is found by the scribe, not tapped by hand: each seat's device (the player's
+  sheet, the master's laptop) MAY listen and send the scribe a **voice-activity envelope, never
+  audio** (10 frames a second of voice probability, level and spectral flux, clock-synced:
+  `reference/listen.js`); the segment's speaker is the seat whose device shows the strongest
+  activity relative to its own noise floor. Seats without a device fall back to clustering the
+  voices of the central audio, seeded by the device-attributed segments; Discord players are
+  their own streams; a person's correction wins over all.
+* Each segment's `speaker` MUST carry the seat and character its index maps to, and SHOULD say
+  how it was found (`attribution`: `device`, `discord`, `diarization`, `manual`, `hint`, `none`)
+  and how sure (`confidence`). Segments are addressed to the master and the speaker's seat. A
+  later `transcript.segment` with the same `segment` **replaces** the earlier one (a
+  correction): readers take the latest entry per `segment`.
+* No audio from a player's device ever leaves it; the central audio is not kept unless the table
+  opts in and the scribe's operator allows it.
+* A **suggester** (the scribe, a rule matcher like `suggestDowntime`, or a language model) MAY
   turn segments into `transcript.suggest` entries: a draft message for a seat or the master to
   confirm. A suggestion MUST NOT take effect by itself: the seat or the master sends the drafted
   message (a player's declaration is still a proposal) with the suggestion in `causes`, and the
@@ -854,22 +868,23 @@ JSON object that today's TTT already reads, plus one member:
 
 ```mermaid
 sequenceDiagram
-  participant T as TTT (phone)
-  participant W as WHIP backend (STT)
-  participant A as AOTM
-  participant P as bo's app (seat s2)
-  participant M as master
-  T->>A: GET /table/context?token
-  A-->>T: seats → speakers
-  T->>W: WHIP offer (bearer token), audio
-  W->>A: transcript.segment {speaker s2, text}
-  W->>A: transcript.suggest {for seat:s2, draft downtime.declare reduce-heat}
-  P->>A: downtime.declare (propose, causes: [suggestion])
-  M->>A: accept
-  M->>A: downtime.resolve (seeded roll)
+  participant M as master's app
+  participant L as Lilienstern (log)
+  participant S as scribe
+  participant T as TTT (central mic)
+  participant P as bo's sheet (seat s2)
+  M->>L: POST /apps {app: scribe} → app token
+  M->>S: POST /sessions {party, app token} → QR, listen links
+  M->>L: session.start {transcript: {whip, listen}}
+  T->>S: WHIP offer (the QR's token), audio
+  P->>S: /listen (bo's own token): envelope only
+  S->>L: transcript.segment {speaker s2, attribution device} (app token)
+  S->>L: transcript.suggest {for seat:s2, draft downtime.declare reduce-heat}
+  P->>L: downtime.declare (propose, causes: [suggestion])
+  M->>L: accept
 ```
 
-Details of the app changes are in [integrations/ttt.md](integrations/ttt.md).
+Details, the Discord bridge and the app changes are in [integrations/ttt.md](integrations/ttt.md).
 
 ### 9.4 Offline: provisional entries, catch-up, conflicts
 

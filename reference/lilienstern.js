@@ -224,6 +224,19 @@ export async function takeSeat(o) {
 export async function partyOf(o) { return ok(await http(o).raw('GET', `/parties/${o.pid}`)); }
 
 /**
+ * (Master) An app token for one app of this party, such as the scribe (integrations/ttt.md §1):
+ * `{ app: 'scribe', scope?: ['transcript:write', 'context:read'], ttl?: seconds, label? }` →
+ * `{ id, app, scope, expires, token }`. The token (`lilapp.<party>.<id>.<secret>`) is shown once.
+ */
+export async function appToken(o) {
+  const { app = 'scribe', scope, ttl, label } = o;
+  return ok(await http(o).raw('POST', `/parties/${o.pid}/apps`, { app, ...(scope ? { scope } : {}), ...(ttl ? { ttl } : {}), ...(label ? { label } : {}) }));
+}
+
+/** (Master) Revokes an app token by its id: it stops working at once. */
+export async function revokeApp(o) { return ok(await http(o).raw('DELETE', `/parties/${o.pid}/apps/${o.id}`)); }
+
+/**
  * A table on a Lilienstern server, for the master, a player, or a holding's app. Options:
  * `url` and `token` (or `http`, any sequencer with TableClient's `request`), `pid`, `model` and
  * `packages` (the system model, for the fold), `keys` (device keys: handouts, offline entries),
