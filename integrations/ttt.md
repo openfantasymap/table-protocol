@@ -186,7 +186,7 @@ buffer.
 
 ## 5. Who spoke: attribution and its confidence
 
-The scribe cuts each source's audio into segments (WebRTC's VAD over 20 ms frames, 600 ms of
+The scribe cuts each source's audio into segments (WebRTC's VAD over 20 ms frames, 450 ms of
 silence ends one, 15 s at most), transcribes each, then decides its speaker, in this order:
 
 1. **A Discord user's own stream** (§7): that user's seat. `attribution: "discord"`,
@@ -200,8 +200,9 @@ silence ends one, 15 s at most), transcribes each, then decides its speaker, in 
    others' devices too, but less than their own, and a quiet player is still loudest at theirs.
    * **confidence** = share of the won frames × (1 − e^(−mean margin / 6 dB)) × how much of the
      window was active. Used when ≥ 0.5 (`attribution: "device"`).
-   * **overlap**: a second seat won a fair share of the frames, or two devices were level and
-     both strongly active in a fifth of them: `overlap: true`.
+   * **overlap**: inside the speaker's own span (their first to last won frame: the window's
+     edges hold the neighbours' lines), a second seat won a fair share of the frames, or two
+     devices were level and both strongly active in a fifth of them: `overlap: true`.
    * **a voice with no device**: each seat learns its own speaking level; a win 12 dB below it
      is likely someone without a device sitting nearby, and its confidence is cut to a third.
 3. **The voice** (the fallback, for seats without a device): each segment's speaker embedding
@@ -210,7 +211,9 @@ silence ends one, 15 s at most), transcribes each, then decides its speaker, in 
    Discord streams and by corrections. Close enough, it is that seat
    (`attribution: "diarization"`), unless the seat's own device was listening and heard
    nothing. Otherwise it opens or joins an anonymous voice (`voice-1`…, shown as "Voice 1"),
-   which takes a seat's name as soon as one of its lines is corrected.
+   which takes a seat's name as soon as one of its lines is corrected; and when exactly one
+   seat of the table has had no listening device in the session, a voice none of the devices'
+   seats has is taken to be that seat's (confidence 0.4) until someone corrects it.
 4. A device win with lower confidence (≥ 0.2), then TTT's speaker bar (`"hint"`), then an
    anonymous voice; else nobody (`"none"`, not logged).
 
