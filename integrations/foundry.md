@@ -245,8 +245,10 @@ scene flags `flags.ofm = {world, bbox}`). The table's `location` (`world`, `plac
 `feature`, `lon`/`lat`: SPEC §4, integrations/vtt.md) could drive it: when an `event.raise`
 moves the party, the GM's world could offer "make a scene here" around the place.
 
-**`ofm-shared-world` shares a world across tables and GMs.** It subscribes to the FantasyMaps
-MQTT broker (`geo/<world>/<z>/<x>/<y>`, `objects/<id>`) and draws other tables' things as ghosts.
+**`ofm-shared-world` shares a world across tables and GMs** (2.x: over geomqtt, or over
+Lilienstern's world rooms, in real time or in turns: `integrations/shared-world.md`). Over MQTT
+it subscribes to the FantasyMaps MQTT broker (`geo/<world>/<z>/<x>/<y>`, `objects/<id>`) and
+draws other tables' things as ghosts.
 The two are complementary:
 
 * **The party log is one table's history.** It records who, when and what changed, kept and
