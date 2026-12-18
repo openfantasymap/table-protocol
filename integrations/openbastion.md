@@ -129,6 +129,26 @@ SPEC §9.1; OIDC sign-in, or a pasted token until OpenBastion has a client id at
 * **Handouts**: the master can seal a note for one seat; each device has its own keys (published
   on joining) and shows the notes it can open.
 
+**Shared with other readers** (December 2026): the fold is OpenBastion's `js/replay.js`
+(`BastionReplay`), with no table client in it. TabulaBastion folds with it, and so does any app
+that only shows the bastion. Tabula for Foundry VTT 0.2 vendors it with the engine and rules,
+replays every `openbastion/1` holding of the party, and checks each report's fingerprint
+([foundry.md](foundry.md), "Bastions"). The one-building plans of the printed sheet come from a
+standalone `js/storeyplan.js`, which the same reader vendors. `?party=<id>` (with
+`?tabula=<server>`) opens a table in OpenBastion.
+
+**A crew's lair at a Forged in the Dark table.** With the Crew and Lair rules (`rules/forged`),
+a bastion is a crew's lair.
+
+* **Where.** It sits at a table of the `blades` model, attached with `type: "lair"`.
+* **Orders.** The master's scores are `score` orders.
+* **Time.** A `time.advance` of `downtime` phases runs one lair turn per phase, to the end of the
+  turn it is in. OpenBastion's "End downtime" sends exactly that.
+* **Reports.** After each advance the master reports (`tick`: the turn). It also sends the
+  `event.raise` of the table tracks that moved (heat, wanted, rep, tier, hold; `target:
+  {party: true}`), caused by the advance.
+* **Players.** A player's OpenBastion takes the rules the attach names.
+
 Its tests run a whole downtime (the master's week, a player's brew order, the bastion's potions
 and report, a potion to the player's sheet projection, a sealed note) over this repository's
 mocks and against a real lilienstern-server. Not built yet: the bridge to OpenBastion's own

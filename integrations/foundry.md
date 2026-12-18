@@ -4,7 +4,8 @@
 ([openfantasymap/tabula-foundry](https://github.com/openfantasymap/tabula-foundry)). It makes a
 Foundry world a client of a party whose log a Lilienstern server keeps (SPEC §9.1). Players in
 Foundry and players on AOTM's phone sheets then sit at the same table and share the same log.
-It runs on Foundry 13 and on Foundry 12.
+It runs on Foundry 13 and on Foundry 12. Version 0.2 adds the party's OpenBastion bastions
+("Bastions" below), a party picker, and clearer sign-in.
 
 This note describes the design as built and the choices behind it.
 
@@ -52,19 +53,33 @@ The module offers three ways to sign in:
    answers `invalid_request` for an unregistered one. So this suits a group with a fixed
    Foundry address that its administrator registers. It needs a secure page (https or
    localhost) for the PKCE hash.
-3. **Pasting a token.** This always works.
+3. **Pasting a token.** This always works. The dialog's help gives the steps: sign in to AOTM in
+   the same browser, open its console, and run
+   `copy(localStorage.getItem('zitadel:id_token').replaceAll('"', ''))`. AOTM's suggested "Copy
+   my Tabula token" link (below) will replace the console.
 
-The tokens refresh with `offline_access`, where the provider gives a refresh token.
+Since 0.2:
+
+* **A refusal is said at once.** Sign-in with a code polls the token endpoint once, right after
+  the device authorization. If the provider refuses the grant for the application, the module
+  shows no code. Instead it shows a dialog that says so, what an administrator turns on, and the
+  other two ways. It treats `unauthorized_client`, or `invalid_client` about the grant, as
+  refused.
+* **The token is refreshed ahead.** With `offline_access` and a refresh token kept, the token is
+  refreshed in the five minutes before it ends. Without one, the GM is warned fifteen minutes
+  ahead, and the Table tab shows when the sign-in ends.
 
 ## Linking
 
 * **The party.** The GM links the world to a Tabula party, by one of:
+  * one of the user's parties, from Lilienstern's `GET /tabula/parties?mine=1`. The answer has
+    the id, name, model, ruleset and the caller's role. Parties where the user plays are listed
+    but cannot be picked: only the master links. An older server without the route gets the
+    parties linked before from this browser;
   * its id (AOTM shows it, since AOTM makes the party for its master);
-  * a party linked before from this browser;
   * a new one (`POST /tabula/parties`, with the slot book's model).
 
-  Lilienstern has no "my parties" route, so the module cannot list the parties where the
-  master is master (see "Suggested changes"). The link (`tabula.party`) is a world setting.
+  The link (`tabula.party`) is a world setting.
 * **Actors.** The **Link actors** dialog maps each seat of the latest `party.sync` to a Foundry
   actor and a **holder**, and keeps them in the world setting `tabula.links`
   (`{actorId: {seat, character, holder}}`).
@@ -141,6 +156,9 @@ How each part works:
 | **Ask a roll** (or `/tabula ask`) | `roll.request` to `table`, with `seats` unless everyone is asked |
 | a journal entry shown to players (`Journal.show`), or **Send a handout** | `handout.send`: public to `table` only when the GM shows it to **All Players** (AOTM seats included, by that choice); shown to chosen users, it is sealed for exactly their seats (`to` = master and those seats), however many of the world's players they are; with neither, sealed for the seats of the players who can open it. A world's own handouts also become journal entries for their Foundry recipients (module 0.1.2) |
 | **Advance time** | `time.advance` in the model's units and phases |
+| **Give an order** to a bastion's facility (GM) | `holding.order` {holding, order: {op: `order`, fid, order, option?, by: `dm`}}, after a trial on the replayed bastion |
+| a player's **Propose an order** for their character's facility | held in the GM's Pending list (world setting `tabula.orders`), then the GM's client commits `holding.order` with `order.by` = that character |
+| **A score happened…** (a crew's lair) | `holding.order` {op: `score`, …}, and optionally `time.advance` of one `score` |
 | the GM's chat (off by default) | `chat.message` to `table`, or to the seats of a whisper's players |
 
 | Entry | Foundry |
@@ -151,6 +169,7 @@ How each part works:
 | a player's proposal | **Pending** in the GM's Table tab: Accept or Refuse |
 | `handout.send` | a journal entry in a *Tabula* folder, visible to everyone or only to the users of the seats it is for (sealed ones opened with the GM's device keys), with a chat notice |
 | `holding.report`, `time.advance` | the Table tab, and a short chat notice |
+| `holding.attach` of engine `openbastion/1`, its orders, transfers and the time | the bastion, replayed with OpenBastion's engine (below) |
 | `chat.message` | a chat card, whispered to the seats' users when not for the table |
 
 **Receipts** are sent the way AOTM's sheet sends them, for actors Foundry holds:
@@ -177,6 +196,71 @@ the master's.
   sends world documents to every client, so a player with the browser's developer tools could
   read it. Sealing protects the handout on the table's server, in the log and on other apps'
   devices.
+
+**The limit, for players who play only in Foundry.** Such a player has no device keys. The GM's
+Foundry is their only device, and it holds the master's keys, not theirs.
+
+* **What they get.** A handout for their seat is addressed to it (`to` names the seat) but
+  wrapped for nobody of theirs. The GM's browser opens it with the master's keys, or with what
+  it sent, and writes a journal entry only they may observe.
+* **What that protects.** That permission stops the casual look, not a determined one: it is
+  not encryption.
+* **What the module does.** It neither re-encrypts the handout for a Foundry player nor invents
+  keys for them: a key that the GM's browser made and held would protect nothing from that GM's
+  world, which is where they read it.
+* **What the GM is told.** The Send a handout dialog shows, per seat, how many devices it is
+  sealed for, or "Foundry only". After sending, the GM is told which seats had no keys.
+
+**AOTM players get proper sealed copies.** Every device they published a key from gets its own
+wrap. A seat that plays in both AOTM and Foundry reads it on the phone, sealed, and in Foundry,
+behind the permission. The module's tests open one handout with each of an AOTM player's two
+devices and with the master's.
+
+## Bastions (OpenBastion holdings)
+
+Since 0.2, every OpenBastion holding of the party (engine `openbastion/1`,
+[openbastion.md](openbastion.md)) is shown in Foundry: a **Bastions** section in the Table tab,
+and a window for each.
+
+* **The replay.** The writer replays each holding from the party log with OpenBastion's own fold
+  (`js/replay.js`, `BastionReplay`), engine and rules packages. They are vendored with
+  `tools/vendor.mjs` and keep their paths under `vendor/openbastion`. The fold is the one
+  OpenBastion itself runs:
+  * the attach;
+  * committed or accepted orders, a player's by their seat's character;
+  * time (a week is seven days; a crew's lair at a Forged in the Dark table runs one turn per
+    `downtime` phase);
+  * transfers in and out.
+
+  So the bastion in Foundry is the master's. The fingerprint of each `holding.report` is compared
+  with the replay's (SPEC §14), and the window says whether they agree.
+* **The view.** What the window shows is plain data in the world's view (`tabula.view.bastions`),
+  so players' clients show it too: holding entries are the table's.
+  * The bastion: its name, rules and site (countryside, or one building).
+  * Its facilities: state, order (and what is left of it), hirelings and owner.
+  * Its stores, the day, turn and season.
+  * The last report, with its lines.
+  * A crew's lair: Tier, hold, rep, heat, wanted level, coin against the vault, crew xp, scores
+    and phase.
+  * One building: its blueprint. Every client draws each storey with OpenBastion's own storey
+    renderer (`js/storeyplan.js`, the printed sheet's black-and-white plans), shown as an image.
+* **The GM:**
+  * gives an order to any facility (`holding.order`, committed after a trial on the replay);
+  * advances time (`time.advance`: OpenBastion runs it);
+  * enters a crew's score: **A score happened…**, a `score` order with OpenBastion's preview of
+    rep, coin and heat, and optionally a `time.advance` of one `score`.
+* **A player** proposes an order for a facility of their seat's character. Players' clients
+  never call the server, so the proposal reaches the writer on the module's socket. It is
+  checked: the facility must be their character's, and the order must pass a trial on the
+  replay. Then it is held for the GM (world setting `tabula.orders`, in Pending). On Accept, the
+  GM's client commits the `holding.order` with `order.by` set to that character. OpenBastion
+  replays it as that character's, as it does a player's accepted proposal.
+* **OpenBastion does the work.** The holding processes the orders and time. The master's
+  OpenBastion device reports after each advance, and for a crew also raises the table tracks
+  that moved. **Open in OpenBastion** links the party's table there:
+  `<OpenBastion>?tabula=<server>&party=<id>`, which opens that table at once when signed in.
+* **Not here.** Turning a bastion's floor plan into a Foundry scene belongs to ofm-map-canvas's
+  scene sources, not to this module.
 
 ## Transport
 
@@ -290,18 +374,24 @@ Neither should carry the other's data.
 
 ## Suggested changes elsewhere
 
-* **Lilienstern:** `GET /tabula/parties` listing the caller's parties with their role, so that
-  the module's party picker can show the parties a master has (today: by id, or those linked
-  before from that browser).
+Done (December 2026, with module 0.2):
+
+* **Lilienstern:** `GET /tabula/parties[?mine=1][&role=…]` lists the caller's parties with their
+  role, from the rosters only (docs/TABULA.md).
+* **AOTM** (charsheet `bureau`):
+  * the master's view counts a seat as `rolled` by the result's `body.seat`, when the master
+    or that seat's own player sent it (the server allows nothing else);
+  * a master's receipt naming a character is read as that seat's state (SPEC §6).
+
+Still open:
+
 * **AOTM:**
-  * a "copy a sign-in token for a VTT" button on the profile page;
+  * a "Copy my Tabula token" link on the profile page;
   * show the Tabula party id on the party page;
-  * the master's grid counts a seat as `rolled` by `body.seat`, not only `from.seat` (a
-    Foundry player's roll comes from the master's client);
-  * read master receipts naming a character as that seat's state (SPEC §6);
   * AOTM's API refuses CORS from Foundry origins, which is why the module does not read
     AOTM's party list directly.
 * **Zitadel:** allow the device code grant for AOTM's application, or add one for the module.
+  Until then the module says so at once (above).
 
 ## Tests
 
@@ -313,7 +403,26 @@ Neither should carry the other's data.
   * echo suppression, including status effects;
   * receipts;
   * rolls.
-* **End to end:** a scripted table, against a local lilienstern-server with
+* **Since 0.2, also unit-tested:**
+  * the Bastion view, from logs OpenBastion wrote at a table: a countryside bastion, and a
+    crew's lair in one building at a Blades table, with their floor plans;
+  * the GM's orders, and a player's order held and then committed as their character's;
+  * the refused device grant, and the token refreshed ahead;
+  * the party picker;
+  * sealed copies for every AOTM device;
+  * the Table tab on Foundry 12's and 13's sidebars.
+* **Live, 0.2:** Foundry 12.343 (D&D 5e world), a local Lilienstern, OpenBastion's page served
+  locally as the master's device, and OpenBastion's own code as a crew's master. The run covered:
+  * the real Zitadel refusing the device grant;
+  * the party picker;
+  * a countryside bastion, a one-building bastion and a crew's lair, shown;
+  * an order from Foundry, carried out by OpenBastion;
+  * a Foundry player's proposed order, accepted;
+  * a week and a downtime advanced from Foundry, with the reports back, agreeing;
+  * a Foundry player's roll marked "rolled" in AOTM's master view.
+
+  Foundry 13 was reviewed in the code only for 0.2.
+* **End to end (0.1):** a scripted table, against a local lilienstern-server with
   `LIL_TABULA_ANY_ORIGIN=on` and a Foundry origin not in `LIL_ORIGINS`.
   * The players: a GM and two players in Foundry, and an AOTM player played by the reference
     client with AOTM's own holder and slot code.
