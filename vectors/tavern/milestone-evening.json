@@ -1,0 +1,454 @@
+{
+ "about": "An evening of a tavern holding run by the openizakaya engine: the attach and each order in the order it takes effect (a player's at its accept). A fold that runs OpenIzakaya’s runner (hosts/gm/runner.js) with modules/milestone must reach this fingerprint, and these outputs (the SHA-256 of their canonical JSON, one list per effect).",
+ "engine": "openizakaya",
+ "attach": {
+  "id": "mira-001-holding-attach",
+  "body": {
+   "holding": {
+    "id": "tavern-vector",
+    "type": "tavern",
+    "name": "The Inn",
+    "engine": "openizakaya/1",
+    "package": {
+     "id": "openizakaya-crooked-milestone",
+     "version": "1.0.0"
+    },
+    "owners": [
+     "party"
+    ],
+    "init": {
+     "seed": "wendle-1",
+     "params": {
+      "module": "crooked-milestone",
+      "version": "1",
+      "party": [
+       {
+        "id": "s1",
+        "name": "Isra"
+       },
+       {
+        "id": "s2",
+        "name": "Pell"
+       }
+      ],
+      "lang": "en",
+      "system": "srd-5.2.1"
+     }
+    }
+   }
+  }
+ },
+ "effects": [
+  {
+   "order": {
+    "op": "open",
+    "evening": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-001"
+  },
+  {
+   "order": {
+    "op": "seat",
+    "seat": 3
+   },
+   "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+   },
+   "at": "e-002"
+  },
+  {
+   "order": {
+    "op": "seat",
+    "pc": "s2",
+    "area": "gallery"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-003"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:intro"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-004"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-005"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:sefa",
+    "with": [
+     "s1"
+    ]
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-006"
+  },
+  {
+   "order": {
+    "op": "choose",
+    "option": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-007"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-008"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:oduya"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-009"
+  },
+  {
+   "order": {
+    "op": "choose",
+    "option": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-010"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-011"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:ama"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-012"
+  },
+  {
+   "order": {
+    "op": "choose",
+    "option": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-013"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-014"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-015"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:brannoc"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-016"
+  },
+  {
+   "order": {
+    "op": "choose",
+    "option": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-017"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-018"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "minutes": 10
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-019"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "minutes": 10
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-020"
+  },
+  {
+   "order": {
+    "op": "listen",
+    "conv": "conv-factor-brannoc"
+   },
+   "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+   },
+   "at": "e-021"
+  },
+  {
+   "order": {
+    "op": "listen",
+    "conv": "conv-factor-brannoc"
+   },
+   "from": {
+    "role": "player",
+    "user": "bo",
+    "seat": "s2"
+   },
+   "at": "e-022"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "minutes": 10
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-023"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "minutes": 10
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-024"
+  },
+  {
+   "order": {
+    "op": "story",
+    "story": "1:pell",
+    "with": [
+     "s1"
+    ]
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-025"
+  },
+  {
+   "order": {
+    "op": "choose",
+    "option": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-026"
+  },
+  {
+   "order": {
+    "op": "join",
+    "join": "arches"
+   },
+   "from": {
+    "role": "player",
+    "user": "bo",
+    "seat": "s2"
+   },
+   "at": "e-027"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-028"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-029"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-030"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-031"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-032"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-033"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-034"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-035"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-036"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-037"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "to": "next"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-038"
+  },
+  {
+   "order": {
+    "op": "close"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-039"
+  }
+ ],
+ "expect": {
+  "fingerprint": "50266c03fcfd0b38",
+  "outputs": "a4213f80e7b73373113c3f61d8234c12d69b3fa0afdd7c3fc29293319cb0fb12",
+  "evenings": 1,
+  "handouts": 25,
+  "chats": 23
+ }
+}

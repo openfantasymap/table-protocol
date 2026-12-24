@@ -187,7 +187,7 @@ export class TableClient {
   publishKeys() { return this.send('key.publish', { keys: [this.keys.public] }, { to: ['*'] }); }
 
   /** Sends a handout sealed for seats (the master is always a recipient). */
-  async sendSealed(title, content, seats, { id = null } = {}) {
+  async sendSealed(title, content, seats, { id = null, causes = [] } = {}) {
     const recipients = [{ to: 'master', keys: this.st.keys[this.st.master.user] || [] }];
     for (const s of seats) {
       const seat = this.st.seats.find((x) => x.seat === s);
@@ -196,7 +196,7 @@ export class TableClient {
       if (!keys.length) throw new Error(`seat ${s} has published no key`);
       recipients.push({ to: `seat:${s}`, keys });
     }
-    const draft = this.draft('handout.send', {}, { to: ['master', ...seats.map((s) => `seat:${s}`)], id });
+    const draft = this.draft('handout.send', {}, { to: ['master', ...seats.map((s) => `seat:${s}`)], id, causes });
     const { sealed, salt } = await sealHandout(this.keys, draft.id, content, recipients.filter((r) => r.keys.length));
     draft.body = { title, sealed };
     let r;

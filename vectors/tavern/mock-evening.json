@@ -1,0 +1,148 @@
+{
+ "about": "An evening of a tavern holding run by the mock engine: the attach and each order in the order it takes effect (a player's at its accept). A fold that runs reference/mock/tavern.js must reach this fingerprint, and these outputs (the SHA-256 of their canonical JSON, one list per effect).",
+ "engine": "mock",
+ "attach": {
+  "id": "mira-001-holding-attach",
+  "body": {
+   "holding": {
+    "id": "tavern-vector",
+    "type": "tavern",
+    "name": "The Inn",
+    "engine": "openizakaya/1",
+    "package": {
+     "id": "openizakaya-mock-inn",
+     "version": "1.0.0"
+    },
+    "owners": [
+     "party"
+    ],
+    "init": {
+     "seed": "wendle-1",
+     "params": {
+      "module": "mock-inn",
+      "version": "1",
+      "party": [
+       {
+        "id": "s1",
+        "name": "Isra"
+       },
+       {
+        "id": "s2",
+        "name": "Pell"
+       }
+      ],
+      "lang": "en",
+      "system": "srd-5.2.1"
+     }
+    }
+   }
+  }
+ },
+ "effects": [
+  {
+   "order": {
+    "op": "open",
+    "evening": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-001"
+  },
+  {
+   "order": {
+    "op": "seat",
+    "pc": "s1",
+    "seat": 1
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-002"
+  },
+  {
+   "order": {
+    "op": "seat",
+    "pc": "s2",
+    "area": "counter"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-003"
+  },
+  {
+   "order": {
+    "op": "advance",
+    "minutes": 20
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-004"
+  },
+  {
+   "order": {
+    "op": "listen",
+    "conv": "c-rider"
+   },
+   "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+   },
+   "at": "e-005"
+  },
+  {
+   "order": {
+    "op": "ask",
+    "join": "bridge"
+   },
+   "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+   },
+   "at": "e-006"
+  },
+  {
+   "order": {
+    "op": "serve",
+    "item": "tea"
+   },
+   "from": {
+    "role": "player",
+    "user": "bo",
+    "seat": "s2"
+   },
+   "at": "e-007"
+  },
+  {
+   "order": {
+    "op": "settle"
+   },
+   "from": {
+    "role": "player",
+    "user": "bo",
+    "seat": "s2"
+   },
+   "at": "e-008"
+  },
+  {
+   "order": {
+    "op": "close"
+   },
+   "from": {
+    "role": "master"
+   },
+   "at": "e-009"
+  }
+ ],
+ "expect": {
+  "fingerprint": "5fc54abc5a3bcf79",
+  "outputs": "4c1819f7b6bdc3ac367601b5b40ff566f8f5b3e8793e4735ec25b321a9245940",
+  "evenings": 1,
+  "handouts": 11,
+  "chats": 9
+ }
+}

@@ -16,3 +16,4 @@ export { TableClient } from './client.js';
 export { LiliensternTable, LiliensternHTTP, LiliensternRoom, createParty, invite, takeSeat, partyOf, roomUrl } from './lilienstern.js';
 export { modelFromSlots, modelForSlots, readSlot, readPath, pointerOf, originOf, formatOf, effectFor, lowerOnSheet, derivedModelId, groupOf, slugify } from './slots.js';
 export { ownCharacterEvent } from './authority.js';
+export { TAVERN_ENGINE, TAVERN_TYPE, orderOf, commandOf, attachBody, proposalBody, TavernHolding, TavernDriver, tavernTable, tavernAttaches, effectsOf, pendingOf, isTavernOutput, replayTavern, checkOutputs, leaks, notebookFrom } from './tavern.js';

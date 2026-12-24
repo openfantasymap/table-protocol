@@ -1227,6 +1227,11 @@ A **holding** is attached with `holding.attach`: `id`, `type` (one of the model'
   `idle {slot}`.
 * `openbastion/1` is OpenBastion's engine and command language (`build`, `order`, `hire`, ...);
   OpenBastion runs it, and its fingerprint is OpenBastion's ([integrations/openbastion.md](integrations/openbastion.md)).
+* `openizakaya/1` is OpenIzakaya's GM runner: a tavern evening (holding type `tavern`, which
+  any model takes), whose orders are the runner's commands. The master's client runs it; the
+  runner's words for one player go to that seat sealed, its table words to the table, and its
+  GM words nowhere in the log ([integrations/openizakaya.md](integrations/openizakaya.md),
+  `reference/tavern.js`).
 
 **Ticks.** A package names its tick unit (`day`, `downtime`); each `time.advance` steps every
 holding by the number of its units that passed (a week is seven days, so seven ticks).

@@ -17,7 +17,8 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 * **[LICENSING.md](LICENSING.md)** — what is shipped under which licence, the SRD attributions,
   and what each group brings from its own books.
 * **[integrations/](integrations/)** — design notes for AOTM, TTT, OpenBastion, the
-  OpenFantasyMap VTT and Foundry VTT (Tabula for Foundry VTT, built).
+  OpenFantasyMap VTT, Foundry VTT (Tabula for Foundry VTT, built) and OpenIzakaya's tavern
+  evenings (built).
 
 ## In short
 
@@ -54,11 +55,12 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 | `reference/` | the reference library (ES modules, no dependencies) |
 | `reference/lilienstern.js` | a table on a Lilienstern server: its HTTP log, its realtime room, reconnects, seats and the scribe; app tokens |
 | `reference/listen.js` | "Listen for my voice": a seat's device sends the scribe a voice-activity envelope (never audio), clock-synced (integrations/ttt.md §4) |
-| `reference/mock/` | in-memory AOTM and Lilienstern realtime room, for tests and demos |
+| `reference/tavern.js` | tavern evenings: OpenIzakaya's GM runner as the holding engine `openizakaya/1`; orders, sealed notes per seat, replay and checks, the master's driver (integrations/openizakaya.md) |
+| `reference/mock/` | in-memory AOTM and Lilienstern realtime room, and a tiny tavern engine, for tests and demos |
 | `reference/vendor/glassbox/` | GlassBox's JavaScript port, from OpenStrata |
-| `vectors/` | conformance vectors: envelopes, patches, a sealed handout, replays |
+| `vectors/` | conformance vectors: envelopes, patches, a sealed handout, replays, tavern evenings |
 | `examples/` | one downtime log per model (the worked examples of SPEC §17) |
-| `integrations/` | AOTM, TTT, OpenBastion, VTT, Foundry VTT (Tabula for Foundry VTT) |
+| `integrations/` | AOTM, TTT, OpenBastion, VTT, Foundry VTT (Tabula for Foundry VTT), OpenIzakaya (tavern evenings) |
 | `tools/` | schema generation, the example flows, example and vector generation |
 | `test/` | `node:test` suites |
 
@@ -126,7 +128,9 @@ docker run --rm -u $(id -u):$(id -g) -v $PWD:/w -w /w \
 Lilienstern checks its own chain against `vectors/` too (its `crates/lilienstern-tabula/tests`).
 
 `node tools/examples.mjs` writes `examples/` and `vectors/` again (sealing is random, so the files
-change but stay valid); `node tools/schemas.mjs` writes `schemas/bodies/`.
+change but stay valid); `node tools/schemas.mjs` writes `schemas/bodies/`;
+`OPENIZAKAYA=<checkout> node tools/tavern-vectors.mjs` writes `vectors/tavern/`. The tavern tests
+run OpenIzakaya's real runner too when `OPENIZAKAYA` names a checkout of it.
 
 ## Status
 
