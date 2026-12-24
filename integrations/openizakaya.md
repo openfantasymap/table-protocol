@@ -14,9 +14,15 @@ The engine id is **`openizakaya/1`**. Its reference helper is `reference/tavern.
 (`test/tavern.test.mjs`) play an evening over the mocks and against a real `lilienstern-server`.
 The vectors are in `vectors/tavern/`.
 
-**Built (December 2026):** this protocol's helper, AOTM's master panel and player notebook
-(integrations/aotm.md), and OpenIzakaya's MCP host flag. **No message type or schema is new**,
-and a Lilienstern server takes these entries as it is.
+**Built (December 2026):**
+
+* this protocol's helper;
+* AOTM's master panel and player notebook (integrations/aotm.md);
+* OpenIzakaya's MCP host flag;
+* the venue as a Foundry scene (§7.1).
+
+**No message type or schema is new**, and a Lilienstern server takes these entries as it is.
+**Designed, not built:** the tavern in Tabula for Foundry VTT (§7.2).
 
 ## 1. Why a holding
 
@@ -166,6 +172,11 @@ master): sealed handouts, wrapped for every device the seat's player and the mas
 (SPEC §10.1). The relay and the sequencer carry ciphertext. Other players get stubs. The
 sealed note's title is the holding's name, and nothing else (SPEC §19: titles are not sealed).
 
+**A new device of a player's** (another browser, cleared site data) has a new key, and cannot
+open the notes sealed before it existed: the notebook there stays empty until the next note,
+which carries the whole `you` again (but not the lines heard before). The master's app could send
+such a seat a fresh "you" on request; not built yet.
+
 A seat whose player has published no device key yet cannot be sealed for. The master's app
 keeps that seat's notes waiting and sends them, in order and with the same `causes`, once the
 key is in the log. After a reload it finds the notes the log should have and does not, by
@@ -259,12 +270,141 @@ the master's sign-in. That would mean a new scope at the sequencer (`holding:wri
 holding id: orders, reports, and table chat caused by its attach), and device keys for the app,
 so that it could seal. Today a token for an app writes only transcripts.
 
-## 6. Licensing
+## 6. As built in AOTM
+
+AOTM's live table (charsheet, branch `tavern`) has both sides:
+
+* **The master's Tavern panel** (party master view, live-table parties only).
+  * It loads the runner and the module lazily: a JS chunk, and fetches of the module's files
+    under `/assets/openizakaya/`. A player's page never loads them.
+  * It runs a `TavernDriver` over the live table.
+  * It shows the GM-only parts stamped "GM only".
+  * It takes the players' requests out of the generic request list.
+* **The player's "notebook at the tavern"** (the live strip of the sheet). It opens the seat's
+  sealed notes, reads them with `notebookFrom`, and sends its buttons as proposals.
+* **Kept apart.** The tavern's own entries are left out of the master's timeline, the players'
+  cards and their receipts. The credits handout is shown, like any public handout.
+
+## 7. Foundry VTT: the room as a scene, the evening in Tabula for Foundry
+
+### 7.1 The scene (built)
+
+The tavern room becomes a Foundry scene by the path every OFM game uses: an `ofm-scene/1`
+description (ofm-map-canvas's `docs/ofm-scene.md`), imported by **ofm-map-canvas** (Create Scene →
+From a game) and drawn by the scene generator.
+
+* **The plan.** An OpenIzakaya module MAY carry its venue seen from above, `data/scene.json`
+  (module.json `files.scene`). It holds, in grid units (one grid space is five feet):
+  * the rooms;
+  * the walls, doors and windows;
+  * the props (hearth, tables, counter, casks, stairs, the milestone);
+  * the lights (fire, lanterns, candles);
+  * a place for **every seat**.
+
+  The Crooked Milestone has one, in stand-in geometry: an 18 × 12 room with the gallery as a
+  balcony over the long table and the yard outside the Snug's door.
+* **The export.** OpenIzakaya's `hosts/gm/scene.js` (`venueScene`) and `tools/scene.mjs` write the
+  description, or its share code:
+  * `source: "openizakaya"`, `ref: "<module id>@<version>"`;
+  * floors, walls (merged, as the games' shared `ofm-scene.js` does), props, lights;
+  * `notes`: each area's name;
+  * **`spots`**, one per seat (an additive key: older readers ignore it, SPEC §18):
+
+    ```json
+    { "id": "seat-3", "kind": "seat", "seat": 3, "area": "hearth", "name": "the hearth bench, 3", "x": 3.4, "y": 3.6, "r": 0.5 }
+    ```
+
+    `x`, `y` are the spot's centre and `r` its radius, in grid units.
+
+  Only what every player may see goes in: the room, the areas' names, the seats. Nothing of the
+  GM layer's earshot, regulars or rumours. There is no `3d` block: the module ships no openly
+  licensed models.
+* **The scene generator** takes `openizakaya` as a source (scenegen branch `openizakaya`; it
+  deploys with the user's go). ofm-map-canvas imports the description as it imports OpenInn's.
+* **Keeping the spots.** ofm-map-canvas SHOULD keep a description's `spots` in its scene
+  record: `flags["ofm-map-canvas"].spots`, in grid units, with the record's offset (padding), so
+  that other modules can find a seat on the scene. This is a small change (the record in
+  `games.mjs`, the pass-through in `game-builder.mjs`), not made yet. Until then, Tabula for
+  Foundry reads the spots from the same description file (§7.2, "Set up the room").
+
+### 7.2 The evening in Tabula for Foundry (designed)
+
+In Foundry the GM's client is the master's device (integrations/foundry.md), and the tavern runs
+there as OpenBastion's bastions do:
+
+* the runner, the engine files it needs and the modules are vendored in `vendor/openizakaya`,
+  as AOTM's `scripts/vendor-openizakaya.sh` does;
+* `reference/tavern.js` comes with the reference library already vendored;
+* the GM's client runs a `TavernDriver` over its Tabula client, and folds every order in the
+  log (AOTM's panel, an AI over MCP, its own).
+
+Foundry players have no Tabula identity of their own: what they do goes to the GM's **Pending**
+list, and the GM's client commits it as a master's order for that seat's character.
+
+**A "Tavern" section in the Table tab** (the GM's):
+
+* **Open the tavern** (module, language, rules hints, the seats: as AOTM's panel), **Open the
+  next evening**, **Close the evening**.
+* **Set up the room:** pick the scene made from the venue's description, and drop or paste that
+  description (or nothing, once ofm-map-canvas keeps `spots`). The section stores, in the
+  scene's flags `flags["tabula-foundry"].tavern`:
+  * `{holding, spots}`, each spot in pixels: `(x + padding offset) × grid size`, the same
+    transform ofm-map-canvas applies to walls and lights;
+  * `r`, the radius in pixels.
+* The **next beat** with its why and **Do it**, time, stories and choices, the bills, the truths,
+  in a window like the Bastion window. They are on the GM's screen only: the window is never
+  rendered for players.
+
+**Tokens on spots.** On `updateToken` (the GM's client), when the token's actor is linked to a
+seat of the tavern's party and the scene is the tavern's:
+
+| The token ends | Moved by | Then |
+|---|---|---|
+| within `r` of a seat's spot | the GM | `holding.order {op: "seat", pc: <seat>, seat: <n>}` (trial first) |
+| within `r` of a seat's spot | its player | a **Pending** request "<character> sits at <area, n>"; **Accept**: the same order |
+| off every spot | either | `seat {pc, seat: null}` (stands), the same way |
+
+* A move the runner refuses (the seat is taken, no evening open) puts the token back where it was,
+  with a notice.
+* A token that stands for a regular or a walk-in (flag `flags["tabula-foundry"].who`, the person's
+  id, set by the GM) moved by the GM onto a spot is `move {who, seat}`.
+* The token positions are never sent to the log: only the orders are.
+
+**Where the runner's words go in Foundry** (the GM's client, for orders it ran or accepted):
+
+| The runner's | In Foundry | In the log (as §2.4) |
+|---|---|---|
+| `table` lines | a chat message, speaker the holding's name | `chat.message` to the table |
+| `private[pc]` lines | a **whisper** to the Foundry users who own that seat's actor (none if the seat's player is on AOTM) | sealed `handout.send` to `seat:<pc>` |
+| the character's `you` | a journal page "Notebook at <tavern>" in the *Tabula* folder, owned by that seat's users, rewritten from the latest `you` | (inside the sealed note) |
+| `gm` lines, the next beat, rules hints | a **journal entry "<tavern> — GM"** (ownership: the GM only; one page per evening, lines appended), never a chat message | nothing |
+
+* A Foundry player and an AOTM player at the same table see the same lines: the first as
+  whispers and a journal page, the second sealed on their sheet.
+* AOTM players' requests (Tabula proposals) appear in the same Pending list as Foundry players'
+  token moves.
+
+**Orders, reports and replay** follow this holding design unchanged: §2.2's orders (the GM's
+client is a master's device), the report after each close (with a chat notice, as for other
+holdings), and the fingerprint checked by the world's replay.
+
+**Tests** (when built): the fake Foundry of `test/fake-foundry.mjs`:
+
+* spots to orders: GM moves, player moves held, standing, a refused move reverted;
+* the words' routing: whispers to owners only, the GM journal never shown, no GM text in any
+  chat message;
+* the replay against `vectors/tavern/`.
+
+It releases on a `v*` tag, like the rest of the module.
+
+## 8. Licensing
 
 * OpenIzakaya's engine and runner are GPL-3.0-or-later, like this reference library.
 * The Crooked Milestone (module.json and data/) is CC BY 4.0, by Marco Montanari
   (github.com/sirmmo/openizakaya). An app that ships it shows its credits: AOTM's panel does, and
   so does the public credits handout.
+* The venue plan (`data/scene.json`) is part of the module, CC BY 4.0, and so is a scene made
+  from it.
 * Its optional rules hints use SRD 5.2.1 material (CC BY 4.0, Wizards of the Coast LLC). The
   SRD's attribution goes with the module, word for word, wherever the hints are on.
 * The hints are GM-only. A table plays the module without any rules at all.

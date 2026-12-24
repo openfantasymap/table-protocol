@@ -323,3 +323,9 @@ each sheet's place in the log.
 The mock in `reference/mock/aotm.js` is the behaviour to match; AOTM's `core/tests.py` SHOULD run
 `vectors/` (envelopes, patches, replays) through the Python implementation, against PostgreSQL as
 the existing tests do.
+
+## Tavern evenings
+
+The live table runs OpenIzakaya tavern evenings: a Tavern panel on the master's view and a
+notebook at the tavern on each player's sheet, over the party log as a holding with the engine
+`openizakaya/1`. [openizakaya.md](openizakaya.md) has the design and what AOTM builds of it.
