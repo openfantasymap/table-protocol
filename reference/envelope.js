@@ -2,7 +2,18 @@
 // SPEC.md, "Envelope" and "The party log".
 import { canonical, sha256 } from './canonical.js';
 
-export const PROTOCOL = 'tabula/0.1';
+/** The wire version this library speaks: 0.2 adds adventure references (SPEC §21). */
+export const PROTOCOL = 'tabula/0.2';
+/** The versions it reads (the same major version; SPEC §18). */
+export const PROTOCOLS = ['tabula/0.1', 'tabula/0.2'];
+const ADVENTURE_TYPES = ['adventure.attach', 'adventure.mark'];
+
+/**
+ * The version an entry carries: the lowest that defines everything it uses (SPEC §18). An entry
+ * with `refs` or of an adventure type is `tabula/0.2`; every other entry stays `tabula/0.1`, so a
+ * sequencer that knows only 0.1 still takes it.
+ */
+export const versionFor = (type, refs = null) => (ADVENTURE_TYPES.includes(type) || (Array.isArray(refs) && refs.length) ? 'tabula/0.2' : 'tabula/0.1');
 
 let counter = 0;
 /** A new entry id: time, a counter and randomness (sortable enough, unique in practice). */
@@ -14,12 +25,14 @@ export function newId(prefix = 'e') {
 
 /**
  * A new entry as its sender writes it. `from`: { role, user, seat?, app?, device?, holding? }.
- * `game`: the in-game time the sender believes it is (the context's calendar.now).
+ * `game`: the in-game time the sender believes it is (the context's calendar.now). `refs`: the
+ * adventure nodes it is about (SPEC §21; never on a sealed handout: put them in its content).
  */
-export function makeEntry({ party, type, body, from, mode = 'commit', to = ['table'], causes = [], game = null, id = null, real = null }) {
-  const e = { v: PROTOCOL, id: id || newId(), party, type, mode, from, to, at: { real: real || new Date().toISOString() }, body };
+export function makeEntry({ party, type, body, from, mode = 'commit', to = ['table'], causes = [], refs = [], game = null, id = null, real = null }) {
+  const e = { v: versionFor(type, refs), id: id || newId(), party, type, mode, from, to, at: { real: real || new Date().toISOString() }, body };
   if (game) e.at.game = game;
   if (causes.length) e.causes = causes;
+  if (refs?.length) e.refs = refs;
   return e;
 }
 

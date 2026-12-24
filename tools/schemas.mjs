@@ -188,6 +188,32 @@ export const BODIES = {
       sheet: obj(['seq'], { seq: int({ minimum: 0 }), hash: ref('hash') }, { description: 'applied: the stamp the saved sheet now carries (SPEC §12.6).' }),
     }),
   },
+  'adventure.attach': {
+    description: 'The master names the adventure the party plays (an adventure graph, openfantasymap/adventure-graph): references to it are folded against it. A commercial source is named by its productId only, never by its text (SPEC §21).',
+    ...obj(['adventure'], {
+      adventure: obj(['id'], {
+        id: ref('adventureId'),
+        version: { type: 'string', pattern: '^[A-Za-z0-9.+-]{1,32}$', description: 'adventure.version, the adventure\'s own version.' },
+        format: { type: 'string', pattern: '^[a-z0-9-]+/[0-9]+$', description: 'The file\'s format: ofm-adventure/1.' },
+        uri: { type: 'string', format: 'uri', maxLength: 2000, description: 'Where the graph is read: a public file, or the API that serves it to entitled callers (never the text itself).' },
+        hash: { ...ref('hash'), description: 'SHA-256 of the file as published, for a reader to check its copy.' },
+        sources: arr(obj(['productId'], {
+          id: { type: 'string', pattern: '^[a-z0-9][a-z0-9._-]{0,63}$', description: 'The source\'s id in adventure.sources.' },
+          productId: { type: 'string', pattern: '^[a-z0-9-]{1,32}:[A-Za-z0-9._:-]{1,128}$', description: 'The marketplace\'s product id, namespaced by platform (drivethrurpg:999001).' },
+        }), { minItems: 1, maxItems: 16, description: 'The commercial products the graph derives from, by productId: what a reader must hold to be served it. No titles, no text.' }),
+      }),
+    }),
+  },
+  'adventure.mark': {
+    description: 'The state of adventure nodes for the entry\'s readers (or for `seats`): seen, revealed or resolved; `current` opens or closes the scene or act being played. Sent by the master; a player proposes for their own seats (SPEC §21).',
+    ...obj(['refs', 'state'], {
+      refs: ref('advRefs'),
+      state: { enum: ['seen', 'revealed', 'resolved'] },
+      seats: arr(ref('seat'), { minItems: 1, maxItems: 64, uniqueItems: true, description: 'Only these seats learn the state; each must read the entry. Absent: whoever the entry is addressed to.' }),
+      current: { type: 'boolean', description: 'true: these nodes are being played now; false: no longer.' },
+      why: ref('text'),
+    }),
+  },
 };
 
 export function bodySchemas() {

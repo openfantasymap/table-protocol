@@ -94,8 +94,8 @@ export class TableClient {
     };
   }
 
-  draft(type, body, { mode = 'commit', to = ['table'], causes = [], id = null } = {}) {
-    return makeEntry({ party: this.pid, type, body, mode, to, causes, id: id || (this.idgen ? this.idgen(type) : null), from: this.from(), game: this.st.calendar.now, real: this.now() });
+  draft(type, body, { mode = 'commit', to = ['table'], causes = [], refs = [], id = null } = {}) {
+    return makeEntry({ party: this.pid, type, body, mode, to, causes, refs, id: id || (this.idgen ? this.idgen(type) : null), from: this.from(), game: this.st.calendar.now, real: this.now() });
   }
 
   /**

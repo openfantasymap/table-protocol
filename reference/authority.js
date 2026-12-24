@@ -1,6 +1,7 @@
 // Who may append what, and who may read which entry. SPEC.md, "Authority" and "Visibility".
 // AOTM runs the same checks (integrations/aotm.md maps them onto is_party_master,
 // can_read_character and can_edit_character); the reference mock in mock/aotm.js uses these.
+import { markProblem } from './adventure.js';
 
 /**
  * The capacity a caller has at a table. `caller`: { user } for an OIDC user, or { token } with
@@ -54,6 +55,8 @@ const PLAYER = {
   'roll.result': (e, who) => (ownSeat(e, who) && e.body.seat === e.from.seat ? 'commit' : null),
   'chat.message': 'commit',
   receipt: (e, who) => (ownSeat(e, who) ? 'commit' : null),
+  // A player proposes the state of nodes for their own seats only (SPEC §21.2).
+  'adventure.mark': (e, who) => (e.body.seats?.length && e.body.seats.every((s) => (who.seats || []).includes(s)) ? 'propose' : null),
 };
 
 /**
@@ -74,6 +77,8 @@ export function mayAppend(st, e, who, { internal = false } = {}) {
   if (e.from.role !== who.role) return no('identity', `the caller is ${who.role} here, not ${e.from.role}`);
   if (e.type === 'party.sync') return who.role === 'aotm' ? { ok: true } : no('forbidden', 'only AOTM states the party');
   if (who.role === 'aotm') return no('forbidden', 'AOTM writes only party.sync');
+  const mp = markProblem(e);
+  if (mp) return no('invalid', mp);
 
   if (who.role === 'master') {
     if (e.from.seat) return no('identity', 'the master has no seat');
