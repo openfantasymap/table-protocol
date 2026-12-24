@@ -17,8 +17,9 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 * **[LICENSING.md](LICENSING.md)** — what is shipped under which licence, the SRD attributions,
   and what each group brings from its own books.
 * **[integrations/](integrations/)** — design notes for AOTM, TTT, OpenBastion, the
-  OpenFantasyMap VTT, Foundry VTT (Tabula for Foundry VTT, built) and OpenIzakaya's tavern
-  evenings (built).
+  OpenFantasyMap VTT, Foundry VTT (Tabula for Foundry VTT, built), OpenIzakaya's tavern
+  evenings (built) and adventure graphs ([integrations/adventure-graph.md](integrations/adventure-graph.md):
+  entries citing an adventure's nodes, and the fold that gives play state).
 
 ## In short
 
@@ -29,7 +30,9 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 * **Messages**: 19 types in one envelope (`schemas/envelope.schema.json`): `time.advance`,
   `downtime.declare`/`resolve`, `resource.transfer`, `character.patch`, `event.raise`,
   `handout.send`/`reveal`, `holding.attach`/`order`/`report`, `session.start`/`end`,
-  `transcript.segment`/`suggest`, and `accept`, `reject`, `key.publish`, `party.sync`.
+  `transcript.segment`/`suggest`, and `accept`, `reject`, `key.publish`, `party.sync`; since 0.2,
+  `adventure.attach`/`mark`, and `refs` on any entry: the adventure-graph nodes it is about
+  (SPEC §21).
 * **Authority**: the master decides; players propose; seeded dice and deterministic holdings let
   the rules resolve and anyone check.
 * **Transports**: a sequencer keeps the append-only, hash-chained log: AOTM (with the sheets), or
@@ -55,12 +58,13 @@ record it keeps. This repository is `openfantasymap/table-protocol`.
 | `reference/` | the reference library (ES modules, no dependencies) |
 | `reference/lilienstern.js` | a table on a Lilienstern server: its HTTP log, its realtime room, reconnects, seats and the scribe; app tokens |
 | `reference/listen.js` | "Listen for my voice": a seat's device sends the scribe a voice-activity envelope (never audio), clock-synced (integrations/ttt.md §4) |
+| `reference/adventure.js` | adventure references (SPEC §21): `adv:` refs, the adventure fold (adventure-graph's, node states for the table, each seat and the GM), what a seat knows, the GM-only leak check |
 | `reference/tavern.js` | tavern evenings: OpenIzakaya's GM runner as the holding engine `openizakaya/1`; orders, sealed notes per seat, replay and checks, the master's driver (integrations/openizakaya.md) |
 | `reference/mock/` | in-memory AOTM and Lilienstern realtime room, and a tiny tavern engine, for tests and demos |
 | `reference/vendor/glassbox/` | GlassBox's JavaScript port, from OpenStrata |
-| `vectors/` | conformance vectors: envelopes, patches, a sealed handout, replays, tavern evenings |
+| `vectors/` | conformance vectors: envelopes, patches, a sealed handout, replays, tavern evenings, an adventure evening (`vectors/adventure/`) |
 | `examples/` | one downtime log per model (the worked examples of SPEC §17) |
-| `integrations/` | AOTM, TTT, OpenBastion, VTT, Foundry VTT (Tabula for Foundry VTT), OpenIzakaya (tavern evenings) |
+| `integrations/` | AOTM, TTT, OpenBastion, VTT, Foundry VTT (Tabula for Foundry VTT), OpenIzakaya (tavern evenings), adventure graphs |
 | `tools/` | schema generation, the example flows, example and vector generation |
 | `test/` | `node:test` suites |
 
@@ -131,12 +135,16 @@ Lilienstern checks its own chain against `vectors/` too (its `crates/lilienstern
 change but stay valid); `node tools/schemas.mjs` writes `schemas/bodies/`;
 `OPENIZAKAYA=<checkout> node tools/tavern-vectors.mjs` writes `vectors/tavern/`. The tavern tests
 run OpenIzakaya's real runner too when `OPENIZAKAYA` names a checkout of it.
+`ADVENTURE_GRAPH=<checkout> node tools/adventure-vectors.mjs` writes `vectors/adventure/` and the
+`adventure.*` envelope vectors from adventure-graph's example evening; with `ADVENTURE_GRAPH`
+set (and Python), `test/adventure.test.mjs` also checks the fold against adventure-graph's own.
 
 ## Status
 
-Draft 0.1. Implemented as a sequencer and live channel in Lilienstern (`lilienstern-server`,
-`LIL_TABULA=on`), with OpenBastion as its first client; not yet in AOTM, TTT or the VTT (see
-`integrations/`).
+Draft 0.2 (0.2 adds adventure references, SPEC §21). Implemented as a sequencer and live channel
+in Lilienstern (`lilienstern-server`, `LIL_TABULA=on`; 0.1 so far: it refuses the 0.2 additions
+until its schema copies and authority are updated), with OpenBastion as its first client; not yet
+in AOTM, TTT or the VTT (see `integrations/`).
 
 The model ids name the games they are compatible with; they are plain identifiers used
 nominatively, not product branding, and imply no affiliation or endorsement (LICENSING.md).

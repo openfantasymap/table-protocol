@@ -1,6 +1,11 @@
 # Tabula: a shared table protocol for tabletop RPG groups
 
-**Draft 0.1** · wire version `tabula/0.1` · December 2026
+**Draft 0.2** · wire version `tabula/0.2` · December 2026
+
+0.2 adds references to adventure graphs: an envelope field `refs` and the messages
+`adventure.attach` and `adventure.mark` (§21). It changes nothing in 0.1: every 0.1 entry, log
+and vector is a valid 0.2 one, and an entry that uses none of the additions still carries
+`tabula/0.1` (§18).
 
 Tabula lets the apps of one tabletop group share one picture of the table: who sits at it and with
 which character, what system they play, what day it is in the game, where they are, what they own
@@ -36,6 +41,7 @@ a bug.
 18. [Versioning and extension](#18-versioning-and-extension)
 19. [Security considerations](#19-security-considerations)
 20. [Licensing](#20-licensing)
+21. [Adventures](#21-adventures)
 
 ## 1. Conventions
 
@@ -394,7 +400,7 @@ Every message is a **log entry** (`schemas/envelope.schema.json`). Its sender wr
 
 | Field | | |
 |---|---|---|
-| `v` | REQUIRED | `"tabula/0.1"` |
+| `v` | REQUIRED | The wire version: the lowest that defines everything the entry uses (§18). `"tabula/0.2"` for an entry with `refs` or of an `adventure.*` type, `"tabula/0.1"` for every other. |
 | `id` | REQUIRED | Chosen by the sender, unique in the party. Appending an entry whose `id` is already in the log MUST return the logged entry and change nothing (idempotency). The reference library uses time, a counter and randomness. |
 | `party` | REQUIRED | The party id. |
 | `type` | REQUIRED | One of the catalogue (§6). |
@@ -403,6 +409,7 @@ Every message is a **log entry** (`schemas/envelope.schema.json`). Its sender wr
 | `to` | REQUIRED | Recipients: `*` (everyone, observers too), `table` (master and players), `master`, `seat:<id>`, `holding:<id>`. It decides who reads the entry (§8). |
 | `at` | REQUIRED | `real`: when it was sent (RFC 3339); `game`: the in-game time the sender believed it was. |
 | `causes` | OPTIONAL | Entry ids this one follows from: the proposal an `accept` decides, the suggestion a declaration confirms, the transfer a patch writes. |
+| `refs` | OPTIONAL (0.2) | The adventure nodes the entry is about, `adv:<adventure>[@<version>]/<node>`, at most 32 (§21.1). Not on a sealed handout (its refs go inside the sealed content), nor on `party.sync`, `key.publish`, `accept`, `reject`, `receipt` or `adventure.*`. |
 | `body` | REQUIRED | The message, by `type` (§6). |
 | `sig` | OPTIONAL | The sender device's ES256 signature over the fields above (§10.4). REQUIRED for provisional entries (§9.4). |
 
@@ -475,6 +482,8 @@ The catalogue is small and system-agnostic; what is particular to a game lives i
 | `roll.result` | `request`, `seat`, `character`, `check`, `roll`, `total`, `dc`, `outcome`, `text` | player for their own seat; master | the roll's result for that seat |
 | `chat.message` | `text`, `re` (the entry it answers) | master, players | nothing (it is kept in the log) |
 | `receipt` | `refs[]`, `state` (seen, applied, refused, disputed), `character`, `why`, `sheet` {seq, hash} | player for their own seat; master | each entry's state for that seat |
+| `adventure.attach` (0.2) | `adventure` {id, version, format, uri, hash, sources[] {id, productId}} | master | the adventure the party plays (§21.2) |
+| `adventure.mark` (0.2) | `refs[]`, `state` (seen, revealed, resolved), `seats[]`, `current`, `why` | master; a player proposes for their own seats | node states (§21.4) |
 
 Notes on each, beyond their schemas:
 
@@ -508,7 +517,8 @@ characters are written to sheets as for resolutions. With `location` it moves th
 a holding `target`, the holding): `{"event": "travel", "location": {"world": "toril", "place":
 "Waterdeep"}}`.
 
-**`handout.send`** is §10. **`holding.*`** is §14. **`transcript.*`** is §9.3.
+**`handout.send`** is §10. **`holding.*`** is §14. **`transcript.*`** is §9.3. **`adventure.*`**
+and the envelope's `refs` are §21. (A `receipt`'s `refs` are entry ids, not adventure nodes.)
 
 **`event.raise` from a player** is a proposal of a change to their own character, in canonical
 effects: a slot the master controls that they changed on their sheet ("stress -1: I indulged my
@@ -674,9 +684,14 @@ be pure and seeded (no clock, no unseeded randomness).
 | `roll.result` | commit | commit, own seat | — | — |
 | `chat.message` | commit | commit | — | — |
 | `receipt` | commit | commit, own seat | — | — |
+| `adventure.attach` | commit | — | — | — |
+| `adventure.mark` | commit | propose, with `seats` naming only their own seats | — | — |
 
 Every check also requires that `from.role` is the caller's role, `from.user` the caller's user,
-and `from.seat` one of the caller's seats. `party.sync` is written by AOTM alone.
+and `from.seat` one of the caller's seats. `party.sync` is written by AOTM alone. An
+`adventure.mark` whose `seats` name a seat that does not read it (§21.2) is refused, whoever sends
+it. `refs` need no authority of their own: whoever may send an entry may say what it is about,
+within §21.3.
 
 In AOTM these map onto the existing checks (integrations/aotm.md): `is_party_master` gives
 `master`; an accepted `PartyJoin` gives `player` and its seats; `can_edit_character` gates a
@@ -698,6 +713,9 @@ the log requires `parties_visible_to`.
 Every other entry reaches the reader as a stub (§5.2). Senders SHOULD address entries narrowly:
 a resolution to `master` and the seat, a patch to `master` and the seat, a holding report to
 `table`.
+
+**Adventure references** are seen with their entry: whoever reads the entry reads its `refs`. A
+reference to a node a player may not see MUST NOT be in an entry that player reads (§21.3).
 
 **Projections.** The master sees every field of every character; a player every field of their
 own; others see by the model's `canonical.visibility`, defaulting to:
@@ -950,6 +968,8 @@ Rules:
   and SHOULD include the master's devices, so the master can read every handout again.
 * The entry's `to` MUST list exactly the recipients (so the log hands the ciphertext only to them;
   others get a stub).
+* A sealed handout MUST NOT carry `refs` on its envelope, which the sequencer and the relay read.
+  The adventure nodes it is about go inside the sealed content, as `content.refs` (§21.1).
 * A reader MUST check the commitment after decrypting and treat a mismatch as not decryptable.
 * The additional data binds the ciphertext to its entry and each wrap to its recipient: moving a
   sealed body into another entry, or a wrap to another recipient, makes it undecryptable.
@@ -998,6 +1018,10 @@ deterministic: the same entries (and the same starting sheets) give the same sta
 The **table fingerprint** is SHA-256 of the canonical JSON of the whole table state; the
 conformance vectors (`vectors/replay/`) give, for each example log, the `rev`, `head`, table
 fingerprint and holding fingerprints a conforming fold must reach.
+
+The **adventure fold** (§21.4) is a fold of its own over the same log. It is not part of the
+table state: `adventure.*` entries and `refs` change no table fingerprint, and the table fold
+takes `adventure.*` as no-ops.
 
 ## 12. Characters and sheets
 
@@ -2128,6 +2152,13 @@ to Abel's Roll20 sheet.
 * `v` is `tabula/<major>.<minor>`. A reader MUST refuse entries of another major version; a minor
   version MAY add message types and optional fields, so a reader SHOULD fold unknown types of the
   same major version as no-ops and keep them in its chain.
+* A sender writes in `v` the **lowest** minor version that defines everything the entry uses, so
+  that a sequencer or reader that knows only an older minor version keeps taking every entry
+  that does not use the additions. The schemas hold a sender to it: an entry with `refs` or of an
+  `adventure.*` type MUST be `tabula/0.2`.
+* **0.2** (this draft) adds `refs` on the envelope, `adventure.attach` and `adventure.mark` (§21).
+  A sequencer that validates against the 0.1 schemas refuses those entries (422) and still takes
+  the rest; a table whose sequencer does not take them yet does without them.
 * System models are versioned on their own (`version`); an entry that depends on a model's content
   names it through the context's `system.version` at that point of the log.
 * New formats, activities, tracks and holding types are added to models, not to the protocol.
@@ -2144,6 +2175,10 @@ to Abel's Roll20 sheet.
 * **Metadata.** A stub reveals that an entry exists, its position and its hash, not its content or
   type. Sealed handouts hide their content, not their size, sender, recipients or title. Groups
   that need hidden titles SHOULD put the title inside the sealed content.
+* **Adventure references** are metadata too: an envelope's `refs` tell the sequencer, the relay
+  (for inline room events) and every reader of the entry which nodes it is about. Hence §10.1
+  (no `refs` on a sealed envelope) and §21.3 (no GM-only node where a player reads). A commercial
+  adventure is named by productId, never by its text (§21.2).
 * **Sheets** are private by default: projections follow §8, and the raw sheet is behind
   `can_read_character`.
 * **Patches** cannot reach outside a format's writable paths, cannot change a sheet's format and
@@ -2163,3 +2198,175 @@ plain identifiers, used nominatively to state compatibility ("compatible with fi
 affiliation with or endorsement by Wizards of the Coast, One Seven Design, Evil Hat Productions,
 Off Guard Games, Modiphius Entertainment, the owners of Star Trek, or Tuesday Knight Games.
 Tabula uses none of their logos.
+
+## 21. Adventures
+
+*Added in 0.2.* An **adventure graph** is a published adventure as nodes and links: scenes, NPCs,
+places, clues, secrets, handouts (openfantasymap/adventure-graph, format `ofm-adventure/1`, kept
+in a Relate store). The graph is the preparation, reusable by any group; what happened at **this**
+table stays in the party's log. Entries cite the graph's nodes, and a fold of the log over those
+citations gives each node's state for the table, for each seat and for the master.
+[integrations/adventure-graph.md](integrations/adventure-graph.md) has the integration: AOTM's
+panel, the players' view, Foundry, and the conformance with adventure-graph's own fold.
+
+### 21.1 References
+
+```
+adv:<adventure>/<node>              adv:crooked-milestone/k_lease
+adv:<adventure>@<version>/<node>    adv:crooked-milestone@1/k_lease   (pinned to adventure.version)
+```
+
+* `<adventure>` is the graph's `adventure.id`, `<node>` a node's stable `id`; both
+  `[a-z0-9][a-z0-9._-]*` (`common.schema.json#/$defs/advRef`). Ids never change meaning: a
+  reference to a node the graph no longer has folds like any other and a reader MAY say "no
+  longer in the adventure". A pinned version is for readers; the fold matches nodes by id.
+* A reference may appear in three places, and nowhere else:
+  * **`refs` on the envelope** of any entry except `party.sync`, `key.publish`, `accept`,
+    `reject`, `receipt`, `adventure.attach` and `adventure.mark`, and except a sealed
+    `handout.send`. At most 32, each once.
+  * **`body.refs` of an `adventure.mark`** (§21.2).
+  * **`refs` inside a sealed handout's content** (`content.refs`, beside `text`): what a sealed
+    handout is about. Only its readers learn it, when they open it. A sender MUST NOT copy a
+    sealed handout's refs to its envelope. A `handout.reveal` (§10.2) does not fold the content's
+    refs; it may cite nodes on its own envelope like any entry.
+* What a reference does, for the entry's readers:
+  * on a `handout.send`, the handout **reveals** its nodes (state `revealed`);
+  * on any other entry (a `chat.message`, a `roll.request` for a check node, an `event.raise`),
+    the entry makes its nodes **seen**.
+* A player's entries MAY carry refs, as citations: a player SHOULD cite only nodes their seat
+  already knows (§21.4, `knownTo`). The sequencer cannot check that (it holds no graph); the
+  master's client can, and SHOULD flag the others.
+
+### 21.2 Messages
+
+**`adventure.attach`** {`adventure` {`id`, `version`, `format`, `uri`, `hash`, `sources[]`}} is
+the master's (players do not send it): the party plays this adventure. `version` is
+`adventure.version`, `format` `ofm-adventure/1`, `uri` where the graph is read and `hash` the
+SHA-256 of that file. It is usually addressed to `table`; a master preparing in secret MAY send it
+to `master` only.
+
+* **A commercial adventure** (one derived from a product sold on a marketplace) names each product
+  in `sources[]` by its **`productId`** (`drivethrurpg:999001`) and, optionally, the source's id
+  in the graph, and by nothing else: no title, no text. The schema allows no other field. `uri`
+  is then the service that serves the graph to callers whose purchases it verified (gm-central,
+  the entitlement broker), never a copy of the graph.
+* A party MAY attach several adventures over time. The fold folds one adventure at a time: the
+  first attached unless the reader asks for another (§21.4); references to the others are kept
+  apart in `foreign`.
+
+**`adventure.mark`** {`refs[]`, `state`, `seats[]`?, `current`?, `why`?} sets the state of nodes:
+
+* `state` is `seen`, `revealed` or `resolved` (§21.4); states only go up, so a mark never lowers
+  one.
+* `to` says who reads the mark and, without `seats`, for whom it is: `table` (or `*`) for
+  everyone at the table, `seat:<id>` for those seats, `master` alone for the master's own tracking
+  ("they are close to this secret"), which only the master's fold has.
+* `seats` narrows whose knowledge the mark is: only those seats. Every seat in `seats` MUST read
+  the mark (`to` has `table` or `*`, or that `seat:<id>`), so that each seat's own fold agrees with
+  the master's; a sequencer MUST refuse a mark that breaks this. `to` still decides who reads it:
+  a mark to `table` with `seats: [s2]` tells every seat what s2 knows. To keep it between the
+  master and s2, address it to `master` and `seat:s2`.
+* `current: true` marks the nodes (a scene, an act) as being played now; `current: false` closes
+  them. `why` is a note for the mark's readers.
+* **Authority.** The master commits marks. A player MAY **propose** a mark whose `seats` name
+  only their own seats ("we found the milestone"), addressed to `master` and those seats; it takes
+  effect at the master's `accept`, as every proposal does (§7). A player does not mark for the
+  table, for another seat, or for the master.
+
+### 21.3 Nothing GM-only reaches a player
+
+A node of the graph has a `visibility`: `gm` (the default: only the GM), `players`, or `pcs` (only
+the characters in `visible_to`). A reference to a node MUST NOT be anywhere a player who may not
+see that node reads it:
+
+* **a GM-only node** (`gm`) is cited only in entries **addressed to `master` alone**: the master's
+  own marks and notes, sealed or not. It MUST NOT be in the `refs`, the mark body or the sealed
+  content of an entry addressed to `*`, `table` or any seat, nor in an entry a player sends;
+* **a node for some characters** (`pcs`) is cited only in entries whose seats hold those
+  characters (`seat:<id>` for each), never to `table` or `*`; a handout that cites it is sealed
+  for those seats (content refs, §21.1);
+* sealing is not an exception: it hides a reference from the sequencer, the relay and the other
+  seats, never from the handout's own readers.
+
+The master's client SHOULD check every entry before sending it (`refLeaks` in
+`reference/adventure.js`, with the graph's nodes). What players are *shown* of the graph is a
+separate matter: a players' view is computed from the players-visible part of the graph only, over
+the states of §21.4 (integrations/adventure-graph.md §4).
+
+### 21.4 The fold
+
+`foldAdventure(entries, {adventure, opened, taverns})` (`reference/adventure.js`) folds a log, in
+`seq` order, into the states of one adventure's nodes. It is adventure-graph's
+`adventure_graph.tabula.fold`: the same input gives the same output, which the conformance vectors
+check (§21.5).
+
+```json
+{"format": "ofm-adventure-fold/1", "adventure": "crooked-milestone", "through": 14,
+ "table": {"oduya-1": {"state": "resolved", "seq": 13}, "handout-credits": {"state": "revealed", "seq": 4}},
+ "seats": {"s1": {"k_lease": {"state": "revealed", "seq": 7}}},
+ "gm": {"secret-chiselled": {"state": "seen", "seq": 12}},
+ "current": [], "foreign": []}
+```
+
+* **States.** `seen` (the players met it: a scene played, an NPC met), `revealed` (its content
+  reached them: a clue heard, a handout received), `resolved` (it is done: a scene finished, a
+  secret brought to light). They only go up: `seen` < `revealed` < `resolved`. Each node keeps its
+  highest state and the `seq` where it got it.
+* **Scopes.** `table`: what every player knows. `seats.<id>`: what that seat knows beyond the
+  table. `gm`: the master's own marks (entries to `master` alone). A reader's state of a node for a
+  seat is the higher of the table's and the seat's: `knownTo(fold, seat)`.
+* **Entries.** In order:
+  * a stub sets `through` and nothing else; `through` is the last `seq` read;
+  * a proposal waits; at its `accept` it takes effect with the accept's `seq` (a `reject` drops
+    it); an `accept` or `reject` has no refs of its own;
+  * `adventure.attach` sets the adventure, if none is set yet (by the reader, an earlier attach,
+    or the first reference folded);
+  * `adventure.mark` applies `state` to its `refs` for `seats` if given, otherwise for its `to`
+    (`table` or `*` → the table; each `seat:<id>` → that seat; neither → `gm`), and records
+    `current`;
+  * any other entry with envelope `refs` applies `revealed` (a `handout.send`) or `seen` to them,
+    for its `to` in the same way;
+  * a `handout.send` the reader has opened (`opened`: entry id → content) applies `revealed` to
+    `content.refs`, for its `to`; and the tavern rule below.
+* **References to another adventure** go, once each, to `foreign`, in the order met. `current`
+  is the sorted list of nodes whose last `current` was true.
+* **The tavern rule** (integrations/openizakaya.md §2.4, unchanged). An OpenIzakaya module turned
+  into a graph keeps the module's ids, so a clue's node id is the **note id** the tavern's notebook
+  already carries. A sealed `handout.send` whose `tavern.holding` (or first cause) is a holding
+  attached with the engine `openizakaya/1` is, once its reader opens it, that seat's notebook:
+  every `tavern.you.notes[].id` is **revealed for the seat** `tavern.pc` (or `you.pc`), as a node
+  of the adventure whose id is the holding's `init.params.module`. The notes are read only from
+  sealed notes the reader holds and opened: the master's device holds all of them, a seat's device
+  its own.
+* **Each reader folds what it reads.** The master's fold covers the whole log. A player's device
+  folds its own view (stubs for what it may not read, its own sealed notes opened): it gets the
+  table's states and its own seat's (and another seat's only where a mark it reads says so), and
+  no `gm`. The tavern's attach goes to the master only
+  (integrations/openizakaya.md §2.1), so a player's device does not see the module id: it passes
+  it as `taverns` (holding id → module id) when it knows it (the adventure the table attached, or
+  the credits handout), and without it the notebook cites nothing.
+* The fold is not part of the table state (§11).
+
+### 21.5 Conformance
+
+* **Schemas.** `schemas/bodies/adventure.attach.schema.json`, `adventure.mark.schema.json`; the
+  envelope's `refs` and the version rule (§18); `common.schema.json` `advRef`, `advRefs`,
+  `adventureId`, `protocol`. `vectors/envelopes/` has valid and invalid entries of each.
+* **The evening vector.** `vectors/adventure/crooked-milestone-evening.json` is adventure-graph's
+  example evening of The Crooked Milestone (`adventures/crooked-milestone/examples/`, two seats)
+  as full Tabula entries: sequenced and chained, its two tavern notes sealed for the master and
+  each seat (the keys are in the vector). A conforming reader MUST verify the chain, open the
+  notes, fold the log to `expect.fold` (which is adventure-graph's `examples/fold.json`
+  unchanged), fold each seat's own view to that seat's `expect.seats`, and find no leak (§21.3).
+  `tools/adventure-vectors.mjs` makes it from an adventure-graph checkout.
+* **Tests.** `test/adventure.test.mjs` checks all of that, and, with an adventure-graph checkout
+  (`ADVENTURE_GRAPH`) and Python, that `adventure_graph.tabula.fold` gives the same fold.
+
+### 21.6 Sequencers
+
+A sequencer takes the 0.2 additions when it validates against the 0.2 schemas and checks §7.1's
+two rows and the `seats` rule of §21.2 (the reference: `reference/authority.js`, the AOTM mock).
+It runs no fold for them: the adventure fold has no errors to refuse an entry for. A sequencer
+that knows only 0.1 refuses every entry with `refs` or of an `adventure.*` type (422) and takes
+the rest; the master's client SHOULD then send its entries without `refs`, and keep its marks
+locally until the sequencer is updated.
