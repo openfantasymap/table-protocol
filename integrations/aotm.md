@@ -329,3 +329,27 @@ the existing tests do.
 The live table runs OpenIzakaya tavern evenings: a Tavern panel on the master's view and a
 notebook at the tavern on each player's sheet, over the party log as a holding with the engine
 `openizakaya/1`. [openizakaya.md](openizakaya.md) has the design and what AOTM builds of it.
+
+## Table honours
+
+At the end of an adventure the master gives honours to the players (AOTM's "End the adventure:
+honours", in the master's view and, for 7 days, on the party page). The award is part of the
+table's history, so it is logged, **with an existing message**: no new type, no change to a
+sequencer. AOTM's database stays the source of the signed credential (an Open Badges award that
+AOTM issues "on the game master's word"), of who may give one, of the limits and of revocation.
+
+* **The entry.** One public `handout.send` per honour, from the master, `to: ["table"]`:
+  `title` "Table honour: <honour>" (in the master's language: "Onorificenza al tavolo: …"),
+  `public.text` "<master> gave <character> “<honour>” at the end of <adventure>: <note>",
+  `public.media` the honour's icon (an `https` URL of AOTM's `/api/honour-icons/<key>.svg`).
+* **Refs (0.2).** An honour defined in the attached adventure graph (an `honour` node,
+  adventure-graph MODEL.md §2.3) is cited on the envelope, `refs: ["adv:<adventure>/<node>"]`, which
+  reveals it to the table (§21.1) only when the node is players-visible; a GM-only node is never
+  cited (§21.3), and a free-form honour has no node. On a sequencer that knows only 0.1 the client
+  sends it without refs.
+* **No identities.** The text names the character, never the player's account or agent code; the
+  credential itself is not in the log.
+* **Revocation** is not logged as a correction of the handout: the entry stays as it happened, and
+  the credential's status list says the honour was revoked.
+* **Readers** show it as any handout. A client may recognise it by the title prefix and the icon,
+  but nothing depends on that.
